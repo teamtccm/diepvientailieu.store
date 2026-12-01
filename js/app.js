@@ -4232,7 +4232,7 @@ function onCoursePaymentConfirmed(orderCode, courseTitle, email, serverDriveUrl 
     const cust = getSyncedCustomerLocal() || {};
     const name = document.getElementById("courseStudentName")?.value.trim() || cust.name || "Học Viên Điệp Viên";
     const rawPhone = (document.getElementById("courseStudentPhone")?.value.trim() || cust.phone || "").replace(/\[.*\]/g, "").trim();
-    const resolvedDriveUrl = serverDriveUrl || (course && course.driveUrl) || "https://drive.google.com/drive/folders/1_1RwRFjIYJO0BmmJEEqVV-4-GNOkLcNQ";
+    const resolvedDriveUrl = serverDriveUrl || (course && course.driveUrl) || "https://drive.google.com/drive/folders/1-mwxzx4IsXu2o7R-E5DNqNLABd-4Osdg";
 
     // Gửi 1 yêu cầu đồng bộ duy nhất tới Kho Phát File (cấp quyền song song cả folder chính + extraFolderIds, chống trùng mail 100%)
     // Quyền Google Drive & Email bàn giao đã được GAS chính chủ cấp tự động ngay khi khớp biến động ACB
@@ -4253,18 +4253,29 @@ function onCoursePaymentConfirmed(orderCode, courseTitle, email, serverDriveUrl 
 
     const topHdr = document.getElementById("courseCheckoutTopHeader");
     if (topHdr) topHdr.classList.add("hidden");
-    document.getElementById("courseCheckoutStep1").classList.add("hidden");
-    document.getElementById("courseCheckoutStep2").classList.add("hidden");
-    document.getElementById("courseCheckoutStep3").classList.remove("hidden");
-    document.getElementById("courseSuccessOrderId").textContent = orderCode;
-    document.getElementById("courseSuccessTitle").textContent = courseTitle;
-    document.getElementById("courseSuccessEmail").textContent = email;
+    document.getElementById("courseCheckoutStep1")?.classList.add("hidden");
+    document.getElementById("courseCheckoutStep2")?.classList.add("hidden");
+    document.getElementById("courseCheckoutStep3")?.classList.remove("hidden");
+    const ordEl = document.getElementById("courseSuccessOrderId");
+    const titEl = document.getElementById("courseSuccessTitle");
+    const emEl = document.getElementById("courseSuccessEmail");
+    if (ordEl) ordEl.textContent = orderCode;
+    if (titEl) titEl.textContent = courseTitle;
+    if (emEl) emEl.textContent = email;
     const appEmailEl = document.getElementById("courseSuccessAppEmail");
     if (appEmailEl) appEmailEl.textContent = email;
     const driveLinkEl = document.getElementById("courseSuccessDriveLink");
     if (driveLinkEl) {
         driveLinkEl.href = resolvedDriveUrl;
     }
+
+    showGlobalPaymentSuccessModal({
+        orderCode,
+        email,
+        itemTitle: courseTitle || (course && course.title) || "Khóa Học Google Drive",
+        serviceType: "KHÓA HỌC",
+        driveUrl: resolvedDriveUrl
+    });
 }
 
 function backToCourseStep1() {
@@ -4979,6 +4990,133 @@ function onDocPaymentConfirmed(orderCode, email, driveUrl = "") {
         driveBtn.href = fallbackUrl;
         driveBtn.classList.remove("hidden");
     }
+
+    showGlobalPaymentSuccessModal({
+        orderCode,
+        email,
+        itemTitle: doc.name || doc.baseName || "Đề Cương Ôn Thi",
+        serviceType: "ĐỀ CƯƠNG",
+        driveUrl: fallbackUrl
+    });
+}
+
+window._dvtlHandledPaymentSuccessKeys = window._dvtlHandledPaymentSuccessKeys || new Set();
+
+function buildCustomerWebmailUrl(email) {
+    const em = String(email || "").trim().toLowerCase();
+    if (!em || !em.includes("@")) {
+        return "https://mail.google.com/mail/u/0/#search/diepvientailieu";
+    }
+    const domain = em.split("@")[1] || "";
+    if (domain.includes("outlook.") || domain.includes("hotmail.") || domain.includes("live.")) {
+        return "https://outlook.live.com/mail/0/";
+    }
+    if (domain.includes("yahoo.")) {
+        return "https://mail.yahoo.com/";
+    }
+    if (domain.includes("icloud.")) {
+        return "https://www.icloud.com/mail/";
+    }
+    return `https://mail.google.com/mail/?authuser=${encodeURIComponent(em)}#search/diepvientailieu`;
+}
+
+function closeGlobalPaymentSuccessModal() {
+    const modal = document.getElementById("dvtlGlobalPaymentSuccessModal");
+    if (modal) modal.classList.add("hidden");
+}
+
+function showGlobalPaymentSuccessModal({ orderCode = "", email = "", itemTitle = "", serviceType = "DỊCH VỤ", driveUrl = "", extraNote = "", allowReopenKey = "" } = {}) {
+    const cleanOrder = String(orderCode || "").trim();
+    const dedupeKey = allowReopenKey || `${serviceType}::${cleanOrder}`;
+    if (cleanOrder && window._dvtlHandledPaymentSuccessKeys.has(dedupeKey)) {
+        return;
+    }
+    if (cleanOrder) {
+        window._dvtlHandledPaymentSuccessKeys.add(dedupeKey);
+    }
+
+    try {
+        if (typeof docPollingInterval !== "undefined" && docPollingInterval) { clearInterval(docPollingInterval); docPollingInterval = null; }
+        if (typeof coursePollingInterval !== "undefined" && coursePollingInterval) { clearInterval(coursePollingInterval); coursePollingInterval = null; }
+        if (typeof servicePollingInterval !== "undefined" && servicePollingInterval) { clearInterval(servicePollingInterval); servicePollingInterval = null; }
+        if (window._courseTimerInterval) { clearInterval(window._courseTimerInterval); window._courseTimerInterval = null; }
+    } catch (_) {}
+
+    try { if (typeof closeDocCheckoutModal === "function") closeDocCheckoutModal(); } catch (_) {}
+    try { if (typeof closeCourseCheckoutModal === "function") closeCourseCheckoutModal(); } catch (_) {}
+    try { if (typeof closeSuccessModal === "function") closeSuccessModal(); } catch (_) {}
+
+    try {
+        if (typeof switchView === "function") switchView("home");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+    } catch (_) {}
+
+    const safeEmail = String(email || getSyncedCustomerLocal()?.email || "").trim().toLowerCase();
+    const mailUrl = buildCustomerWebmailUrl(safeEmail);
+
+    let modal = document.getElementById("dvtlGlobalPaymentSuccessModal");
+    if (!modal) {
+        modal = document.createElement("div");
+        modal.id = "dvtlGlobalPaymentSuccessModal";
+        modal.className = "fixed inset-0 z-[220] hidden flex items-center justify-center p-4 bg-[#071033]/80 backdrop-blur-sm";
+        modal.innerHTML = `
+            <div class="bg-white dark:bg-[#0C163B] rounded-3xl max-w-md w-full p-6 sm:p-7 shadow-2xl border border-emerald-200 dark:border-emerald-700/50 text-center relative animate-fadeIn">
+                <div class="w-16 h-16 mx-auto mb-4 rounded-2xl bg-emerald-100 dark:bg-emerald-900/50 text-emerald-600 dark:text-emerald-300 flex items-center justify-center shadow-inner">
+                    <svg class="w-9 h-9" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                    </svg>
+                </div>
+                <span class="inline-block px-3 py-1 rounded-full bg-emerald-50 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300 text-[10px] font-black uppercase tracking-wider border border-emerald-200 dark:border-emerald-700/40">THANH TOÁN HOÀN TẤT</span>
+                <h2 class="text-xl sm:text-2xl font-black text-slate-900 dark:text-white mt-2.5">Giao Dịch Thành Công!</h2>
+                <p id="dvtlGlobalSuccessSubtitle" class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mt-1.5 leading-relaxed"></p>
+                <div id="dvtlGlobalSuccessMeta" class="mt-4 p-3.5 rounded-2xl bg-slate-50 dark:bg-[#060E2C] border border-slate-200 dark:border-white/10 text-left text-xs space-y-1.5"></div>
+                <div class="mt-4 p-3 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-700/50 text-[11.5px] text-amber-900 dark:text-amber-200 leading-relaxed text-left">
+                    Mời bạn kiểm tra hộp thư <strong><span id="dvtlGlobalSuccessEmailInline"></span></strong> để xem tài liệu / dịch vụ vừa được gửi về (kiểm tra thêm mục <strong>Quảng cáo / Thư rác</strong> nếu chưa thấy ở Hộp thư đến).
+                </div>
+                <div class="mt-5 space-y-2.5">
+                    <a id="dvtlGlobalCheckMailBtn" href="#" target="_blank" rel="noopener noreferrer" class="w-full py-3 px-4 bg-[#0D1677] hover:bg-[#1E40AF] text-white font-black text-xs sm:text-sm rounded-xl shadow-lg flex items-center justify-center gap-2 transition">
+                        <span>📩 Kiểm Tra Email Của Tôi Ngay</span>
+                    </a>
+                    <a id="dvtlGlobalDriveBtn" href="#" target="_blank" rel="noopener noreferrer" class="hidden w-full py-2.5 px-4 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl shadow flex items-center justify-center gap-2 transition">
+                        <span>📂 Mở Tài Liệu Google Drive</span>
+                    </a>
+                    <button type="button" onclick="closeGlobalPaymentSuccessModal()" class="w-full py-2.5 px-4 bg-slate-100 hover:bg-slate-200 dark:bg-white/10 dark:hover:bg-white/15 text-slate-700 dark:text-slate-200 font-bold text-xs rounded-xl transition">
+                        Về Màn Hình Chính
+                    </button>
+                </div>
+            </div>
+        `;
+        document.body.appendChild(modal);
+    }
+
+    const escapeTxt = (v) => String(v || "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[m]));
+    const subEl = document.getElementById("dvtlGlobalSuccessSubtitle");
+    const metaEl = document.getElementById("dvtlGlobalSuccessMeta");
+    const emInline = document.getElementById("dvtlGlobalSuccessEmailInline");
+    const mailBtn = document.getElementById("dvtlGlobalCheckMailBtn");
+    const drvBtn = document.getElementById("dvtlGlobalDriveBtn");
+
+    if (subEl) subEl.textContent = `Hệ thống đã xác nhận thanh toán và bàn giao tự động qua Email & Google Drive.`;
+    if (emInline) emInline.textContent = safeEmail || "Email của bạn";
+    if (metaEl) {
+        metaEl.innerHTML = `
+            <div><span class="text-slate-500 dark:text-slate-400">Mã đơn:</span> <strong class="font-mono text-[#0D1677] dark:text-amber-300">#${escapeTxt(cleanOrder)}</strong></div>
+            <div><span class="text-slate-500 dark:text-slate-400">Dịch vụ:</span> <strong class="text-slate-900 dark:text-white">${escapeTxt(itemTitle || serviceType)}</strong></div>
+            <div><span class="text-slate-500 dark:text-slate-400">Email nhận:</span> <strong class="text-emerald-700 dark:text-emerald-300">${escapeTxt(safeEmail || "Chưa cập nhật")}</strong></div>
+            ${extraNote ? `<div class="pt-1 border-t border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-200">${escapeTxt(extraNote)}</div>` : ""}
+        `;
+    }
+    if (mailBtn) mailBtn.href = mailUrl;
+    if (drvBtn) {
+        if (driveUrl) {
+            drvBtn.href = driveUrl;
+            drvBtn.classList.remove("hidden");
+        } else {
+            drvBtn.classList.add("hidden");
+        }
+    }
+
+    modal.classList.remove("hidden");
 }
 
 let servicePollingInterval = null;
@@ -5133,6 +5271,23 @@ async function checkServicePaymentStatus(orderCode, email, isManual = false) {
                 ]
             };
             localStorage.setItem("dvtl_synced_customer", JSON.stringify(updatedCust));
+
+            if (servicePollingInterval) {
+                clearInterval(servicePollingInterval);
+                servicePollingInterval = null;
+            }
+            const resolvedServiceEmail = (email || data.email || updatedCust.email || "").trim().toLowerCase();
+            showGlobalPaymentSuccessModal({
+                orderCode,
+                email: resolvedServiceEmail,
+                itemTitle: data.topic || currentServiceOrderData?.assignment?.topic || "Dịch Vụ Bài Tập Lớn / Tiểu Luận",
+                serviceType: data.btlDelivered ? "BTL_FULL" : "BTL_COC",
+                driveUrl: data.btlDelivered ? fullUrl : (fullUrl || previewUrl),
+                extraNote: data.btlDelivered
+                    ? `Đã bàn giao bản hoàn chỉnh đúng hạn (${deadlineStr}).`
+                    : `Đã xác nhận cọc 10% & gửi bản xem trước. Bản hoàn chỉnh sẽ tự động bàn giao vào: ${deadlineStr}.`,
+                allowReopenKey: `BTL::${orderCode}::${data.btlDelivered ? "FULL" : "COC"}`
+            });
         } else if (isManual && stEl) {
             stEl.textContent = " Chưa nhận được Email biến động số dư từ ngân hàng ACB cho mã #" + orderCode + ". Hệ thống sẽ tự động cập nhật ngay khi tiền về!";
         }

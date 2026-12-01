@@ -1870,8 +1870,13 @@ function scanBankEmailsAndDeliver(ss, fastMode) {
                         upperBody.indexOf("+") !== -1);
       if (!isAcbAlert) continue;
 
-      var parsedAmount = extractAcbAmount(fullText);
       var parsedMemo = extractAcbMemo(fullText, subject);
+      if (isAcbOutgoingOrWithdrawal_(fullText, parsedMemo)) {
+        processedMsgIds[msgId] = true;
+        continue;
+      }
+
+      var parsedAmount = extractAcbAmount(fullText);
       var msgTimeStr = Utilities.formatDate(msg.getDate(), "GMT+7", "yyyy-MM-dd HH:mm:ss");
 
       var existingUnmatchedRowNum = 0;
@@ -1939,19 +1944,20 @@ function scanBankEmailsAndDeliver(ss, fastMode) {
         }
       }
 
-      // 4C. Nếu tiền về STK 27820961 nhưng khách quên ghi mã đơn -> Lưu 1 dòng duy nhất vào Lịch Sử Giao Dịch ACB & báo đối soát
-      if (!matchedAnyOrder && !existingUnmatchedRowNum) {
+      // 4C. Nếu tiền VÀO STK 27820961 (>0đ, không phải rút tiền/ghi nợ) nhưng khách quên ghi mã đơn -> Lưu & báo đối soát
+      var hasCreditCue = (upperBody.indexOf("GHI CÓ") !== -1 || upperBody.indexOf("GHI CO") !== -1 || /\+\s*[0-9]{1,3}(?:[.,][0-9]{3})+/.test(upperBody));
+      if (!matchedAnyOrder && !existingUnmatchedRowNum && parsedAmount > 0 && hasCreditCue) {
         var isVnGd = (gdSheet.getName() === "Lịch Sử Giao Dịch ACB");
         if (isVnGd) {
           gdSheet.appendRow([
             msgTimeStr, "ACB", "27820961", "BIẾN ĐỘNG SỐ DƯ (+)",
-            parsedAmount > 0 ? parsedAmount : "Biến động ACB",
+            parsedAmount,
             parsedMemo + " [MSG:" + msgId + "]", "", "Chưa khớp mã đơn", "Email ACB (27820961)"
           ]);
         } else {
           gdSheet.appendRow([
             msgTimeStr, "ACB", "27820961", "BIẾN ĐỘNG SỐ DƯ (+)",
-            parsedAmount > 0 ? parsedAmount : "Biến động ACB",
+            parsedAmount,
             parsedMemo + " [MSG:" + msgId + "]"
           ]);
         }
@@ -1964,17 +1970,17 @@ function scanBankEmailsAndDeliver(ss, fastMode) {
             if (!propsUnm.getProperty(unmKey)) {
               propsUnm.setProperty(unmKey, String(new Date().getTime()));
               banTelegram(
-                "💰 <b>[BIẾN ĐỘNG SỐ DƯ ACB — CHƯA RÕ MÃ ĐƠN]</b>\n" +
-                "━━━━━━━━━━━━━━━━━━\n" +
-                "💵 Ghi có: <b>+" + parsedAmount.toLocaleString("vi-VN") + " VNĐ</b> · STK <code>27820961</code>\n" +
-                "🕒 Lúc: <code>" + escTgHtml(msgTimeStr) + "</code>\n" +
-                "📝 Nội dung: <code>" + escTgHtml(String(parsedMemo || "").slice(0, 160)) + "</code>",
+                "💰 <b>NHẬN TIỀN ACB — CHƯA RÕ MÃ ĐƠN</b>\n" +
+                "──────────\n\n" +
+                "💵 Số tiền: <b>+" + parsedAmount.toLocaleString("vi-VN") + "đ</b>\n" +
+                "🕒 Lúc: <code>" + escTgHtml(formatCompactTime_(msgTimeStr)) + "</code>\n" +
+                "📝 Nội dung: <code>" + escTgHtml(String(parsedMemo || "").slice(0, 90)) + "</code>",
                 {
                   reply_markup: {
                     inline_keyboard: [
                       [
                         { text: "🔨 Mở Đơn BTL", callback_data: "tg_open:btl" },
-                        { text: "🎛️ Trạm Điều Khiển", callback_data: "tg_open:menu" }
+                        { text: "🎛️ Trạm Tổng", callback_data: "tg_open:menu" }
                       ]
                     ]
                   }
@@ -2275,6 +2281,46 @@ function guiEmailXacNhanCocBtl(email, name, orderCode, topic, depositAmt, deadli
     subject: "[ĐIỆP VIÊN TÀI LIỆU] Đã nhận cọc BTL #" + orderCode + " — Hẹn bàn giao tự động đúng hạn",
     htmlBody: htmlBody
   });
+}
+
+function isAcbOutgoingOrWithdrawal_(fullText, parsedMemo) {
+  var upper = String(fullText || "").toUpperCase();
+  var memoUpper = String(parsedMemo || "").toUpperCase();
+  var combined = upper + " " + memoUpper;
+  var hasOrderCode = /\b(?:DC|COC|TT|KH|DV)[A-Z0-9]{3,20}\b/.test(combined);
+
+  if (
+    combined.indexOf("GHI NỢ") !== -1 ||
+    combined.indexOf("GHI NO") !== -1 ||
+    combined.indexOf("DEBIT") !== -1 ||
+    combined.indexOf("RÚT TIỀN") !== -1 ||
+    combined.indexOf("RUT TIEN") !== -1 ||
+    combined.indexOf("CHUYỂN TIỀN ĐI") !== -1 ||
+    combined.indexOf("CHUYEN TIEN DI") !== -1 ||
+    combined.indexOf("TRỪ TIỀN") !== -1 ||
+    combined.indexOf("GIAO DỊCH TRỪ") !== -1
+  ) {
+    return true;
+  }
+
+  // Số tiền âm trong thông báo biến động ACB (-100,000 VND, GD: -50.000...)
+  if (/(?:GD|SỐ TIỀN|SO TIEN|BIẾN ĐỘNG|BIEN DONG|GIAO DỊCH|GIAO DICH)[^0-9+-]{0,20}-\s*\d/i.test(upper)) {
+    return true;
+  }
+  if (/(?:^|[\s:(])-\s*\d{1,3}(?:[.,]\d{3})+(?:\s*(?:VND|VNĐ|Đ))?/i.test(upper)) {
+    return true;
+  }
+
+  // Giao dịch chuyển khoản/thanh toán hóa đơn cá nhân của chủ tài khoản (không gắn mã đơn dịch vụ)
+  if (!hasOrderCode && (
+    combined.indexOf("TRINH DUC THINH CHUYEN") !== -1 ||
+    combined.indexOf("THANH TOAN HOA DON") !== -1 ||
+    combined.indexOf("THANH TOÁN HÓA ĐƠN") !== -1
+  )) {
+    return true;
+  }
+
+  return false;
 }
 
 function extractAcbAmount(text) {
@@ -4574,6 +4620,12 @@ function collectMonthlyMetrics_(ss, targetMonthStr) {
       var gTypeU = String(gr[3] || "").toUpperCase();
       var gStU = String(gr[7] || "").toUpperCase();
       var gAmt = parseMoneyVal_(gr[4]);
+      if (isAcbOutgoingOrWithdrawal_(gTypeU + " " + String(gr[5] || ""), gr[5])) {
+        continue;
+      }
+      if (gAmt === 0 && gTypeU.indexOf("BIẾN ĐỘNG") !== -1) {
+        continue;
+      }
       if (gTypeU.indexOf("GHI NỢ") === -1) {
         acbTotalInMonth += gAmt;
       }
@@ -4900,8 +4952,8 @@ function renderTgMenu_(ss, chatId, msgId, userTriggerMsgId) {
   var nowClock = Utilities.formatDate(new Date(), "GMT+7", "HH:mm dd/MM");
   var text =
     "🎛️ <b>TRẠM ĐIỀU KHIỂN · " + escTgHtml(m.monthStr) + "</b>\n" +
-    "──────────\n" +
-    "💰 <b>Tháng này:</b> <b>" + m.totalEarnedMonth.toLocaleString("vi-VN") + "đ</b> <i>(" + nowClock + ")</i>\n" +
+    "──────────\n\n" +
+    "💰 <b>Doanh thu tháng:</b> <b>" + m.totalEarnedMonth.toLocaleString("vi-VN") + "đ</b> <i>(" + nowClock + ")</i>\n\n" +
     "• 🔨 BTL: <b>" + m.btlMonthList.length + " đơn</b> (" + m.btlCocCount + " cọc · " + m.btlDoneCount + " xong)\n" +
     "• 📄 Đề cương: <b>" + m.dcPaidMonth.length + " đơn</b> (" + m.dcMailOk + "/" + m.dcPaidMonth.length + " mail)\n" +
     "• 👤 Khách hàng: <b>" + m.uniqueCustomers.length + " hồ sơ</b>";
@@ -4945,40 +4997,62 @@ function renderTgAcbList_(ss, chatId, page, msgId, doRescanNow, userTriggerMsgId
   var slice = rows.slice(page * perPage, (page + 1) * perPage);
 
   var scanTxt = (scanInfo && !scanInfo.skippedLock)
-    ? (scanInfo.matchedNew > 0 ? ("✅ Vớt bù " + scanInfo.matchedNew + " đơn") : "✓ Đủ đơn (không sót)")
-    : "✓ Tự quét mỗi 1 phút";
+    ? (scanInfo.matchedNew > 0 ? ("✅ Vớt bù " + scanInfo.matchedNew + " đơn") : "✓ Đủ đơn")
+    : "✓ Tự quét 1 phút";
 
-  var lines = [
-    "💰 <b>BIẾN ĐỘNG ACB · " + escTgHtml(m.monthStr) + "</b> (" + (page + 1) + "/" + totalPages + ")",
-    "💵 Kiếm được: <b>" + m.totalEarnedMonth.toLocaleString("vi-VN") + "đ</b> · ACB: <b>" + m.acbTotalInMonth.toLocaleString("vi-VN") + "đ</b>",
-    "🔍 Quét mail: " + scanTxt + " <i>(Reset 01 hàng tháng)</i>",
-    "──────────"
-  ];
+  var headerBlock =
+    "💰 <b>BIẾN ĐỘNG ACB · " + escTgHtml(m.monthStr) + "</b> (" + (page + 1) + "/" + totalPages + ")\n" +
+    "💵 Tổng nhận: <b>" + m.acbTotalInMonth.toLocaleString("vi-VN") + "đ</b> · " + scanTxt + "\n" +
+    "──────────";
 
+  var itemBlocks = [];
   if (!slice.length) {
-    lines.push("<i>Chưa có giao dịch nào trong tháng " + escTgHtml(m.monthStr) + ".</i>");
+    itemBlocks.push("<i>Chưa có giao dịch nhận tiền khách hàng trong tháng " + escTgHtml(m.monthStr) + ".</i>");
   } else {
     slice.forEach(function(r) {
       var amtN = parseMoneyVal_(r[4]);
-      var amtStr = amtN > 0 ? ("+" + amtN.toLocaleString("vi-VN") + "đ") : "Biến động";
+      var amtStr = amtN > 0 ? ("+" + amtN.toLocaleString("vi-VN") + "đ") : "+0đ";
       var tCompact = formatCompactTime_(r[0]);
       var rawType = String(r[3] || "").trim();
-      var cleanMemo = String(r[5] || "")
-        .replace(/\s*\[MSG:[^\]]+\]/g, "")
-        .replace(/\s*\[(?:Đơn|Cọc BTL|Thu đủ BTL):[^\]]+\]/g, "")
-        .replace(/^\*+/, "")
-        .trim()
-        .slice(0, 34);
+      var rawMemo = String(r[5] || "");
       var stTag = String(r[7] || rawType).toUpperCase();
       var isUnm = (stTag.indexOf("CHƯA") !== -1 || stTag.indexOf("CHỜ") !== -1);
       var iconGd = isUnm ? "⚠️" : "✅";
-      var label = rawType.replace(/NHẬN TIỀN ĐƠN /i, "Đơn ").replace(/NHẬN CỌC BTL /i, "Cọc ").replace(/BIẾN ĐỘNG SỐ DƯ \(\+\)/i, "Chưa rõ mã");
-      lines.push(
-        iconGd + " <b>" + escTgHtml(amtStr) + "</b> · <code>" + escTgHtml(tCompact) + "</code> · " + escTgHtml(label.slice(0, 22)) + "\n" +
-        "   <code>" + escTgHtml(cleanMemo) + "</code>"
+
+      var tagMatch = rawMemo.match(/\[(?:Đơn|Cọc BTL|Thu đủ BTL):\s*([^|\]]+)\|\s*([^\]]+)\]/i);
+      var orderCodeMatch = rawType.match(/\b((?:DC|COC|TT|KH|DV)[A-Z0-9]{3,20})\b/i) || rawMemo.match(/\b((?:DC|COC|TT|KH|DV)[A-Z0-9]{3,20})\b/i);
+      var subLine = "";
+      if (tagMatch) {
+        subLine = "Đơn <code>" + escTgHtml(tagMatch[1].trim()) + "</code> · <code>" + escTgHtml(tagMatch[2].trim()) + "</code>";
+      } else if (orderCodeMatch) {
+        var cleanedNote = rawMemo
+          .replace(/\s*\[MSG:[^\]]+\]/g, "")
+          .replace(/\*+/g, "")
+          .replace(/GD\s+[A-Z0-9]+/gi, "")
+          .replace(/\b\d{6}-\d{2}:\d{2}:\d{2}\b/g, "")
+          .replace(/\s+/g, " ")
+          .trim()
+          .slice(0, 34);
+        subLine = "Đơn <code>" + escTgHtml(orderCodeMatch[1].toUpperCase()) + "</code>" + (cleanedNote ? (" · " + escTgHtml(cleanedNote)) : "");
+      } else {
+        var cleanMemo = rawMemo
+          .replace(/\s*\[MSG:[^\]]+\]/g, "")
+          .replace(/\*+/g, "")
+          .replace(/GD\s+[A-Z0-9]+/gi, "")
+          .replace(/\s+/g, " ")
+          .trim()
+          .slice(0, 40);
+        subLine = escTgHtml(cleanMemo || "Giao dịch chưa rõ mã đơn");
+      }
+
+      itemBlocks.push(
+        iconGd + " <b>" + escTgHtml(amtStr) + "</b> · <code>" + escTgHtml(tCompact) + "</code>\n" +
+        "└ " + subLine
       );
     });
   }
+
+  var fullText = headerBlock + "\n\n" + itemBlocks.join("\n\n");
 
   var kbRows = [];
   var navRow = [];
@@ -4991,7 +5065,7 @@ function renderTgAcbList_(ss, chatId, page, msgId, doRescanNow, userTriggerMsgId
     { text: "📊 Chốt Tháng", callback_data: "tg_revmonth" }
   ]);
   kbRows.push([{ text: "🎛️ Trạm Tổng", callback_data: "tg_tab:menu:0" }]);
-  return showTgScreen_(chatId, msgId, lines.join("\n"), { inline_keyboard: kbRows }, userTriggerMsgId);
+  return showTgScreen_(chatId, msgId, fullText, { inline_keyboard: kbRows }, userTriggerMsgId);
 }
 
 function renderTgBtlList_(ss, chatId, page, msgId, userTriggerMsgId) {
@@ -5003,29 +5077,28 @@ function renderTgBtlList_(ss, chatId, page, msgId, userTriggerMsgId) {
   if (page >= totalPages) page = totalPages - 1;
   var slice = list.slice(page * perPage, (page + 1) * perPage);
 
-  var lines = [
-    "🔨 <b>ĐƠN BTL · " + escTgHtml(m.monthStr) + "</b> (" + list.length + " đơn · " + (page + 1) + "/" + totalPages + ")",
-    "──────────"
-  ];
+  var headerBlock =
+    "🔨 <b>ĐƠN BTL · " + escTgHtml(m.monthStr) + "</b> (" + list.length + " đơn · " + (page + 1) + "/" + totalPages + ")\n" +
+    "──────────";
   var kbRows = [];
+  var itemBlocks = [];
 
   if (!slice.length) {
-    lines.push("<i>Chưa có đơn BTL nào đã đặt cọc trong tháng.</i>");
+    itemBlocks.push("<i>Chưa có đơn BTL nào đã đặt cọc trong tháng.</i>");
   } else {
     slice.forEach(function(item) {
       var badge = item.isCompleted ? "🟢 HOÀN THÀNH" : "🟡 ĐÃ CỌC";
-      var shortTopic = item.topic.replace(/^\[[^\]]+\]\s*/, "").replace(/\s*\(khôi phục[^)]*\)/i, "").slice(0, 38);
+      var shortTopic = item.topic.replace(/^\[[^\]]+\]\s*/, "").replace(/\s*\(khôi phục[^)]*\)/i, "").slice(0, 32);
       var dlShort = item.deadline && item.deadline !== "Theo yêu cầu" ? formatCompactTime_(item.deadline).split(" ")[0] : "Theo YC";
       var moneyLine = item.isCompleted
-        ? ("Đã thu đủ <b>" + (item.total || item.deposit).toLocaleString("vi-VN") + "đ</b>")
-        : ("Cọc <b>" + (item.deposit / 1000) + "k</b> · Còn <b>" + (item.remain > 0 ? item.remain.toLocaleString("vi-VN") + "đ" : "chưa chốt giá") + "</b>");
+        ? ("Đã thu <b>" + (item.total || item.deposit).toLocaleString("vi-VN") + "đ</b>")
+        : ("Cọc <b>" + item.deposit.toLocaleString("vi-VN") + "đ</b> · Còn <b>" + (item.remain > 0 ? (item.remain.toLocaleString("vi-VN") + "đ") : "chờ báo giá") + "</b>");
 
-      lines.push(
+      itemBlocks.push(
         "<b>" + badge + "</b> · <code>" + escTgHtml(item.code) + "</code>\n" +
         "👤 " + escTgHtml(item.name) + (item.phone ? (" · <code>" + escTgHtml(item.phone) + "</code>") : "") + "\n" +
-        "📚 " + escTgHtml(item.serviceLabel) + (shortTopic ? (": " + escTgHtml(shortTopic)) : "") + "\n" +
-        "⏰ Hạn: <b>" + escTgHtml(dlShort) + "</b> · " + moneyLine +
-        (item.reqFileUrl ? (" · <a href=\"" + escTgHtml(item.reqFileUrl) + "\">📎File</a>") : "")
+        "📚 " + escTgHtml(shortTopic || item.serviceLabel) + " · Hạn <b>" + escTgHtml(dlShort) + "</b>\n" +
+        "└ " + moneyLine + (item.reqFileUrl ? (" · <a href=\"" + escTgHtml(item.reqFileUrl) + "\">📎File</a>") : "")
       );
 
       if (!item.isCompleted) {
@@ -5045,7 +5118,7 @@ function renderTgBtlList_(ss, chatId, page, msgId, userTriggerMsgId) {
   if (page + 1 < totalPages) nav.push({ text: "Sau ➡️", callback_data: "tg_tab:btl:" + (page + 1) });
   if (nav.length) kbRows.push(nav);
   kbRows.push([{ text: "🎛️ Trạm Tổng", callback_data: "tg_tab:menu:0" }]);
-  return showTgScreen_(chatId, msgId, lines.join("\n"), { inline_keyboard: kbRows }, userTriggerMsgId);
+  return showTgScreen_(chatId, msgId, headerBlock + "\n\n" + itemBlocks.join("\n\n"), { inline_keyboard: kbRows }, userTriggerMsgId);
 }
 
 function renderTgDeCuongList_(ss, chatId, page, msgId, userTriggerMsgId) {
@@ -5057,23 +5130,24 @@ function renderTgDeCuongList_(ss, chatId, page, msgId, userTriggerMsgId) {
   if (page >= totalPages) page = totalPages - 1;
   var slice = list.slice(page * perPage, (page + 1) * perPage);
 
-  var lines = [
-    "📄 <b>ĐƠN ĐỀ CƯƠNG · " + escTgHtml(m.monthStr) + "</b> (" + (page + 1) + "/" + totalPages + ")",
-    "💰 <b>" + m.dcRevMonth.toLocaleString("vi-VN") + "đ</b> (" + list.length + " đơn · Mail OK: <b>" + m.dcMailOk + "/" + list.length + "</b>)",
-    "──────────"
-  ];
+  var headerBlock =
+    "📄 <b>ĐƠN ĐỀ CƯƠNG · " + escTgHtml(m.monthStr) + "</b> (" + (page + 1) + "/" + totalPages + ")\n" +
+    "💰 <b>" + m.dcRevMonth.toLocaleString("vi-VN") + "đ</b> · " + list.length + " đơn · Mail OK: <b>" + m.dcMailOk + "/" + list.length + "</b>\n" +
+    "──────────";
   var kbRows = [];
+  var itemBlocks = [];
 
   if (!slice.length) {
-    lines.push("<i>Chưa có đơn Đề Cương nào trong tháng.</i>");
+    itemBlocks.push("<i>Chưa có đơn Đề Cương nào trong tháng.</i>");
   } else {
     slice.forEach(function(ord) {
       var ic = ord.isMailDelivered ? "✅" : "⚠️";
-      var cleanTitle = ord.itemName.replace(/^(ĐỀ CƯƠNG|Đề Cương)\s+/i, "").slice(0, 28);
+      var cleanTitle = ord.itemName.replace(/^(ĐỀ CƯƠNG|Đề Cương)\s+/i, "").slice(0, 30);
       var dt = formatCompactTime_(ord.timeVal).split(" ")[0];
-      lines.push(
-        ic + " <code>" + escTgHtml(ord.code) + "</code> · <b>" + Math.round(ord.amount / 1000) + "k</b> · " + escTgHtml(dt) + "\n" +
-        "   " + escTgHtml(ord.name) + (ord.phone ? (" (" + escTgHtml(ord.phone) + ")") : "") + " · " + escTgHtml(cleanTitle)
+      itemBlocks.push(
+        ic + " <code>" + escTgHtml(ord.code) + "</code> · <b>" + ord.amount.toLocaleString("vi-VN") + "đ</b> · " + escTgHtml(dt) + "\n" +
+        "└ " + escTgHtml(ord.name) + (ord.phone ? (" · <code>" + escTgHtml(ord.phone) + "</code>") : "") + "\n" +
+        "   📚 " + escTgHtml(cleanTitle)
       );
       if (!ord.isMailDelivered) {
         kbRows.push([{ text: "📩 Cấp Lại Drive & Mail (" + ord.code + ")", callback_data: "tg_resend_doc:" + ord.code }]);
@@ -5086,7 +5160,7 @@ function renderTgDeCuongList_(ss, chatId, page, msgId, userTriggerMsgId) {
   if (page + 1 < totalPages) nav.push({ text: "Cũ Hơn ➡️", callback_data: "tg_tab:decuong:" + (page + 1) });
   if (nav.length) kbRows.push(nav);
   kbRows.push([{ text: "🎛️ Trạm Tổng", callback_data: "tg_tab:menu:0" }]);
-  return showTgScreen_(chatId, msgId, lines.join("\n"), { inline_keyboard: kbRows }, userTriggerMsgId);
+  return showTgScreen_(chatId, msgId, headerBlock + "\n\n" + itemBlocks.join("\n\n"), { inline_keyboard: kbRows }, userTriggerMsgId);
 }
 
 function resendDocOrderFromTg_(ss, chatId, rawCode) {
@@ -5129,24 +5203,24 @@ function renderTgCustomers_(ss, chatId, page, msgId, userTriggerMsgId) {
   if (page >= totalPages) page = totalPages - 1;
   var slice = rows.slice(page * perPage, (page + 1) * perPage);
 
-  var lines = [
-    "👤 <b>KHÁCH HÀNG (" + rows.length + " · " + (page + 1) + "/" + totalPages + ")</b>",
-    "<i>(Lưu 1 hồ sơ gốc/khách — Bấm tên xem lịch sử)</i>",
-    "──────────"
-  ];
+  var headerBlock =
+    "👤 <b>KHÁCH HÀNG (" + rows.length + " · " + (page + 1) + "/" + totalPages + ")</b>\n" +
+    "<i>Bấm vào tên bên dưới để tra cứu chi tiết</i>\n" +
+    "──────────";
   var kbRows = [];
+  var itemBlocks = [];
 
   if (!slice.length) {
-    lines.push("<i>Chưa có khách hàng nào.</i>");
+    itemBlocks.push("<i>Chưa có khách hàng nào.</i>");
   } else {
     slice.forEach(function(c, idx) {
       var stShort = (c.status.toUpperCase().indexOf("ĐÃ THANH TOÁN") !== -1 || c.status.toUpperCase().indexOf("PAID") !== -1)
-        ? ("Đã TT (" + c.orderCount + " đơn" + (c.totalSpent > 0 ? (" · " + c.totalSpent.toLocaleString("vi-VN") + "đ") : "") + ")")
+        ? (c.orderCount + " đơn · " + (c.totalSpent > 0 ? (c.totalSpent.toLocaleString("vi-VN") + "đ") : "Đã TT"))
         : "Đã đăng ký";
-      lines.push(
+      itemBlocks.push(
         "<b>" + (page * perPage + idx + 1) + ". " + escTgHtml(c.name) + "</b>" +
         (c.phone ? (" · <code>" + escTgHtml(c.phone) + "</code>") : "") + "\n" +
-        "   " + (c.email ? ("<code>" + escTgHtml(c.email) + "</code> · ") : "") + escTgHtml(stShort)
+        "└ " + (c.email ? ("<code>" + escTgHtml(c.email) + "</code> · ") : "") + escTgHtml(stShort)
       );
       var lookupKey = (c.email || c.phone || c.name).slice(0, 50);
       kbRows.push([{ text: "🔍 " + c.name.slice(0, 22) + (c.phone ? (" · " + c.phone) : ""), callback_data: "tg_cust:" + lookupKey }]);
@@ -5161,7 +5235,7 @@ function renderTgCustomers_(ss, chatId, page, msgId, userTriggerMsgId) {
     { text: "🔍 Tìm SĐT / Email", callback_data: "tg_findcust" },
     { text: "🎛️ Trạm Tổng", callback_data: "tg_tab:menu:0" }
   ]);
-  return showTgScreen_(chatId, msgId, lines.join("\n"), { inline_keyboard: kbRows }, userTriggerMsgId);
+  return showTgScreen_(chatId, msgId, headerBlock + "\n\n" + itemBlocks.join("\n\n"), { inline_keyboard: kbRows }, userTriggerMsgId);
 }
 
 function renderTgCustomerDetail_(ss, chatId, queryRaw, msgId, userTriggerMsgId) {
@@ -5170,7 +5244,7 @@ function renderTgCustomerDetail_(ss, chatId, queryRaw, msgId, userTriggerMsgId) 
   if (!q) {
     return tgApiCall_("sendMessage", {
       chat_id: chatId,
-      text: "🔍 <b>TÌM KHÁCH HÀNG</b>\nReply tin nhắn này bằng <b>SĐT, Email hoặc Tên</b>:",
+      text: "🔍 <b>TRA CỨU KHÁCH HÀNG</b>\n\nReply tin nhắn này bằng <b>SĐT, Email hoặc Tên</b> cần kiểm tra:",
       parse_mode: "HTML",
       reply_markup: { force_reply: true, selective: true }
     });
@@ -5178,7 +5252,9 @@ function renderTgCustomerDetail_(ss, chatId, queryRaw, msgId, userTriggerMsgId) 
   var qNorm = boDau(q);
   var qDigits = q.replace(/[^0-9]/g, "");
 
-  var lines = ["🔍 <b>HỒ SƠ:</b> <code>" + escTgHtml(queryRaw) + "</code>", "──────────"];
+  var headerBlock = "🔍 <b>TRA CỨU KHÁCH HÀNG</b>\n──────────";
+  var profileBlocks = [];
+  var orderBlocks = [];
   var foundAny = false;
   var kbRows = [];
 
@@ -5192,9 +5268,15 @@ function renderTgCustomerDetail_(ss, chatId, queryRaw, msgId, userTriggerMsgId) 
         foundAny = true;
         var dispEm = String(khRows[c][0] || "");
         if (dispEm.indexOf("sdt_") === 0) dispEm = "Chưa có Email";
-        lines.push(
-          "👤 <b>" + escTgHtml(String(khRows[c][1] || "")) + "</b> · <code>" + escTgHtml(phClean || "Chưa có SĐT") + "</code>\n" +
-          "📧 <code>" + escTgHtml(dispEm) + "</code> · " + escTgHtml(String(khRows[c][5] || "Đã đăng ký"))
+        var ordCnt = Number(khRows[c][3] || 0) || 0;
+        var spentN = parseMoneyVal_(khRows[c][4]);
+        var statusTxt = String(khRows[c][5] || "Đã đăng ký").trim();
+        var summaryTxt = ordCnt > 0 ? (statusTxt + " (" + ordCnt + " đơn" + (spentN > 0 ? (" · " + spentN.toLocaleString("vi-VN") + "đ") : "") + ")") : statusTxt;
+        profileBlocks.push(
+          "👤 <b>" + escTgHtml(String(khRows[c][1] || "")) + "</b>\n" +
+          "📞 <code>" + escTgHtml(phClean || "Chưa có SĐT") + "</code>\n" +
+          "📧 <code>" + escTgHtml(dispEm) + "</code>\n" +
+          "🏷️ " + escTgHtml(summaryTxt)
         );
         break;
       }
@@ -5216,8 +5298,10 @@ function renderTgCustomerDetail_(ss, chatId, queryRaw, msgId, userTriggerMsgId) 
         var dep = parseMoneyVal_(bRows[b][8]) || 50000;
         var isDoneB = (bStU.indexOf("HOÀN") !== -1 || bStU.indexOf("ĐỦ") !== -1 || bStU.indexOf("GIAO") !== -1);
         var rem = isDoneB ? 0 : (parseMoneyVal_(bRows[b][9]) || (tot > 0 ? Math.max(0, tot - dep) : 0));
-        lines.push(
-          "🔨 <code>" + escTgHtml(bCode) + "</code> · " + (isDoneB ? "🟢 Xong" : ("🟡 Còn " + rem.toLocaleString("vi-VN") + "đ")) + " · " + escTgHtml(String(bRows[b][5] || "").slice(0, 40))
+        var topicShort = String(bRows[b][5] || "").replace(/^\[[^\]]+\]\s*/, "").slice(0, 38);
+        orderBlocks.push(
+          "🔨 <code>" + escTgHtml(bCode) + "</code> · " + (isDoneB ? "🟢 Hoàn thành" : ("🟡 Còn " + rem.toLocaleString("vi-VN") + "đ")) + "\n" +
+          "└ " + escTgHtml(topicShort)
         );
         if (!isDoneB) {
           kbRows.push([
@@ -5238,8 +5322,11 @@ function renderTgCustomerDetail_(ss, chatId, queryRaw, msgId, userTriggerMsgId) 
       var hayO = boDau([pO.code, pO.name, pO.email, pO.phone, pO.itemName].join(" ")).toLowerCase();
       if (hayO.indexOf(qNorm) !== -1 || (qDigits.length >= 8 && pO.phone.indexOf(qDigits) !== -1)) {
         foundAny = true;
-        lines.push(
-          "📄 <code>" + escTgHtml(pO.code) + "</code> (" + Math.round(pO.amount / 1000) + "k · " + (pO.isMailDelivered ? "✅Mail" : "⚠️Chưa mail") + ") · " + escTgHtml(pO.itemName.slice(0, 34))
+        var itemShort = pO.itemName.replace(/^(ĐỀ CƯƠNG|Đề Cương)\s+/i, "").slice(0, 36);
+        var dtShort = formatCompactTime_(pO.timeVal);
+        orderBlocks.push(
+          "📄 <code>" + escTgHtml(pO.code) + "</code> · <b>" + pO.amount.toLocaleString("vi-VN") + "đ</b> · " + (pO.isMailDelivered ? "✅ Đã gửi mail" : "⚠️ Chưa gửi mail") + "\n" +
+          "└ " + escTgHtml(itemShort) + (dtShort ? (" <i>(" + escTgHtml(dtShort) + ")</i>") : "")
         );
         if (!pO.isMailDelivered) {
           kbRows.push([{ text: "📩 Gửi Lại Mail (" + pO.code + ")", callback_data: "tg_resend_doc:" + pO.code }]);
@@ -5248,12 +5335,22 @@ function renderTgCustomerDetail_(ss, chatId, queryRaw, msgId, userTriggerMsgId) 
     }
   }
 
-  if (!foundAny) lines.push("<i>Không tìm thấy khách hàng khớp từ khóa.</i>");
+  var sections = [headerBlock];
+  if (!foundAny) {
+    sections.push("<i>Không tìm thấy khách hàng khớp từ khóa \"" + escTgHtml(queryRaw) + "\".</i>");
+  } else {
+    if (profileBlocks.length) sections.push(profileBlocks.join("\n\n"));
+    if (orderBlocks.length) {
+      sections.push("📦 <b>LỊCH SỬ MUA HÀNG (" + orderBlocks.length + " đơn)</b>\n\n" + orderBlocks.join("\n\n"));
+    } else {
+      sections.push("<i>Chưa có đơn hàng đã thanh toán.</i>");
+    }
+  }
   kbRows.push([
     { text: "⬅️ Khách Hàng", callback_data: "tg_tab:customers:0" },
     { text: "🎛️ Trạm Tổng", callback_data: "tg_tab:menu:0" }
   ]);
-  return showTgScreen_(chatId, msgId, lines.join("\n"), { inline_keyboard: kbRows }, userTriggerMsgId);
+  return showTgScreen_(chatId, msgId, sections.join("\n\n"), { inline_keyboard: kbRows }, userTriggerMsgId);
 }
 
 function renderTgDriveHub_(chatId, msgId, userTriggerMsgId) {

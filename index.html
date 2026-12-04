@@ -215,31 +215,35 @@
 
     <style>
 
+      html, body { overflow-x: clip !important; max-width: 100% !important; }
 
-
-      .marquee-wrapper { overflow: hidden !important; position: relative !important; width: 100% !important; mask-image: linear-gradient(to right, transparent 0%, #000 3.5%, #000 96.5%, transparent 100%); -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 3.5%, #000 96.5%, transparent 100%); }
-
-
+      .marquee-wrapper { overflow: hidden !important; position: relative !important; width: 100% !important; max-width: 100vw !important; mask-image: linear-gradient(to right, transparent 0%, #000 3.5%, #000 96.5%, transparent 100%); -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 3.5%, #000 96.5%, transparent 100%); }
 
       .marquee-content { display: flex !important; align-items: center !important; width: max-content !important; will-change: transform; animation: dvtlMarqueeLoop 110s linear infinite !important; }
 
-
-
       .marquee-wrapper:hover .marquee-content { animation-play-state: paused !important; }
-
-
 
       @keyframes dvtlMarqueeLoop { 0% { transform: translate3d(0,0,0); } 100% { transform: translate3d(-50%,0,0); } }
 
-
-
       #liveProofToast { position: fixed !important; bottom: 24px !important; left: 24px !important; z-index: 70 !important; max-width: 320px; opacity: 0; visibility: hidden; pointer-events: none; transform: translate3d(-130%, 16px, 0) scale(0.95); transition: transform 0.48s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.35s ease, visibility 0.35s ease; }
-
-
 
       #liveProofToast.toast-visible { opacity: 1 !important; visibility: visible !important; pointer-events: auto !important; transform: translate3d(0, 0, 0) scale(1) !important; }
 
-
+      @media (max-width: 767px) {
+        input, select, textarea { font-size: 16px !important; min-height: 46px !important; }
+        textarea { min-height: 92px !important; }
+        #docCheckoutModal > div, #courseCheckoutModal > div, #authModal > div {
+          max-height: 92dvh !important;
+          overflow-y: auto !important;
+          padding: 16px !important;
+          margin: 8px 0 !important;
+        }
+        #liveProofToast { display: none !important; }
+        .marquee-content { gap: 10px !important; }
+        .marquee-content > div { padding: 3px !important; background: transparent !important; border: none !important; box-shadow: none !important; }
+        .marquee-content > div > span { display: none !important; }
+        .marquee-content > div > div { width: 30px !important; height: 30px !important; }
+      }
 
     </style>
 
@@ -262,7 +266,7 @@
 
 
 
-<body class="bg-slate-50 text-slate-800 dark:bg-[#03081E] dark:text-slate-100 antialiased min-h-screen flex flex-col justify-between selection:bg-[#FFA000] selection:text-slate-950 transition-colors duration-300">
+<body class="bg-slate-50 text-slate-800 dark:bg-[#03081E] dark:text-slate-100 antialiased min-h-screen flex flex-col justify-between selection:bg-[#FFA000] selection:text-slate-950 transition-colors duration-300 pb-20 lg:pb-0">
 
 
 
@@ -282,7 +286,7 @@
 
 
 
-        <div class="max-w-[1420px] mx-auto px-3 sm:px-5 lg:px-6 h-20 flex items-center justify-between gap-2">
+        <div class="max-w-[1480px] mx-auto px-3 sm:px-4 lg:px-5 h-16 sm:h-20 flex items-center justify-between gap-1.5">
 
 
 
@@ -314,41 +318,23 @@
 
 
 
-                        <span class="font-black text-base xl:text-lg tracking-tight text-white leading-none whitespace-nowrap">
-
-
+                        <span class="font-black text-sm sm:text-base xl:text-lg tracking-tight text-white leading-none whitespace-nowrap">
 
                             ĐIỆP VIÊN TÀI LIỆU
 
-
-
                         </span>
-
-
 
                         <span class="text-[9px] font-black px-1.5 py-0.5 bg-[#FFA000] text-slate-950 rounded tracking-wider uppercase whitespace-nowrap shadow-sm">
 
-
-
                             STORE
-
-
 
                         </span>
 
-
-
                     </div>
 
-
-
-                    <span class="text-[10.5px] text-sky-200 font-medium tracking-wide whitespace-nowrap mt-1">
-
-
+                    <span class="hidden sm:block text-[10.5px] text-sky-200 font-medium tracking-wide whitespace-nowrap mt-1">
 
                         Bản Quyền Đề Cương & Dịch Vụ Học Thuật
-
-
 
                     </span>
 
@@ -410,33 +396,24 @@
 
 
 
-                <button id="headerDownloadAppBtn" onclick="openAppDownloadModal()" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 bg-white/10 hover:bg-white/20 border border-amber-400/70 text-white font-black text-[11px] rounded-full shadow-md transition whitespace-nowrap">
-
-
+                <button id="headerDownloadAppBtn" onclick="openAppDownloadModal()" class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 bg-white/10 hover:bg-white/20 border border-amber-400/70 text-white font-black text-[11px] rounded-full shadow-md transition whitespace-nowrap">
 
                     <img src="images/favicon_badge.png" alt="APP Diep Vien study" class="w-4 h-4 rounded-md object-contain flex-shrink-0">
 
-
-
                     <span id="headerDownloadAppLabel" class="tracking-tight">APP Study</span>
-
-
 
                 </button>
 
-
+                <button id="headerUseAppOnWebBtn" onclick="openStudyWebExperience('home')" class="hidden xl:inline-flex items-center gap-1 px-2.5 py-1.5 bg-amber-400/20 hover:bg-amber-400 border border-amber-400/70 text-amber-300 hover:text-slate-950 font-black text-[11px] rounded-full shadow-md transition whitespace-nowrap" title="Sử dụng giao diện App Điệp Viên Study trực tiếp trên Web">
+                    <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                    <span class="tracking-tight">Sử dụng trên Web</span>
+                </button>
 
                 <button id="headerAccountSyncBtn" onclick="handleHeaderAuthClick()" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 bg-[#FFA000] hover:bg-amber-400 text-slate-950 font-black text-[11px] rounded-full shadow-md transition whitespace-nowrap" title="Đăng nhập nhanh bằng tài khoản Google">
 
-
-
                     <span id="headerAccountSyncIcon" class="inline-flex items-center justify-center"><span class="w-5 h-5 rounded-full bg-white flex items-center justify-center shadow-sm"><svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg></span></span>
 
-
-
-                    <span id="headerAccountSyncLabel" class="truncate max-w-[130px]">Đăng nhập / Đăng ký</span>
-
-
+                    <span id="headerAccountSyncLabel" class="truncate max-w-[120px] sm:max-w-[160px]">Đăng nhập</span>
 
                 </button>
 
@@ -474,7 +451,7 @@
 
 
 
-            <span class="text-[11px] font-black text-[#FFA000] uppercase tracking-wider whitespace-nowrap flex items-center gap-1.5 flex-shrink-0">
+            <span class="hidden sm:flex text-[11px] font-black text-[#FFA000] uppercase tracking-wider whitespace-nowrap items-center gap-1.5 flex-shrink-0">
 
 
 
@@ -2118,147 +2095,52 @@
 
 
 
-                        <!-- Top Bar: Clean Mascot Icon in Pill -->
-
-
-
-                        <div class="flex items-center justify-between mb-8">
-
-
-
+                        <!-- Top Bar: Desktop Pill + Clean Mobile Centered Logo -->
+                        <div class="hidden lg:flex items-center justify-between mb-8">
                             <div class="flex items-center gap-2.5 bg-black/40 px-3.5 py-1.5 rounded-xl border border-white/15 backdrop-blur-sm">
-
-
-
                                 <img id="heroBadgeLogoImg" src="images/favicon_badge.png" alt="Logo" class="w-6 h-6 object-contain">
-
-
-
                                 <span class="font-extrabold text-xs sm:text-sm tracking-wider uppercase text-amber-300">
-
-
-
                                     ĐIỆP VIÊN TÀI LIỆU — HỆ THỐNG ĐỀ CƯƠNG, DỊCH VỤ HỌC THUẬT & KHÓA HỌC BẢN QUYỀN
-
-
-
                                 </span>
-
-
-
                             </div>
-
-
-
                         </div>
 
-
+                        <div class="lg:hidden flex flex-col items-center text-center mb-4">
+                            <div class="w-24 h-24 rounded-3xl bg-white dark:bg-[#060E2C] p-2.5 shadow-2xl border-2 border-[#FFA000] flex items-center justify-center overflow-hidden">
+                                <img src="images/logo_light_mode.png" alt="Logo Điệp Viên Tài Liệu" class="w-full h-full object-contain">
+                            </div>
+                        </div>
 
                         <!-- Center Grid -->
-
-
-
                         <div class="grid lg:grid-cols-12 gap-8 items-center">
-
-
-
-                            <!-- Left: Premium Modern Slogan with Gradient Gold & Perfect Spacing -->
-
-
-
-                            <div class="lg:col-span-8 pl-2 sm:pl-4 py-2">
-
-
-
+                            <!-- Left: Premium Modern Slogan with Gradient Gold & Clean Mobile Alignment -->
+                            <div class="lg:col-span-8 px-1 sm:px-2 lg:pl-4 py-1 sm:py-2 text-center lg:text-left">
                                 <!-- Prominent Vietnam Flag TOÀN QUỐC Badge -->
-
-
-
-                                <div class="inline-flex items-center gap-2 px-3.5 py-1.5 bg-gradient-to-r from-[#FFA000] to-amber-500 text-slate-950 font-black text-xs sm:text-sm rounded-xl shadow-lg uppercase tracking-wider mb-5 border border-amber-300/60">
-
-
-
-                                    <span class="text-base sm:text-lg leading-none"><svg class="inline-block w-4 h-4 shrink-0 align-[-2px]" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2.5" fill="#DA251D"/><polygon points="12 7 13.4 10.6 17.2 10.8 14.2 13.1 15.2 16.8 12 14.7 8.8 16.8 9.8 13.1 6.8 10.8 10.6 10.6" fill="#FFFF00"/></svg></span>
-
-
-
+                                <div class="inline-flex items-center gap-1.5 px-3 py-1 bg-gradient-to-r from-[#FFA000] to-amber-500 text-slate-950 font-black text-[11px] sm:text-sm rounded-xl shadow-lg uppercase tracking-wider mb-3 sm:mb-5 border border-amber-300/60">
+                                    <span class="text-sm sm:text-lg leading-none"><svg class="inline-block w-4 h-4 shrink-0 align-[-2px]" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2.5" fill="#DA251D"/><polygon points="12 7 13.4 10.6 17.2 10.8 14.2 13.1 15.2 16.8 12 14.7 8.8 16.8 9.8 13.1 6.8 10.8 10.6 10.6" fill="#FFFF00"/></svg></span>
                                     <span>TOÀN QUỐC</span>
-
-
-
                                 </div>
 
-
-
-                                <!-- Pure White High-Impact Slogan with Luminous Glow on Both Lines -->
-
-
-
-                                <h1 class="text-white uppercase select-none mb-6 font-['Montserrat',sans-serif]">
-
-
-
-                                    <span class="block text-2xl sm:text-3xl lg:text-[34px] font-extrabold tracking-wider text-white mb-2 drop-shadow-[0_4px_16px_rgba(255,255,255,0.35)]">
-
-
-
+                                <!-- Pure White High-Impact Slogan with Single-Line Guarantee -->
+                                <h1 class="text-white uppercase select-none mb-4 sm:mb-6 font-['Montserrat',sans-serif]">
+                                    <span class="block text-base sm:text-3xl lg:text-[34px] font-extrabold tracking-wide text-amber-300 lg:text-white mb-1.5 sm:mb-2 drop-shadow-[0_4px_16px_rgba(255,255,255,0.28)] whitespace-nowrap">
                                         MỌI THỨ BẠN CẦN
-
-
-
                                     </span>
-
-
-
-                                    <span class="block text-3xl sm:text-5xl lg:text-[46px] font-black tracking-wide text-white drop-shadow-[0_4px_16px_rgba(255,255,255,0.35)] leading-tight">
-
-
-
+                                    <span class="block text-[clamp(17px,4.9vw,46px)] font-black tracking-tight sm:tracking-wide text-white drop-shadow-[0_4px_16px_rgba(255,255,255,0.35)] leading-tight whitespace-nowrap">
                                         ĐIỆP VIÊN TÀI LIỆU CÓ HẾT!
-
-
-
                                     </span>
-
-
-
                                 </h1>
 
-
-
-                                <!-- Descriptive Punchline with Accent Bar -->
-
-
-
-                                <div class="border-l-4 border-[#FFA000] pl-4 sm:pl-5 py-1">
-
-
-
+                                <!-- Descriptive Punchline (Desktop only to keep Mobile Home crisp with Logo + Social Links) -->
+                                <div class="hidden sm:block border-l-4 border-[#FFA000] pl-4 sm:pl-5 py-1">
                                     <p class="text-xs sm:text-base text-slate-200 font-semibold leading-relaxed">
-
-
-
-                                        <svg class="inline-block w-4 h-4 shrink-0 align-[-2px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg> Nắm vững kiến thức bản chất, thi trúng tủ 95%+ với <strong>Đề Cương Trọng Tâm</strong>, <strong>Khóa Học Luyện Thi (2K9, 2K10, HSA, TSA, V-ACT, IELTS, TOEIC)</strong> & Dịch vụ <strong>Viết BTL, Tiểu Luận, Báo Cáo Thực Tập</strong> — Viết <strong class="text-amber-300 font-bold">Mới Hoàn Toàn</strong> Chuẩn Format Theo Yêu Cầu!
-
-
-
+                                        <svg class="inline-block w-4 h-4 shrink-0 align-[-2px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg> Nắm vững kiến thức bản chất, thi trúng tủ 95%+ với <strong>Đề Cương Trọng Tâm</strong>, <strong>Khóa Học Luyện Thi (2K9, 2K10, HSA, TSA, V-ACT, IELTS, TOEIC)</strong> &amp; Dịch vụ <strong>Viết BTL, Tiểu Luận, Báo Cáo Thực Tập</strong> — Viết <strong class="text-amber-300 font-bold">Mới Hoàn Toàn</strong> Chuẩn Format Theo Yêu Cầu!
                                     </p>
-
-
-
                                 </div>
-
-
-
                             </div>
 
-
-
-                            <!-- Right: Crisp Official Mascot Card (Full Cover) -->
-
-
-
-                            <div class="lg:col-span-4 flex justify-center lg:justify-end">
+                            <!-- Right: Crisp Official Mascot Card (Desktop Only - Mobile shows Logo at top) -->
+                            <div class="hidden lg:flex lg:col-span-4 justify-center lg:justify-end">
 
 
 
@@ -2286,27 +2168,17 @@
 
 
 
-                        <div class="mt-10 pt-4 border-t border-white/15 flex flex-wrap items-center justify-between gap-4 bg-[#060F38]/90 -mx-6 sm:-mx-12 -mb-6 sm:-mb-12 px-6 sm:px-12 py-3.5">
+                        <div class="mt-7 sm:mt-10 pt-4 border-t border-white/15 flex flex-wrap items-center justify-center lg:justify-between gap-3 sm:gap-4 bg-[#060F38]/90 -mx-6 sm:-mx-12 -mb-6 sm:-mb-12 px-4 sm:px-12 py-3.5">
 
-
-
-                            <span class="px-3.5 py-1.5 bg-gradient-to-r from-amber-400 to-amber-500 text-slate-950 font-black text-xs rounded-lg uppercase tracking-wide shadow flex items-center gap-1.5">
-
-
+                            <span class="hidden lg:flex px-3.5 py-1.5 bg-gradient-to-r from-amber-400 to-amber-500 text-slate-950 font-black text-xs rounded-lg uppercase tracking-wide shadow items-center gap-1.5">
 
                                 <span><svg class="inline-block w-4 h-4 shrink-0 align-[-2px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg></span> HỆ THỐNG ĐỀ CƯƠNG BẢN QUYỀN · DỊCH VỤ HỌC THUẬT & NHÀ PHÂN PHỐI KHÓA HỌC HSA, TSA, V-ACT, THPTQG
 
-
-
                             </span>
-
-
 
                             <!-- Social Links with Icons -->
 
-
-
-                            <div class="flex flex-wrap items-center gap-3 text-xs font-bold">
+                            <div class="flex flex-wrap items-center justify-center gap-2 sm:gap-3 text-xs font-bold">
 
 
 
@@ -6310,6 +6182,58 @@
 
         </div>
 
+        <!-- ==========================================
+             VIEW 8: TRẢI NGHIỆM APP ĐIỆP VIÊN STUDY TRÊN WEB
+             ========================================== -->
+        <div id="viewAppExperience" class="hidden py-6 sm:py-8 bg-slate-100 dark:bg-[#03081E] min-h-screen transition-colors">
+            <div class="max-w-[1440px] mx-auto px-3 sm:px-5 lg:px-6">
+                <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+                    <div>
+                        <div class="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400 mb-1">
+                            <button onclick="switchView('home')" class="hover:text-blue-700 font-semibold">Trang chủ</button>
+                            <span>/</span>
+                            <span class="text-slate-900 dark:text-white font-bold">Trải Nghiệm App Điệp Viên Study (Phiên Bản Web)</span>
+                        </div>
+                        <h1 class="text-xl sm:text-3xl font-black text-slate-900 dark:text-white font-condensed tracking-wide uppercase flex flex-wrap items-center gap-2">
+                            <span>Không Gian Học Tập AI — Điệp Viên Study Web</span>
+                            <span class="px-2.5 py-0.5 text-[10px] font-black rounded-full bg-emerald-600 text-white uppercase tracking-wider">Chạy Trực Tiếp Không Cần Cài</span>
+                        </h1>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <a id="dvsStudyFullTabBtn" href="./study/" target="_blank" rel="noopener" class="px-3.5 py-2 rounded-xl bg-white dark:bg-[#0A143D] border border-slate-200 dark:border-white/15 text-slate-800 dark:text-white font-bold text-xs shadow-sm hover:border-blue-500 transition">
+                            Mở Toàn Màn Hình (/study/)
+                        </a>
+                        <button type="button" onclick="toggleStudyEmbedFullscreen()" class="px-3.5 py-2 rounded-xl bg-[#0D1677] hover:bg-[#1E40AF] text-white font-bold text-xs shadow-sm transition">
+                            Phóng To Khung App
+                        </button>
+                        <button type="button" onclick="openAppDownloadModal()" class="px-3.5 py-2 rounded-xl bg-[#FFA000] hover:bg-amber-400 text-slate-950 font-black text-xs shadow-sm transition">
+                            Tải Bản Windows / macOS
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Quick Feature Pill Switcher (100% Parity with Desktop App) -->
+                <div class="bg-[#060F38] rounded-2xl p-2.5 mb-4 border border-blue-900/50 shadow-lg flex flex-wrap items-center gap-1.5">
+                    <button type="button" onclick="switchStudyEmbedPage('home')" data-study-page="home" class="dvs-embed-pill px-3 py-1.5 rounded-xl text-xs font-extrabold border transition bg-[#FFA000] text-slate-950 border-amber-400 shadow-md">Trang Chủ AI</button>
+                    <button type="button" onclick="switchStudyEmbedPage('decuong')" data-study-page="decuong" class="dvs-embed-pill px-3 py-1.5 rounded-xl text-xs font-bold border transition bg-white/10 text-slate-200 border-white/15 hover:bg-white/20">Đề Cương 180+ Môn</button>
+                    <button type="button" onclick="switchStudyEmbedPage('btl')" data-study-page="btl" class="dvs-embed-pill px-3 py-1.5 rounded-xl text-xs font-bold border transition bg-white/10 text-slate-200 border-white/15 hover:bg-white/20">Đặt Làm BTL</button>
+                    <button type="button" onclick="switchStudyEmbedPage('watch')" data-study-page="watch" class="dvs-embed-pill px-3 py-1.5 rounded-xl text-xs font-bold border transition bg-white/10 text-slate-200 border-white/15 hover:bg-white/20">Khóa Học HD</button>
+                    <button type="button" onclick="switchStudyEmbedPage('notes')" data-study-page="notes" class="dvs-embed-pill px-3 py-1.5 rounded-xl text-xs font-bold border transition bg-white/10 text-slate-200 border-white/15 hover:bg-white/20">Ghi Chú &amp; Tóm Tắt AI</button>
+                    <button type="button" onclick="switchStudyEmbedPage('translate')" data-study-page="translate" class="dvs-embed-pill px-3 py-1.5 rounded-xl text-xs font-bold border transition bg-white/10 text-slate-200 border-white/15 hover:bg-white/20">Phiên Dịch Trực Tiếp</button>
+                    <button type="button" onclick="switchStudyEmbedPage('file')" data-study-page="file" class="dvs-embed-pill px-3 py-1.5 rounded-xl text-xs font-bold border transition bg-white/10 text-slate-200 border-white/15 hover:bg-white/20">Dịch File &amp; Link</button>
+                    <button type="button" onclick="switchStudyEmbedPage('pdfword')" data-study-page="pdfword" class="dvs-embed-pill px-3 py-1.5 rounded-xl text-xs font-bold border transition bg-white/10 text-slate-200 border-white/15 hover:bg-white/20">Chuyển PDF → Word</button>
+                    <button type="button" onclick="switchStudyEmbedPage('typing')" data-study-page="typing" class="dvs-embed-pill px-3 py-1.5 rounded-xl text-xs font-bold border transition bg-white/10 text-slate-200 border-white/15 hover:bg-white/20">Luyện Gõ 181 Bộ Từ</button>
+                    <button type="button" onclick="switchStudyEmbedPage('shadowing')" data-study-page="shadowing" class="dvs-embed-pill px-3 py-1.5 rounded-xl text-xs font-bold border transition bg-white/10 text-slate-200 border-white/15 hover:bg-white/20">Luyện Đọc Shadowing</button>
+                    <button type="button" onclick="switchStudyEmbedPage('settings')" data-study-page="settings" class="dvs-embed-pill px-3 py-1.5 rounded-xl text-xs font-bold border transition bg-white/10 text-slate-200 border-white/15 hover:bg-white/20">Cài Đặt</button>
+                </div>
+
+                <!-- Live Embedded Study Workspace Frame -->
+                <div id="dvsStudyEmbedFrameWrap" class="rounded-3xl overflow-hidden border-2 border-[#0D1677]/20 dark:border-white/15 shadow-2xl bg-white dark:bg-[#060E2C]">
+                    <iframe id="dvsStudyWebIframe" src="about:blank" title="Điệp Viên Study Web Experience" class="w-full border-0 block" style="height: calc(100vh - 210px); min-height: 760px;" allow="microphone; autoplay; clipboard-read; clipboard-write; fullscreen"></iframe>
+                </div>
+            </div>
+        </div>
+
 
 
         <!-- MODAL CHI TIẾT FAQ (HỖ TRỢ KHI GỌI openFaqDetailModal) -->
@@ -6350,9 +6274,9 @@
 
 
 
-    <div id="docCheckoutModal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm overflow-y-auto" onclick="if(event.target===this)closeDocCheckoutModal()">
+    <div id="docCheckoutModal" class="fixed inset-0 z-50 hidden flex items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-950/80 backdrop-blur-sm overflow-y-auto" onclick="if(event.target===this)closeDocCheckoutModal()">
 
-        <div class="bg-white dark:bg-[#0A143D] rounded-3xl max-w-lg w-full p-5 sm:p-6 shadow-2xl border border-slate-200 dark:border-white/10 relative my-6" onclick="event.stopPropagation()">
+        <div class="bg-white dark:bg-[#0A143D] rounded-t-3xl sm:rounded-3xl max-w-lg w-full p-4 sm:p-6 shadow-2xl border border-slate-200 dark:border-white/10 relative my-0 sm:my-6" onclick="event.stopPropagation()">
 
             <button onclick="closeDocCheckoutModal()" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-slate-100 dark:bg-white/10 hover:bg-red-100 text-slate-600 dark:text-slate-300 hover:text-red-600 font-black flex items-center justify-center transition z-10">&times;</button>
 
@@ -6472,21 +6396,17 @@
 
                     <div id="docEmailInputWrap">
 
-                        <label class="block font-bold text-slate-700 dark:text-slate-200 text-[11.5px] mb-1">Email Gmail phân phát tài liệu Google Drive: <span class="text-red-500">*</span></label>
+                        <label class="block font-bold text-slate-700 dark:text-slate-200 text-xs sm:text-[11.5px] mb-1.5">Email Gmail phân phát tài liệu Google Drive: <span class="text-red-500">*</span></label>
 
-                        <input type="email" id="checkoutEmailInput" oninput="onDocCheckoutContactInput()" placeholder="Nhập Gmail nhận link Google Drive (bắt buộc)" class="w-full bg-white dark:bg-[#0A143D] border border-slate-300 dark:border-white/20 focus:border-[#0D1677] rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-white outline-none">
+                        <input type="email" id="checkoutEmailInput" autocomplete="email" inputmode="email" oninput="onDocCheckoutContactInput()" placeholder="Nhập Gmail nhận link Google Drive (bắt buộc)" class="w-full bg-white dark:bg-[#0A143D] border border-slate-300 dark:border-white/20 focus:border-[#0D1677] rounded-xl px-3.5 py-2.5 text-base sm:text-xs text-slate-900 dark:text-white outline-none">
 
                     </div>
 
-
-
-                    <!-- ALWAYS REQUIRED: Phone / Zalo -->
-
                     <div>
 
-                        <label class="block font-bold text-slate-700 dark:text-slate-200 text-[11.5px] mb-1">Số điện thoại Zalo để nhận hỗ trợ: <span class="text-red-500">*</span></label>
+                        <label class="block font-bold text-slate-700 dark:text-slate-200 text-xs sm:text-[11.5px] mb-1.5">Số điện thoại Zalo để nhận hỗ trợ: <span class="text-red-500">*</span></label>
 
-                        <input type="tel" id="checkoutPhoneInput" oninput="onDocCheckoutContactInput()" placeholder="Nhập số điện thoại Zalo (chỉ nhập chữ số)" class="w-full bg-white dark:bg-[#0A143D] border border-slate-300 dark:border-white/20 focus:border-[#0D1677] rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-white outline-none" inputmode="numeric" pattern="[0-9]*" maxlength="11">
+                        <input type="tel" id="checkoutPhoneInput" autocomplete="tel" oninput="onDocCheckoutContactInput()" placeholder="Nhập số điện thoại Zalo (chỉ nhập chữ số)" class="w-full bg-white dark:bg-[#0A143D] border border-slate-300 dark:border-white/20 focus:border-[#0D1677] rounded-xl px-3.5 py-2.5 text-base sm:text-xs text-slate-900 dark:text-white outline-none" inputmode="numeric" pattern="[0-9]*" maxlength="11">
 
                     </div>
 
@@ -7040,7 +6960,7 @@ function doPost(e) {
 
 
 
-    <div class="fixed bottom-6 right-6 z-40 flex flex-col gap-3">
+    <div class="fixed bottom-[72px] lg:bottom-6 right-2.5 sm:right-6 z-40 flex flex-col gap-2.5 scale-90 sm:scale-100 origin-bottom-right">
         <button type="button" onclick="var m=document.getElementById('dvsZaloGroupModal');if(m){m.classList.remove('hidden');m.classList.add('flex');}" class="w-14 h-14 rounded-full flex items-center justify-center shadow-2xl hover:scale-110 transition border-2 border-white overflow-hidden bg-white cursor-pointer" title="Tham gia Nhóm Zalo · Tổng Kho Khóa Học">
             <img src="images/zalo_icon.png" alt="Zalo" class="w-full h-full object-cover">
         </button>
@@ -7850,6 +7770,22 @@ function doPost(e) {
 
             </div>
 
+            <!-- 2B. Direct Full Desktop App Web Mode (No Install Needed) -->
+            <div class="mb-2.5">
+                <button type="button" id="btnUseStudyAppOnWeb" onclick="closeAppDownloadModal(); openStudyWebExperience('home')" class="w-full py-3 px-4 bg-gradient-to-r from-[#FFA000] to-amber-400 hover:from-amber-400 hover:to-amber-300 text-slate-950 font-black text-xs sm:text-sm rounded-2xl shadow-lg border border-amber-300 flex items-center justify-between transition">
+                    <span class="flex items-center gap-2.5 text-left">
+                        <span class="w-8 h-8 rounded-xl bg-[#0D1677] text-amber-300 flex items-center justify-center shrink-0 shadow">
+                            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                        </span>
+                        <span>
+                            <span class="block uppercase tracking-wide leading-tight">Sử Dụng Trên Web</span>
+                            <span class="block text-[10.5px] font-bold text-slate-800 leading-tight">Mở nguyên giao diện App Điệp Viên Study ngay trên trình duyệt — Không cần cài đặt</span>
+                        </span>
+                    </span>
+                    <span class="px-2.5 py-1 bg-[#0D1677] text-white rounded-lg text-[10px] font-black whitespace-nowrap uppercase">MỞ NGAY &rarr;</span>
+                </button>
+            </div>
+
             <!-- 3. Mandatory Username + Email Gate & Download Buttons -->
             <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-[#060E2C] border border-slate-200 dark:border-white/15 space-y-2.5 text-xs">
 
@@ -7960,6 +7896,30 @@ function doPost(e) {
 
 
 
+
+    <!-- Sticky Mobile Bottom Quick-Action Navigation -->
+    <nav id="mobileBottomNav" class="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-[#081347]/95 backdrop-blur-md border-t border-white/15 px-1.5 py-1.5 grid grid-cols-5 gap-1 shadow-[0_-8px_24px_rgba(3,8,30,0.35)]">
+        <button type="button" onclick="switchView('home')" class="flex flex-col items-center justify-center py-1.5 rounded-xl text-white/85 hover:bg-white/10 active:bg-white/20 transition text-[10.5px] font-bold">
+            <svg class="w-4 h-4 mb-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5.5v-6h-5v6H4a1 1 0 0 1-1-1v-9.5z"/></svg>
+            <span>Trang chủ</span>
+        </button>
+        <button type="button" onclick="switchView('docs')" class="flex flex-col items-center justify-center py-1.5 rounded-xl text-white/85 hover:bg-white/10 active:bg-white/20 transition text-[10.5px] font-bold">
+            <svg class="w-4 h-4 mb-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+            <span>Đề cương</span>
+        </button>
+        <button type="button" onclick="switchView('service')" class="flex flex-col items-center justify-center py-1.5 rounded-xl text-white/85 hover:bg-white/10 active:bg-white/20 transition text-[10.5px] font-bold">
+            <svg class="w-4 h-4 mb-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+            <span>Đặt BTL</span>
+        </button>
+        <button type="button" onclick="switchView('courses')" class="flex flex-col items-center justify-center py-1.5 rounded-xl text-white/85 hover:bg-white/10 active:bg-white/20 transition text-[10.5px] font-bold">
+            <svg class="w-4 h-4 mb-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 10L12 5 2 10l10 5 10-5z"/><path d="M6 12.5V17c0 1.7 2.7 3 6 3s6-1.3 6-3v-4.5"/></svg>
+            <span>Khóa học</span>
+        </button>
+        <button type="button" onclick="openStudyWebExperience('home')" class="flex flex-col items-center justify-center py-1.5 rounded-xl bg-amber-400/20 text-amber-300 border border-amber-400/40 active:bg-amber-400 active:text-slate-950 transition text-[10px] font-black leading-tight">
+            <svg class="w-4 h-4 mb-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+            <span>Chế Độ App</span>
+        </button>
+    </nav>
 
 </body>
 

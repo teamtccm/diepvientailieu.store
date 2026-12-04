@@ -5126,6 +5126,9 @@ function showGlobalPaymentSuccessModal({ orderCode = "", email = "", itemTitle =
                     Mời bạn kiểm tra hộp thư <strong><span id="dvtlGlobalSuccessEmailInline"></span></strong> để xem tài liệu / dịch vụ vừa được gửi về (kiểm tra thêm mục <strong>Quảng cáo / Thư rác</strong> nếu chưa thấy ở Hộp thư đến).
                 </div>
                 <div class="mt-5 space-y-2.5">
+                    <button type="button" id="dvtlGlobalStudyCourseBtn" onclick="openWebCourseStudyHubFromSuccess()" class="hidden w-full py-3 px-4 bg-[#FFA000] hover:bg-amber-400 text-slate-950 font-black text-xs sm:text-sm rounded-xl shadow-lg flex items-center justify-center gap-2 transition">
+                        <span>🎓 Vào Học Ngay Trên Điệp Viên Study</span>
+                    </button>
                     <a id="dvtlGlobalCheckMailBtn" href="#" target="_blank" rel="noopener noreferrer" class="w-full py-3 px-4 bg-[#0D1677] hover:bg-[#1E40AF] text-white font-black text-xs sm:text-sm rounded-xl shadow-lg flex items-center justify-center gap-2 transition">
                         <span>📩 Kiểm Tra Email Của Tôi Ngay</span>
                     </a>
@@ -5147,6 +5150,14 @@ function showGlobalPaymentSuccessModal({ orderCode = "", email = "", itemTitle =
     const emInline = document.getElementById("dvtlGlobalSuccessEmailInline");
     const mailBtn = document.getElementById("dvtlGlobalCheckMailBtn");
     const drvBtn = document.getElementById("dvtlGlobalDriveBtn");
+    const studyBtn = document.getElementById("dvtlGlobalStudyCourseBtn");
+    if (studyBtn) {
+        if (String(serviceType || "").toUpperCase().indexOf("KHÓA") !== -1) {
+            studyBtn.classList.remove("hidden");
+        } else {
+            studyBtn.classList.add("hidden");
+        }
+    }
 
     if (subEl) subEl.textContent = `Hệ thống đã xác nhận thanh toán và bàn giao tự động qua Email & Google Drive.`;
     if (emInline) emInline.textContent = safeEmail || "Email của bạn";
@@ -5916,16 +5927,17 @@ window.closeWebCourseStudyHubModal = function() {
 };
 
 window.openWebCourseStudyHubFromSuccess = function() {
-    const cid = selectedCourseForCheckout ? selectedCourseForCheckout.id : "C199-HSA";
-    closeCourseCheckoutModal();
-    openWebCourseStudyHubModal(cid);
+    const cid = selectedCourseForCheckout ? selectedCourseForCheckout.id : "COURSE-DGNL-HSA";
+    try { if (typeof closeGlobalPaymentSuccessModal === "function") closeGlobalPaymentSuccessModal(); } catch (_) {}
+    try { closeCourseCheckoutModal(); } catch (_) {}
+    openStudyWebExperience("watch", cid);
 };
 
-// Override handleWebCourseCardClick so unlocked courses open the structured Study Hub modal!
+// Override handleWebCourseCardClick so unlocked courses jump straight into Điệp Viên Study player!
 handleWebCourseCardClick = function(courseId) {
     const cust = getSyncedCustomerLocal() || {};
     if (isWebAdminEmail(cust.email) || isWebCourseUnlocked(courseId)) {
-        openWebCourseStudyHubModal(courseId);
+        openStudyWebExperience("watch", courseId);
         return;
     }
     openCourseCheckoutModal(courseId);
@@ -6325,11 +6337,12 @@ function clearFacultySelection(e) {
    ========================================================================== */
 let _dvsCurrentEmbedPage = "home";
 
-function buildStudyWebEmbedUrl(page = "home", embedded = true) {
+function buildStudyWebEmbedUrl(page = "home", embedded = true, courseId = "") {
   const cust = typeof getSyncedCustomerLocal === "function" ? getSyncedCustomerLocal() : null;
   const qs = new URLSearchParams();
   if (embedded) qs.set("embed", "1");
   if (page) qs.set("page", page);
+  if (courseId) qs.set("course", courseId);
   if (cust && cust.name) qs.set("u", cust.name);
   if (cust && cust.email) qs.set("e", cust.email);
   return `./study/?${qs.toString()}`;
@@ -6385,9 +6398,27 @@ function switchStudyEmbedPage(page = "home") {
   }
 }
 
-function openStudyWebExperience(page = "home") {
+function openStudyWebExperience(page = "home", courseId = "") {
   _dvsCurrentEmbedPage = page || "home";
-  window.location.href = buildStudyWebEmbedUrl(_dvsCurrentEmbedPage, false);
+  try {
+    const cust = typeof getSyncedCustomerLocal === "function" ? getSyncedCustomerLocal() : null;
+    if (cust && cust.email) {
+      localStorage.setItem("dvs_cust_email", cust.email);
+      if (cust.name) localStorage.setItem("dvs_cust_name", cust.name);
+      if (cust.phone) localStorage.setItem("dvs_cust_phone", cust.phone);
+      if (Array.isArray(cust.unlockedCourses) && cust.unlockedCourses.length) {
+        localStorage.setItem("dvs_unlocked_courses", JSON.stringify(cust.unlockedCourses));
+      }
+      const prevG = JSON.parse(localStorage.getItem("dvs_google_user") || "null") || {};
+      localStorage.setItem("dvs_google_user", JSON.stringify({
+        ...prevG,
+        email: cust.email,
+        name: cust.name || prevG.name || cust.email.split("@")[0],
+        unlockedCourses: Array.isArray(cust.unlockedCourses) ? cust.unlockedCourses : (prevG.unlockedCourses || [])
+      }));
+    }
+  } catch (_) {}
+  window.location.href = buildStudyWebEmbedUrl(_dvsCurrentEmbedPage, false, courseId);
 }
 
 function toggleStudyEmbedFullscreen() {

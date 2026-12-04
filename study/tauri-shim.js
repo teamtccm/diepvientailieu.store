@@ -47,40 +47,14 @@ window.folderUrlWithAuth = function (rawUrl, emailStr) {
     }
   } catch (_) {}
 
-  // 1. PWA Native Desktop App Install Prompt
-  let deferredInstallPrompt = null;
+  // 1. PWA Service Worker (không hiện banner cài đặt gây rối mắt)
   window.addEventListener("beforeinstallprompt", (e) => {
     e.preventDefault();
-    deferredInstallPrompt = e;
-    if (!isEmbedded) showInstallBanner();
   });
-
-  function showInstallBanner() {
-    if (isEmbedded || window.matchMedia("(display-mode: standalone)").matches) return;
-    if (document.getElementById("dvsPwaInstallFloatingBar")) return;
-    const bar = document.createElement("div");
-    bar.id = "dvsPwaInstallFloatingBar";
-    bar.style.cssText = "position:fixed;bottom:18px;right:18px;z-index:99999;background:linear-gradient(135deg,#0D1677,#1E40AF);color:#fff;padding:10px 16px;border-radius:14px;box-shadow:0 12px 32px rgba(13,22,119,0.35);display:flex;align-items:center;gap:12px;font-family:'Plus Jakarta Sans',sans-serif;font-size:13px;border:1px solid rgba(255,255,255,0.22);";
-    bar.innerHTML = '<span>⚡ Ghim <b>Điệp Viên Study</b> ra Màn hình chính / Taskbar</span><button id="dvsBtnInstallNow" style="background:#FFA000;color:#0f172a;border:none;padding:6px 14px;border-radius:9px;font-weight:800;cursor:pointer;font-size:12px;">Cài Đặt 1 Chạm</button><button id="dvsBtnCloseBar" style="background:transparent;color:#cbd5e1;border:none;font-size:16px;cursor:pointer;padding:0 4px;">×</button>';
-    document.body.appendChild(bar);
-    document.getElementById("dvsBtnCloseBar").onclick = () => bar.remove();
-    document.getElementById("dvsBtnInstallNow").onclick = async () => {
-      if (deferredInstallPrompt) {
-        deferredInstallPrompt.prompt();
-        const choice = await deferredInstallPrompt.userChoice;
-        if (choice.outcome === "accepted") bar.remove();
-    } else {
-        alert("Để ghim biểu tượng App ra máy tính:\n• Chrome / Edge: Bấm biểu tượng [Cài đặt Điệp Viên Study] ở góc phải thanh địa chỉ.\n• Safari (MacBook): Bấm nút Chia sẻ (Share) -> Thêm vào Dock (Add to Dock)!");
-    }
-    };
-  }
 
   if ("serviceWorker" in navigator && !isEmbedded) {
     window.addEventListener("load", () => {
       navigator.serviceWorker.register("./sw.js").catch(() => {});
-      if (params.get("install") === "1" && !window.matchMedia("(display-mode: standalone)").matches) {
-        setTimeout(showInstallBanner, 900);
-    }
     });
   }
 
@@ -116,11 +90,16 @@ window.folderUrlWithAuth = function (rawUrl, emailStr) {
   };
 
   function getDeviceId() {
-    let id = localStorage.getItem("dvs_pwa_device_id");
+    let webId = localStorage.getItem("dvtl_web_device_id") || "";
+    let pwaId = localStorage.getItem("dvs_pwa_device_id") || "";
+    let id = (webId && webId.startsWith("DVS-WB-")) ? webId : ((pwaId && pwaId.startsWith("DVS-WB-")) ? pwaId : "");
     if (!id) {
-      id = "DVS-HW-" + Math.random().toString(36).substring(2, 10).toUpperCase();
-      localStorage.setItem("dvs_pwa_device_id", id);
+      id = "DVS-WB-" + Math.random().toString(36).substring(2, 10).toUpperCase();
     }
+    try {
+      localStorage.setItem("dvtl_web_device_id", id);
+      localStorage.setItem("dvs_pwa_device_id", id);
+    } catch (_) {}
     return id;
   }
 

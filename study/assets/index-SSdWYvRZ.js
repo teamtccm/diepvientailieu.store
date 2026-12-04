@@ -6512,6 +6512,27 @@ function fue({model:t, setPage:e}) {
     return false;
   };
 
+  const autoOpenedUrlCourseRef = E.useRef(false);
+  E.useEffect(() => {
+    if (autoOpenedUrlCourseRef.current) return;
+    try {
+      const qCourse = new URLSearchParams(window.location.search).get("course") || "";
+      if (!qCourse) return;
+      const found = DVS_COURSES_DB.find(c => c.id === qCourse || c.sku === qCourse || c.code === qCourse);
+      if (!found) return;
+      if (isCourseUnlocked(found.id)) {
+        autoOpenedUrlCourseRef.current = true;
+        setActiveCourseId(found.id);
+        setSelectedSubUnitId("");
+        setActiveDriveFile(null);
+        setVideoFallbackIframe(false);
+        const firstLesson = found.modules?.[0]?.lessons?.[0];
+        setActiveLessonId(firstLesson ? firstLesson.id : null);
+        setViewMode("player");
+      }
+    } catch (_) {}
+  }, [verifiedGoogleAccount?.email, unlockedMap, deviceInfo.lockedOut]);
+
   const unlockedCount = E.useMemo(
     () => (deviceInfo.lockedOut ? 0 : DVS_COURSES_DB.filter(c => isCourseUnlocked(c.id)).length),
     [unlockedMap, deviceInfo.lockedOut]

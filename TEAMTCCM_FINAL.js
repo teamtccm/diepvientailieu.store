@@ -35,7 +35,7 @@ var BANG_LUU_TRU_ID     = "1XJe6Ar6Vlm_quITuTAGiaLfnf3ZULlMFcAhI3ULm6RM"; // B�
 // ─── BẢNG ÁNH XẠ KHÓA HỌC -> FOLDER GOOGLE DRIVE (diepvientailieu@gmail.com) ─
 var COURSE_DRIVE_MAP = {
   "ALL-COURSES-399K": {
-    "name": "FULL TẤT CẢ KHÓA HỌC 2K9 - 2K10 - ĐGNL (HSA, TSA, V-ACT, BCA, QDA, VSAT)",
+    "name": "Full Tất Cả Khóa Học & Luyện Đề THPTQG · HSA · TSA · V-ACT",
     "folderId": "1xEi1TWFZKLTBBp4tJVXoOv9XB9qNUo_a",
     "extraFolderIds": [
       "1ZlYt4iot-K6d0fZTb7hGwwnRgUV6Pdwh"
@@ -43,7 +43,85 @@ var COURSE_DRIVE_MAP = {
     "price": 399000,
     "tier": "full_399k",
     "parentCourseId": "ALL-COURSES-399K",
-    "parentSubjectId": "ALL-COURSES-399K"
+    "parentSubjectId": "ALL-COURSES-399K",
+    "aliasSku": "DVFULL399",
+    "childCourseIds": [
+      "C199-HSA",
+      "C199-KHTN1",
+      "C199-KHTN2",
+      "C199-KHXH1",
+      "C199-KHXH2",
+      "C199-TSA",
+      "C199-VACT",
+      "DV199HSA",
+      "DV199KHTN1",
+      "DV199KHTN2",
+      "DV199KHXH1",
+      "DV199KHXH2",
+      "DV199TSA",
+      "DV199VACT",
+      "DV69ANHLIEU",
+      "DV69ANHMP",
+      "DV69ANHNT",
+      "DV69DIATAI",
+      "DV69DIATUNG",
+      "DV69HOANGOC",
+      "DV69HOATRONG",
+      "DV69HSAEDU",
+      "DV69HSAEMP",
+      "DV69HSAHM",
+      "DV69HSAMAP",
+      "DV69LYBIEN",
+      "DV69LYTIEN",
+      "DV69LYUNG",
+      "DV69SINHDUONG",
+      "DV69SINHNGHE",
+      "DV69SUHUONG",
+      "DV69SUSEN",
+      "DV69TOANDUC",
+      "DV69TOANMAP",
+      "DV69TOANNT",
+      "DV69TOANSHIP",
+      "DV69TOANTIEN",
+      "DV69TSABMC",
+      "DV69TSAHM",
+      "DV69VACTEMP",
+      "DV69VACTHM",
+      "DV69VACTMAP",
+      "DV69VANNT",
+      "DV69VANSM",
+      "DVFULL399",
+      "K69-ANH-LIEU",
+      "K69-ANH-MP",
+      "K69-ANH-NT",
+      "K69-DIA-TAI",
+      "K69-DIA-TUNG",
+      "K69-HOA-NGOC",
+      "K69-HOA-TRONG",
+      "K69-HSA-EDU",
+      "K69-HSA-EMPIRE",
+      "K69-HSA-HOCMAI",
+      "K69-HSA-MAP",
+      "K69-LY-BIEN",
+      "K69-LY-TIEN",
+      "K69-LY-UNG",
+      "K69-SINH-DUONG",
+      "K69-SINH-NGHE",
+      "K69-SU-HUONG",
+      "K69-SU-SEN",
+      "K69-TOAN-DUC",
+      "K69-TOAN-MAP",
+      "K69-TOAN-NT",
+      "K69-TOAN-SHIPPER",
+      "K69-TOAN-TIEN",
+      "K69-TSA-BMC",
+      "K69-TSA-HOCMAI",
+      "K69-VACT-EMPIRE",
+      "K69-VACT-HOCMAI",
+      "K69-VACT-MAP",
+      "K69-VAN-NT",
+      "K69-VAN-SM"
+    ]
   },
   "COURSE-K9-LOP12": {
     "name": "COMBO KHÓA HỌC THPT LỚP 12 CHO 2K9 (TOÁN · LÝ · HÓA · ANH · TOPUNI NỀN TẢNG)",
@@ -815,6 +893,1195 @@ var COURSE_DRIVE_MAP = {
     "tier": "subject_69k",
     "parentCourseId": "COURSE-K9-LOP12",
     "parentSubjectId": "COURSE-SUBJ-ANH12-2K9"
+  },
+  "DVFULL399": {
+    "name": "Full Tất Cả Khóa Học & Luyện Đề THPTQG · HSA · TSA · V-ACT",
+    "folderId": "1xEi1TWFZKLTBBp4tJVXoOv9XB9qNUo_a",
+    "extraFolderIds": [
+      "1ZlYt4iot-K6d0fZTb7hGwwnRgUV6Pdwh"
+    ],
+    "price": 399000,
+    "tier": "full_399k",
+    "parentCourseId": "ALL-COURSES-399K",
+    "parentSubjectId": "ALL-COURSES-399K",
+    "aliasSku": "ALL-COURSES-399K",
+    "childCourseIds": [
+      "C199-HSA",
+      "C199-KHTN1",
+      "C199-KHTN2",
+      "C199-KHXH1",
+      "C199-KHXH2",
+      "C199-TSA",
+      "C199-VACT",
+      "DV199HSA",
+      "DV199KHTN1",
+      "DV199KHTN2",
+      "DV199KHXH1",
+      "DV199KHXH2",
+      "DV199TSA",
+      "DV199VACT",
+      "DV69ANHLIEU",
+      "DV69ANHMP",
+      "DV69ANHNT",
+      "DV69DIATAI",
+      "DV69DIATUNG",
+      "DV69HOANGOC",
+      "DV69HOATRONG",
+      "DV69HSAEDU",
+      "DV69HSAEMP",
+      "DV69HSAHM",
+      "DV69HSAMAP",
+      "DV69LYBIEN",
+      "DV69LYTIEN",
+      "DV69LYUNG",
+      "DV69SINHDUONG",
+      "DV69SINHNGHE",
+      "DV69SUHUONG",
+      "DV69SUSEN",
+      "DV69TOANDUC",
+      "DV69TOANMAP",
+      "DV69TOANNT",
+      "DV69TOANSHIP",
+      "DV69TOANTIEN",
+      "DV69TSABMC",
+      "DV69TSAHM",
+      "DV69VACTEMP",
+      "DV69VACTHM",
+      "DV69VACTMAP",
+      "DV69VANNT",
+      "DV69VANSM",
+      "DVFULL399",
+      "K69-ANH-LIEU",
+      "K69-ANH-MP",
+      "K69-ANH-NT",
+      "K69-DIA-TAI",
+      "K69-DIA-TUNG",
+      "K69-HOA-NGOC",
+      "K69-HOA-TRONG",
+      "K69-HSA-EDU",
+      "K69-HSA-EMPIRE",
+      "K69-HSA-HOCMAI",
+      "K69-HSA-MAP",
+      "K69-LY-BIEN",
+      "K69-LY-TIEN",
+      "K69-LY-UNG",
+      "K69-SINH-DUONG",
+      "K69-SINH-NGHE",
+      "K69-SU-HUONG",
+      "K69-SU-SEN",
+      "K69-TOAN-DUC",
+      "K69-TOAN-MAP",
+      "K69-TOAN-NT",
+      "K69-TOAN-SHIPPER",
+      "K69-TOAN-TIEN",
+      "K69-TSA-BMC",
+      "K69-TSA-HOCMAI",
+      "K69-VACT-EMPIRE",
+      "K69-VACT-HOCMAI",
+      "K69-VACT-MAP",
+      "K69-VAN-NT",
+      "K69-VAN-SM"
+    ]
+  },
+  "C199-KHTN1": {
+    "name": "Combo Khối KHTN 1 — Toán, Vật Lý, Sinh Học",
+    "folderId": "1wH_RQNefQrFk0dTnVQroFsLCzTFZi4J7",
+    "extraFolderIds": [
+      "1i4RBCS2J7QAixPOgmZCpWvV7X3MBM3fo",
+      "1UxEYANVp1iw9Us0mSNJR8w9_VFhsx3MP",
+      "1m__F2exCz50iNJXhf0JR4TramO29K244"
+    ],
+    "price": 199000,
+    "tier": "course_199k",
+    "parentCourseId": "C199-KHTN1",
+    "parentSubjectId": "C199-KHTN1",
+    "aliasSku": "DV199KHTN1",
+    "childCourseIds": [
+      "DV199KHTN1",
+      "DV69LYBIEN",
+      "DV69SINHNGHE",
+      "DV69TOANDUC",
+      "K69-LY-BIEN",
+      "K69-SINH-NGHE",
+      "K69-TOAN-DUC"
+    ]
+  },
+  "DV199KHTN1": {
+    "name": "Combo Khối KHTN 1 — Toán, Vật Lý, Sinh Học",
+    "folderId": "1wH_RQNefQrFk0dTnVQroFsLCzTFZi4J7",
+    "extraFolderIds": [
+      "1i4RBCS2J7QAixPOgmZCpWvV7X3MBM3fo",
+      "1UxEYANVp1iw9Us0mSNJR8w9_VFhsx3MP",
+      "1m__F2exCz50iNJXhf0JR4TramO29K244"
+    ],
+    "price": 199000,
+    "tier": "course_199k",
+    "parentCourseId": "C199-KHTN1",
+    "parentSubjectId": "C199-KHTN1",
+    "aliasSku": "C199-KHTN1",
+    "childCourseIds": [
+      "DV199KHTN1",
+      "DV69LYBIEN",
+      "DV69SINHNGHE",
+      "DV69TOANDUC",
+      "K69-LY-BIEN",
+      "K69-SINH-NGHE",
+      "K69-TOAN-DUC"
+    ]
+  },
+  "C199-KHTN2": {
+    "name": "Combo Khối KHTN 2 — Toán, Vật Lý, Tiếng Anh",
+    "folderId": "13E4qvYJg_AnJsmqDRceRvxqT7MdPPCe9",
+    "extraFolderIds": [
+      "1i4RBCS2J7QAixPOgmZCpWvV7X3MBM3fo",
+      "1Mz6IblP1vwlLKj9XKBAq4BFnKJBcwqSP",
+      "1wS0ZGPRPrv52DodhIDIUTgfzumu-3jW1"
+    ],
+    "price": 199000,
+    "tier": "course_199k",
+    "parentCourseId": "C199-KHTN2",
+    "parentSubjectId": "C199-KHTN2",
+    "aliasSku": "DV199KHTN2",
+    "childCourseIds": [
+      "DV199KHTN2",
+      "DV69ANHMP",
+      "DV69LYTIEN",
+      "DV69TOANDUC",
+      "K69-ANH-MP",
+      "K69-LY-TIEN",
+      "K69-TOAN-DUC"
+    ]
+  },
+  "DV199KHTN2": {
+    "name": "Combo Khối KHTN 2 — Toán, Vật Lý, Tiếng Anh",
+    "folderId": "13E4qvYJg_AnJsmqDRceRvxqT7MdPPCe9",
+    "extraFolderIds": [
+      "1i4RBCS2J7QAixPOgmZCpWvV7X3MBM3fo",
+      "1Mz6IblP1vwlLKj9XKBAq4BFnKJBcwqSP",
+      "1wS0ZGPRPrv52DodhIDIUTgfzumu-3jW1"
+    ],
+    "price": 199000,
+    "tier": "course_199k",
+    "parentCourseId": "C199-KHTN2",
+    "parentSubjectId": "C199-KHTN2",
+    "aliasSku": "C199-KHTN2",
+    "childCourseIds": [
+      "DV199KHTN2",
+      "DV69ANHMP",
+      "DV69LYTIEN",
+      "DV69TOANDUC",
+      "K69-ANH-MP",
+      "K69-LY-TIEN",
+      "K69-TOAN-DUC"
+    ]
+  },
+  "C199-KHXH1": {
+    "name": "Combo Khối KHXH 1 — Ngữ Văn, Lịch Sử, Địa Lý",
+    "folderId": "1POi_V92dNB9IjyVa15Q7TTe5EgtNf85k",
+    "extraFolderIds": [
+      "1BCgSdV1PUChvoy5P85m8QxklO1ApXdTT",
+      "1klZMAdkSnSXXSb72fTiKOZnL11EPYswu",
+      "16WO3g17nelhGfCzNNaptvgKp0iYzAlvm"
+    ],
+    "price": 199000,
+    "tier": "course_199k",
+    "parentCourseId": "C199-KHXH1",
+    "parentSubjectId": "C199-KHXH1",
+    "aliasSku": "DV199KHXH1",
+    "childCourseIds": [
+      "DV199KHXH1",
+      "DV69DIATUNG",
+      "DV69SUHUONG",
+      "DV69VANSM",
+      "K69-DIA-TUNG",
+      "K69-SU-HUONG",
+      "K69-VAN-SM"
+    ]
+  },
+  "DV199KHXH1": {
+    "name": "Combo Khối KHXH 1 — Ngữ Văn, Lịch Sử, Địa Lý",
+    "folderId": "1POi_V92dNB9IjyVa15Q7TTe5EgtNf85k",
+    "extraFolderIds": [
+      "1BCgSdV1PUChvoy5P85m8QxklO1ApXdTT",
+      "1klZMAdkSnSXXSb72fTiKOZnL11EPYswu",
+      "16WO3g17nelhGfCzNNaptvgKp0iYzAlvm"
+    ],
+    "price": 199000,
+    "tier": "course_199k",
+    "parentCourseId": "C199-KHXH1",
+    "parentSubjectId": "C199-KHXH1",
+    "aliasSku": "C199-KHXH1",
+    "childCourseIds": [
+      "DV199KHXH1",
+      "DV69DIATUNG",
+      "DV69SUHUONG",
+      "DV69VANSM",
+      "K69-DIA-TUNG",
+      "K69-SU-HUONG",
+      "K69-VAN-SM"
+    ]
+  },
+  "C199-KHXH2": {
+    "name": "Combo Khối KHXH 2 — Toán, Ngữ Văn, Tiếng Anh",
+    "folderId": "1USiYayriUVvjhV9uNUsb9KwkUBmvY9Qr",
+    "extraFolderIds": [
+      "1i4RBCS2J7QAixPOgmZCpWvV7X3MBM3fo",
+      "1BCgSdV1PUChvoy5P85m8QxklO1ApXdTT",
+      "1wS0ZGPRPrv52DodhIDIUTgfzumu-3jW1"
+    ],
+    "price": 199000,
+    "tier": "course_199k",
+    "parentCourseId": "C199-KHXH2",
+    "parentSubjectId": "C199-KHXH2",
+    "aliasSku": "DV199KHXH2",
+    "childCourseIds": [
+      "DV199KHXH2",
+      "DV69ANHMP",
+      "DV69TOANDUC",
+      "DV69VANSM",
+      "K69-ANH-MP",
+      "K69-TOAN-DUC",
+      "K69-VAN-SM"
+    ]
+  },
+  "DV199KHXH2": {
+    "name": "Combo Khối KHXH 2 — Toán, Ngữ Văn, Tiếng Anh",
+    "folderId": "1USiYayriUVvjhV9uNUsb9KwkUBmvY9Qr",
+    "extraFolderIds": [
+      "1i4RBCS2J7QAixPOgmZCpWvV7X3MBM3fo",
+      "1BCgSdV1PUChvoy5P85m8QxklO1ApXdTT",
+      "1wS0ZGPRPrv52DodhIDIUTgfzumu-3jW1"
+    ],
+    "price": 199000,
+    "tier": "course_199k",
+    "parentCourseId": "C199-KHXH2",
+    "parentSubjectId": "C199-KHXH2",
+    "aliasSku": "C199-KHXH2",
+    "childCourseIds": [
+      "DV199KHXH2",
+      "DV69ANHMP",
+      "DV69TOANDUC",
+      "DV69VANSM",
+      "K69-ANH-MP",
+      "K69-TOAN-DUC",
+      "K69-VAN-SM"
+    ]
+  },
+  "C199-HSA": {
+    "name": "Combo Luyện Thi ĐGNL HSA — ĐHQG Hà Nội",
+    "folderId": "1srqe9me4XOr-Bg30BSx-mQrFdcaRxgKD",
+    "extraFolderIds": [
+      "1XZj-uhExqqkupmmRbxmX08AB-NhgCcxi",
+      "11RHLlw-99okBQTqk6Dp4DxlucorjoW6p",
+      "1yNPB1d_GzfvPDp6dIpGQtBKp1-L6HkrN",
+      "1n8MDD0giM4kVxjU7bV75vqptkKzb_zjg"
+    ],
+    "price": 199000,
+    "tier": "course_199k",
+    "parentCourseId": "C199-HSA",
+    "parentSubjectId": "C199-HSA",
+    "aliasSku": "DV199HSA",
+    "childCourseIds": [
+      "DV199HSA",
+      "DV69HSAEDU",
+      "DV69HSAEMP",
+      "DV69HSAHM",
+      "DV69HSAMAP",
+      "K69-HSA-EDU",
+      "K69-HSA-EMPIRE",
+      "K69-HSA-HOCMAI",
+      "K69-HSA-MAP"
+    ]
+  },
+  "DV199HSA": {
+    "name": "Combo Luyện Thi ĐGNL HSA — ĐHQG Hà Nội",
+    "folderId": "1srqe9me4XOr-Bg30BSx-mQrFdcaRxgKD",
+    "extraFolderIds": [
+      "1XZj-uhExqqkupmmRbxmX08AB-NhgCcxi",
+      "11RHLlw-99okBQTqk6Dp4DxlucorjoW6p",
+      "1yNPB1d_GzfvPDp6dIpGQtBKp1-L6HkrN",
+      "1n8MDD0giM4kVxjU7bV75vqptkKzb_zjg"
+    ],
+    "price": 199000,
+    "tier": "course_199k",
+    "parentCourseId": "C199-HSA",
+    "parentSubjectId": "C199-HSA",
+    "aliasSku": "C199-HSA",
+    "childCourseIds": [
+      "DV199HSA",
+      "DV69HSAEDU",
+      "DV69HSAEMP",
+      "DV69HSAHM",
+      "DV69HSAMAP",
+      "K69-HSA-EDU",
+      "K69-HSA-EMPIRE",
+      "K69-HSA-HOCMAI",
+      "K69-HSA-MAP"
+    ]
+  },
+  "C199-TSA": {
+    "name": "Combo Luyện Thi ĐGTD TSA — ĐH Bách Khoa HN",
+    "folderId": "17LjoTYOyxgVo2MYk6MpWfK681vqWwgbe",
+    "extraFolderIds": [
+      "1Z71HzRYKoQSv5i-qEWq1iP_icICaB3Lu"
+    ],
+    "price": 199000,
+    "tier": "course_199k",
+    "parentCourseId": "C199-TSA",
+    "parentSubjectId": "C199-TSA",
+    "aliasSku": "DV199TSA",
+    "childCourseIds": [
+      "DV199TSA",
+      "DV69TSABMC",
+      "DV69TSAHM",
+      "K69-TSA-BMC",
+      "K69-TSA-HOCMAI"
+    ]
+  },
+  "DV199TSA": {
+    "name": "Combo Luyện Thi ĐGTD TSA — ĐH Bách Khoa HN",
+    "folderId": "17LjoTYOyxgVo2MYk6MpWfK681vqWwgbe",
+    "extraFolderIds": [
+      "1Z71HzRYKoQSv5i-qEWq1iP_icICaB3Lu"
+    ],
+    "price": 199000,
+    "tier": "course_199k",
+    "parentCourseId": "C199-TSA",
+    "parentSubjectId": "C199-TSA",
+    "aliasSku": "C199-TSA",
+    "childCourseIds": [
+      "DV199TSA",
+      "DV69TSABMC",
+      "DV69TSAHM",
+      "K69-TSA-BMC",
+      "K69-TSA-HOCMAI"
+    ]
+  },
+  "C199-VACT": {
+    "name": "Combo Luyện Thi ĐGNL V-ACT — ĐHQG TP.HCM",
+    "folderId": "1bPhV9fqeesm4SISXeIjL9ZgVWwnHxW6o",
+    "extraFolderIds": [
+      "1YK2IS2Hzwe4-MqFlJ2kMIJLwDsSPSKuu",
+      "1ic4g3roCpg7_gkj5JNz9Gre52x_BhyW6",
+      "1dqiwh_ADEBetnPMC0S-YH8M6SLysaEQB"
+    ],
+    "price": 199000,
+    "tier": "course_199k",
+    "parentCourseId": "C199-VACT",
+    "parentSubjectId": "C199-VACT",
+    "aliasSku": "DV199VACT",
+    "childCourseIds": [
+      "DV199VACT",
+      "DV69VACTEMP",
+      "DV69VACTHM",
+      "DV69VACTMAP",
+      "K69-VACT-EMPIRE",
+      "K69-VACT-HOCMAI",
+      "K69-VACT-MAP"
+    ]
+  },
+  "DV199VACT": {
+    "name": "Combo Luyện Thi ĐGNL V-ACT — ĐHQG TP.HCM",
+    "folderId": "1bPhV9fqeesm4SISXeIjL9ZgVWwnHxW6o",
+    "extraFolderIds": [
+      "1YK2IS2Hzwe4-MqFlJ2kMIJLwDsSPSKuu",
+      "1ic4g3roCpg7_gkj5JNz9Gre52x_BhyW6",
+      "1dqiwh_ADEBetnPMC0S-YH8M6SLysaEQB"
+    ],
+    "price": 199000,
+    "tier": "course_199k",
+    "parentCourseId": "C199-VACT",
+    "parentSubjectId": "C199-VACT",
+    "aliasSku": "C199-VACT",
+    "childCourseIds": [
+      "DV199VACT",
+      "DV69VACTEMP",
+      "DV69VACTHM",
+      "DV69VACTMAP",
+      "K69-VACT-EMPIRE",
+      "K69-VACT-HOCMAI",
+      "K69-VACT-MAP"
+    ]
+  },
+  "K69-TOAN-DUC": {
+    "name": "Toán Thầy Đỗ Văn Đức (TenSchool 2K9)",
+    "folderId": "1i4RBCS2J7QAixPOgmZCpWvV7X3MBM3fo",
+    "extraFolderIds": [],
+    "price": 69000,
+    "tier": "subject_69k",
+    "parentCourseId": "",
+    "parentSubjectId": "K69-TOAN-DUC",
+    "aliasSku": "DV69TOANDUC",
+    "childCourseIds": [
+      "DV69TOANDUC"
+    ]
+  },
+  "DV69TOANDUC": {
+    "name": "Toán Thầy Đỗ Văn Đức (TenSchool 2K9)",
+    "folderId": "1i4RBCS2J7QAixPOgmZCpWvV7X3MBM3fo",
+    "extraFolderIds": [],
+    "price": 69000,
+    "tier": "subject_69k",
+    "parentCourseId": "",
+    "parentSubjectId": "K69-TOAN-DUC",
+    "aliasSku": "K69-TOAN-DUC",
+    "childCourseIds": [
+      "DV69TOANDUC"
+    ]
+  },
+  "K69-TOAN-TIEN": {
+    "name": "Toán Thầy Nguyễn Phan Tiến 2K9",
+    "folderId": "1b73Z89zxCGINyuOVm4pImxwkj2UTidC1",
+    "extraFolderIds": [],
+    "price": 69000,
+    "tier": "subject_69k",
+    "parentCourseId": "",
+    "parentSubjectId": "K69-TOAN-TIEN",
+    "aliasSku": "DV69TOANTIEN",
+    "childCourseIds": [
+      "DV69TOANTIEN"
+    ]
+  },
+  "DV69TOANTIEN": {
+    "name": "Toán Thầy Nguyễn Phan Tiến 2K9",
+    "folderId": "1b73Z89zxCGINyuOVm4pImxwkj2UTidC1",
+    "extraFolderIds": [],
+    "price": 69000,
+    "tier": "subject_69k",
+    "parentCourseId": "",
+    "parentSubjectId": "K69-TOAN-TIEN",
+    "aliasSku": "K69-TOAN-TIEN",
+    "childCourseIds": [
+      "DV69TOANTIEN"
+    ]
+  },
+  "K69-TOAN-SHIPPER": {
+    "name": "Toán Anh Shiper 2K9",
+    "folderId": "1npBDPOm0un8fpiwhXqnTElSyJCxHEq1n",
+    "extraFolderIds": [],
+    "price": 69000,
+    "tier": "subject_69k",
+    "parentCourseId": "",
+    "parentSubjectId": "K69-TOAN-SHIPPER",
+    "aliasSku": "DV69TOANSHIP",
+    "childCourseIds": [
+      "DV69TOANSHIP"
+    ]
+  },
+  "DV69TOANSHIP": {
+    "name": "Toán Anh Shiper 2K9",
+    "folderId": "1npBDPOm0un8fpiwhXqnTElSyJCxHEq1n",
+    "extraFolderIds": [],
+    "price": 69000,
+    "tier": "subject_69k",
+    "parentCourseId": "",
+    "parentSubjectId": "K69-TOAN-SHIPPER",
+    "aliasSku": "K69-TOAN-SHIPPER",
+    "childCourseIds": [
+      "DV69TOANSHIP"
+    ]
+  },
+  "K69-TOAN-MAP": {
+    "name": "Toán — Tổ Toán Học MapStudy 2K9",
+    "folderId": "1Lvx2x6Gz66gNzgHWOn4DjF6m0a8MhuPA",
+    "extraFolderIds": [],
+    "price": 69000,
+    "tier": "subject_69k",
+    "parentCourseId": "",
+    "parentSubjectId": "K69-TOAN-MAP",
+    "aliasSku": "DV69TOANMAP",
+    "childCourseIds": [
+      "DV69TOANMAP"
+    ]
+  },
+  "DV69TOANMAP": {
+    "name": "Toán — Tổ Toán Học MapStudy 2K9",
+    "folderId": "1Lvx2x6Gz66gNzgHWOn4DjF6m0a8MhuPA",
+    "extraFolderIds": [],
+    "price": 69000,
+    "tier": "subject_69k",
+    "parentCourseId": "",
+    "parentSubjectId": "K69-TOAN-MAP",
+    "aliasSku": "K69-TOAN-MAP",
+    "childCourseIds": [
+      "DV69TOANMAP"
+    ]
+  },
+  "K69-TOAN-NT": {
+    "name": "Nền Tảng Toán Thầy Lưu Huy Thưởng",
+    "folderId": "1kme7eKb-PLV_suK3UVLJYEQKMB5BuP6A",
+    "extraFolderIds": [],
+    "price": 69000,
+    "tier": "subject_69k",
+    "parentCourseId": "",
+    "parentSubjectId": "K69-TOAN-NT",
+    "aliasSku": "DV69TOANNT",
+    "childCourseIds": [
+      "DV69TOANNT"
+    ]
+  },
+  "DV69TOANNT": {
+    "name": "Nền Tảng Toán Thầy Lưu Huy Thưởng",
+    "folderId": "1kme7eKb-PLV_suK3UVLJYEQKMB5BuP6A",
+    "extraFolderIds": [],
+    "price": 69000,
+    "tier": "subject_69k",
+    "parentCourseId": "",
+    "parentSubjectId": "K69-TOAN-NT",
+    "aliasSku": "K69-TOAN-NT",
+    "childCourseIds": [
+      "DV69TOANNT"
+    ]
+  },
+  "K69-LY-BIEN": {
+    "name": "Vật Lý Thầy Chu Văn Biên 2K9",
+    "folderId": "1UxEYANVp1iw9Us0mSNJR8w9_VFhsx3MP",
+    "extraFolderIds": [],
+    "price": 69000,
+    "tier": "subject_69k",
+    "parentCourseId": "",
+    "parentSubjectId": "K69-LY-BIEN",
+    "aliasSku": "DV69LYBIEN",
+    "childCourseIds": [
+      "DV69LYBIEN"
+    ]
+  },
+  "DV69LYBIEN": {
+    "name": "Vật Lý Thầy Chu Văn Biên 2K9",
+    "folderId": "1UxEYANVp1iw9Us0mSNJR8w9_VFhsx3MP",
+    "extraFolderIds": [],
+    "price": 69000,
+    "tier": "subject_69k",
+    "parentCourseId": "",
+    "parentSubjectId": "K69-LY-BIEN",
+    "aliasSku": "K69-LY-BIEN",
+    "childCourseIds": [
+      "DV69LYBIEN"
+    ]
+  },
+  "K69-LY-TIEN": {
+    "name": "Vật Lý Thầy Thắng · Thầy Tiến IPClass 2K9",
+    "folderId": "1Mz6IblP1vwlLKj9XKBAq4BFnKJBcwqSP",
+    "extraFolderIds": [],
+    "price": 69000,
+    "tier": "subject_69k",
+    "parentCourseId": "",
+    "parentSubjectId": "K69-LY-TIEN",
+    "aliasSku": "DV69LYTIEN",
+    "childCourseIds": [
+      "DV69LYTIEN"
+    ]
+  },
+  "DV69LYTIEN": {
+    "name": "Vật Lý Thầy Thắng · Thầy Tiến IPClass 2K9",
+    "folderId": "1Mz6IblP1vwlLKj9XKBAq4BFnKJBcwqSP",
+    "extraFolderIds": [],
+    "price": 69000,
+    "tier": "subject_69k",
+    "parentCourseId": "",
+    "parentSubjectId": "K69-LY-TIEN",
+    "aliasSku": "K69-LY-TIEN",
+    "childCourseIds": [
+      "DV69LYTIEN"
+    ]
+  },
+  "K69-LY-UNG": {
+    "name": "Vật Lý Thầy Lê Tùng Ưng (TenS 2K9)",
+    "folderId": "11QpRWPh7KFv6z3ehH9PyF2rSZBJkvjIU",
+    "extraFolderIds": [],
+    "price": 69000,
+    "tier": "subject_69k",
+    "parentCourseId": "",
+    "parentSubjectId": "K69-LY-UNG",
+    "aliasSku": "DV69LYUNG",
+    "childCourseIds": [
+      "DV69LYUNG"
+    ]
+  },
+  "DV69LYUNG": {
+    "name": "Vật Lý Thầy Lê Tùng Ưng (TenS 2K9)",
+    "folderId": "11QpRWPh7KFv6z3ehH9PyF2rSZBJkvjIU",
+    "extraFolderIds": [],
+    "price": 69000,
+    "tier": "subject_69k",
+    "parentCourseId": "",
+    "parentSubjectId": "K69-LY-UNG",
+    "aliasSku": "K69-LY-UNG",
+    "childCourseIds": [
+      "DV69LYUNG"
+    ]
+  },
+  "K69-HOA-TRONG": {
+    "name": "Hóa Học Thầy Phạm Văn Trọng 2K9",
+    "folderId": "1GG-0AuynJUnQZZKXcrlQpRuTFsye6aQk",
+    "extraFolderIds": [],
+    "price": 69000,
+    "tier": "subject_69k",
+    "parentCourseId": "",
+    "parentSubjectId": "K69-HOA-TRONG",
+    "aliasSku": "DV69HOATRONG",
+    "childCourseIds": [
+      "DV69HOATRONG"
+    ]
+  },
+  "DV69HOATRONG": {
+    "name": "Hóa Học Thầy Phạm Văn Trọng 2K9",
+    "folderId": "1GG-0AuynJUnQZZKXcrlQpRuTFsye6aQk",
+    "extraFolderIds": [],
+    "price": 69000,
+    "tier": "subject_69k",
+    "parentCourseId": "",
+    "parentSubjectId": "K69-HOA-TRONG",
+    "aliasSku": "K69-HOA-TRONG",
+    "childCourseIds": [
+      "DV69HOATRONG"
+    ]
+  },
+  "K69-HOA-NGOC": {
+    "name": "Nền Tảng Hóa Thầy Vũ Khắc Ngọc & Cô Tống Thị Son",
+    "folderId": "1vMyBdrXbe_YdZwMOgw9OfTZMrY-9vHXe",
+    "extraFolderIds": [],
+    "price": 69000,
+    "tier": "subject_69k",
+    "parentCourseId": "",
+    "parentSubjectId": "K69-HOA-NGOC",
+    "aliasSku": "DV69HOANGOC",
+    "childCourseIds": [
+      "DV69HOANGOC"
+    ]
+  },
+  "DV69HOANGOC": {
+    "name": "Nền Tảng Hóa Thầy Vũ Khắc Ngọc & Cô Tống Thị Son",
+    "folderId": "1vMyBdrXbe_YdZwMOgw9OfTZMrY-9vHXe",
+    "extraFolderIds": [],
+    "price": 69000,
+    "tier": "subject_69k",
+    "parentCourseId": "",
+    "parentSubjectId": "K69-HOA-NGOC",
+    "aliasSku": "K69-HOA-NGOC",
+    "childCourseIds": [
+      "DV69HOANGOC"
+    ]
+  },
+  "K69-VAN-SM": {
+    "name": "Học Văn Cô Sương Mai 2K9",
+    "folderId": "1BCgSdV1PUChvoy5P85m8QxklO1ApXdTT",
+    "extraFolderIds": [],
+    "price": 69000,
+    "tier": "subject_69k",
+    "parentCourseId": "",
+    "parentSubjectId": "K69-VAN-SM",
+    "aliasSku": "DV69VANSM",
+    "childCourseIds": [
+      "DV69VANSM"
+    ]
+  },
+  "DV69VANSM": {
+    "name": "Học Văn Cô Sương Mai 2K9",
+    "folderId": "1BCgSdV1PUChvoy5P85m8QxklO1ApXdTT",
+    "extraFolderIds": [],
+    "price": 69000,
+    "tier": "subject_69k",
+    "parentCourseId": "",
+    "parentSubjectId": "K69-VAN-SM",
+    "aliasSku": "K69-VAN-SM",
+    "childCourseIds": [
+      "DV69VANSM"
+    ]
+  },
+  "K69-VAN-NT": {
+    "name": "Nền Tảng 12 Môn Ngữ Văn (HocMai)",
+    "folderId": "1D9xa1GYZZEDVhxfvQq-i1xlWim66zikF",
+    "extraFolderIds": [],
+    "price": 69000,
+    "tier": "subject_69k",
+    "parentCourseId": "",
+    "parentSubjectId": "K69-VAN-NT",
+    "aliasSku": "DV69VANNT",
+    "childCourseIds": [
+      "DV69VANNT"
+    ]
+  },
+  "DV69VANNT": {
+    "name": "Nền Tảng 12 Môn Ngữ Văn (HocMai)",
+    "folderId": "1D9xa1GYZZEDVhxfvQq-i1xlWim66zikF",
+    "extraFolderIds": [],
+    "price": 69000,
+    "tier": "subject_69k",
+    "parentCourseId": "",
+    "parentSubjectId": "K69-VAN-NT",
+    "aliasSku": "K69-VAN-NT",
+    "childCourseIds": [
+      "DV69VANNT"
+    ]
+  },
+  "K69-ANH-MP": {
+    "name": "Tiếng Anh Cô Vũ Mai Phương 2K9",
+    "folderId": "1wS0ZGPRPrv52DodhIDIUTgfzumu-3jW1",
+    "extraFolderIds": [],
+    "price": 69000,
+    "tier": "subject_69k",
+    "parentCourseId": "",
+    "parentSubjectId": "K69-ANH-MP",
+    "aliasSku": "DV69ANHMP",
+    "childCourseIds": [
+      "DV69ANHMP"
+    ]
+  },
+  "DV69ANHMP": {
+    "name": "Tiếng Anh Cô Vũ Mai Phương 2K9",
+    "folderId": "1wS0ZGPRPrv52DodhIDIUTgfzumu-3jW1",
+    "extraFolderIds": [],
+    "price": 69000,
+    "tier": "subject_69k",
+    "parentCourseId": "",
+    "parentSubjectId": "K69-ANH-MP",
+    "aliasSku": "K69-ANH-MP",
+    "childCourseIds": [
+      "DV69ANHMP"
+    ]
+  },
+  "K69-ANH-LIEU": {
+    "name": "Tiếng Anh Cô Phạm Liễu 2K9",
+    "folderId": "1Antqpjjo7hKQI_RqlDT3FW8kSTJGHGMw",
+    "extraFolderIds": [],
+    "price": 69000,
+    "tier": "subject_69k",
+    "parentCourseId": "",
+    "parentSubjectId": "K69-ANH-LIEU",
+    "aliasSku": "DV69ANHLIEU",
+    "childCourseIds": [
+      "DV69ANHLIEU"
+    ]
+  },
+  "DV69ANHLIEU": {
+    "name": "Tiếng Anh Cô Phạm Liễu 2K9",
+    "folderId": "1Antqpjjo7hKQI_RqlDT3FW8kSTJGHGMw",
+    "extraFolderIds": [],
+    "price": 69000,
+    "tier": "subject_69k",
+    "parentCourseId": "",
+    "parentSubjectId": "K69-ANH-LIEU",
+    "aliasSku": "K69-ANH-LIEU",
+    "childCourseIds": [
+      "DV69ANHLIEU"
+    ]
+  },
+  "K69-ANH-NT": {
+    "name": "Nền Tảng 12 Môn Tiếng Anh (HocMai)",
+    "folderId": "1-sSo3zBXFRoXfQHkSdIOxmH2MkAvEqKM",
+    "extraFolderIds": [],
+    "price": 69000,
+    "tier": "subject_69k",
+    "parentCourseId": "",
+    "parentSubjectId": "K69-ANH-NT",
+    "aliasSku": "DV69ANHNT",
+    "childCourseIds": [
+      "DV69ANHNT"
+    ]
+  },
+  "DV69ANHNT": {
+    "name": "Nền Tảng 12 Môn Tiếng Anh (HocMai)",
+    "folderId": "1-sSo3zBXFRoXfQHkSdIOxmH2MkAvEqKM",
+    "extraFolderIds": [],
+    "price": 69000,
+    "tier": "subject_69k",
+    "parentCourseId": "",
+    "parentSubjectId": "K69-ANH-NT",
+    "aliasSku": "K69-ANH-NT",
+    "childCourseIds": [
+      "DV69ANHNT"
+    ]
+  },
+  "K69-SINH-NGHE": {
+    "name": "Sinh Học Thầy Phan Khắc Nghệ 2K9",
+    "folderId": "1m__F2exCz50iNJXhf0JR4TramO29K244",
+    "extraFolderIds": [],
+    "price": 69000,
+    "tier": "subject_69k",
+    "parentCourseId": "",
+    "parentSubjectId": "K69-SINH-NGHE",
+    "aliasSku": "DV69SINHNGHE",
+    "childCourseIds": [
+      "DV69SINHNGHE"
+    ]
+  },
+  "DV69SINHNGHE": {
+    "name": "Sinh Học Thầy Phan Khắc Nghệ 2K9",
+    "folderId": "1m__F2exCz50iNJXhf0JR4TramO29K244",
+    "extraFolderIds": [],
+    "price": 69000,
+    "tier": "subject_69k",
+    "parentCourseId": "",
+    "parentSubjectId": "K69-SINH-NGHE",
+    "aliasSku": "K69-SINH-NGHE",
+    "childCourseIds": [
+      "DV69SINHNGHE"
+    ]
+  },
+  "K69-SINH-DUONG": {
+    "name": "Nền Tảng Sinh Học Cô Ánh Dương",
+    "folderId": "13F0pQtUG-1yix2XrSQo9TkSw8-_UAAio",
+    "extraFolderIds": [],
+    "price": 69000,
+    "tier": "subject_69k",
+    "parentCourseId": "",
+    "parentSubjectId": "K69-SINH-DUONG",
+    "aliasSku": "DV69SINHDUONG",
+    "childCourseIds": [
+      "DV69SINHDUONG"
+    ]
+  },
+  "DV69SINHDUONG": {
+    "name": "Nền Tảng Sinh Học Cô Ánh Dương",
+    "folderId": "13F0pQtUG-1yix2XrSQo9TkSw8-_UAAio",
+    "extraFolderIds": [],
+    "price": 69000,
+    "tier": "subject_69k",
+    "parentCourseId": "",
+    "parentSubjectId": "K69-SINH-DUONG",
+    "aliasSku": "K69-SINH-DUONG",
+    "childCourseIds": [
+      "DV69SINHDUONG"
+    ]
+  },
+  "K69-SU-HUONG": {
+    "name": "Lịch Sử Cô Ngô Thị Lan Hương 2K9",
+    "folderId": "1klZMAdkSnSXXSb72fTiKOZnL11EPYswu",
+    "extraFolderIds": [],
+    "price": 69000,
+    "tier": "subject_69k",
+    "parentCourseId": "",
+    "parentSubjectId": "K69-SU-HUONG",
+    "aliasSku": "DV69SUHUONG",
+    "childCourseIds": [
+      "DV69SUHUONG"
+    ]
+  },
+  "DV69SUHUONG": {
+    "name": "Lịch Sử Cô Ngô Thị Lan Hương 2K9",
+    "folderId": "1klZMAdkSnSXXSb72fTiKOZnL11EPYswu",
+    "extraFolderIds": [],
+    "price": 69000,
+    "tier": "subject_69k",
+    "parentCourseId": "",
+    "parentSubjectId": "K69-SU-HUONG",
+    "aliasSku": "K69-SU-HUONG",
+    "childCourseIds": [
+      "DV69SUHUONG"
+    ]
+  },
+  "K69-SU-SEN": {
+    "name": "Lịch Sử Cô Nguyễn Hương Sen 2K9",
+    "folderId": "1B_IXBTxhmhZtW5fzln4-uxv-QTq39p6t",
+    "extraFolderIds": [],
+    "price": 69000,
+    "tier": "subject_69k",
+    "parentCourseId": "",
+    "parentSubjectId": "K69-SU-SEN",
+    "aliasSku": "DV69SUSEN",
+    "childCourseIds": [
+      "DV69SUSEN"
+    ]
+  },
+  "DV69SUSEN": {
+    "name": "Lịch Sử Cô Nguyễn Hương Sen 2K9",
+    "folderId": "1B_IXBTxhmhZtW5fzln4-uxv-QTq39p6t",
+    "extraFolderIds": [],
+    "price": 69000,
+    "tier": "subject_69k",
+    "parentCourseId": "",
+    "parentSubjectId": "K69-SU-SEN",
+    "aliasSku": "K69-SU-SEN",
+    "childCourseIds": [
+      "DV69SUSEN"
+    ]
+  },
+  "K69-DIA-TUNG": {
+    "name": "Địa Lý Thầy Đàm Thanh Tùng 2K9",
+    "folderId": "16WO3g17nelhGfCzNNaptvgKp0iYzAlvm",
+    "extraFolderIds": [],
+    "price": 69000,
+    "tier": "subject_69k",
+    "parentCourseId": "",
+    "parentSubjectId": "K69-DIA-TUNG",
+    "aliasSku": "DV69DIATUNG",
+    "childCourseIds": [
+      "DV69DIATUNG"
+    ]
+  },
+  "DV69DIATUNG": {
+    "name": "Địa Lý Thầy Đàm Thanh Tùng 2K9",
+    "folderId": "16WO3g17nelhGfCzNNaptvgKp0iYzAlvm",
+    "extraFolderIds": [],
+    "price": 69000,
+    "tier": "subject_69k",
+    "parentCourseId": "",
+    "parentSubjectId": "K69-DIA-TUNG",
+    "aliasSku": "K69-DIA-TUNG",
+    "childCourseIds": [
+      "DV69DIATUNG"
+    ]
+  },
+  "K69-DIA-TAI": {
+    "name": "Địa Lý Thầy Tài 2K9",
+    "folderId": "1DasmiM670vDu3CekdeXCoQeQoeLvKYyq",
+    "extraFolderIds": [],
+    "price": 69000,
+    "tier": "subject_69k",
+    "parentCourseId": "",
+    "parentSubjectId": "K69-DIA-TAI",
+    "aliasSku": "DV69DIATAI",
+    "childCourseIds": [
+      "DV69DIATAI"
+    ]
+  },
+  "DV69DIATAI": {
+    "name": "Địa Lý Thầy Tài 2K9",
+    "folderId": "1DasmiM670vDu3CekdeXCoQeQoeLvKYyq",
+    "extraFolderIds": [],
+    "price": 69000,
+    "tier": "subject_69k",
+    "parentCourseId": "",
+    "parentSubjectId": "K69-DIA-TAI",
+    "aliasSku": "K69-DIA-TAI",
+    "childCourseIds": [
+      "DV69DIATAI"
+    ]
+  },
+  "K69-HSA-HOCMAI": {
+    "name": "Luyện Thi ĐGNL HSA — HocMai 2K9",
+    "folderId": "1XZj-uhExqqkupmmRbxmX08AB-NhgCcxi",
+    "extraFolderIds": [],
+    "price": 69000,
+    "tier": "subject_69k",
+    "parentCourseId": "",
+    "parentSubjectId": "K69-HSA-HOCMAI",
+    "aliasSku": "DV69HSAHM",
+    "childCourseIds": [
+      "DV69HSAHM"
+    ]
+  },
+  "DV69HSAHM": {
+    "name": "Luyện Thi ĐGNL HSA — HocMai 2K9",
+    "folderId": "1XZj-uhExqqkupmmRbxmX08AB-NhgCcxi",
+    "extraFolderIds": [],
+    "price": 69000,
+    "tier": "subject_69k",
+    "parentCourseId": "",
+    "parentSubjectId": "K69-HSA-HOCMAI",
+    "aliasSku": "K69-HSA-HOCMAI",
+    "childCourseIds": [
+      "DV69HSAHM"
+    ]
+  },
+  "K69-HSA-MAP": {
+    "name": "Luyện Thi ĐGNL HSA — MapStudy 2K9",
+    "folderId": "11RHLlw-99okBQTqk6Dp4DxlucorjoW6p",
+    "extraFolderIds": [],
+    "price": 69000,
+    "tier": "subject_69k",
+    "parentCourseId": "",
+    "parentSubjectId": "K69-HSA-MAP",
+    "aliasSku": "DV69HSAMAP",
+    "childCourseIds": [
+      "DV69HSAMAP"
+    ]
+  },
+  "DV69HSAMAP": {
+    "name": "Luyện Thi ĐGNL HSA — MapStudy 2K9",
+    "folderId": "11RHLlw-99okBQTqk6Dp4DxlucorjoW6p",
+    "extraFolderIds": [],
+    "price": 69000,
+    "tier": "subject_69k",
+    "parentCourseId": "",
+    "parentSubjectId": "K69-HSA-MAP",
+    "aliasSku": "K69-HSA-MAP",
+    "childCourseIds": [
+      "DV69HSAMAP"
+    ]
+  },
+  "K69-HSA-EMPIRE": {
+    "name": "Luyện Thi ĐGNL HSA — Empire Team 2K9",
+    "folderId": "1yNPB1d_GzfvPDp6dIpGQtBKp1-L6HkrN",
+    "extraFolderIds": [],
+    "price": 69000,
+    "tier": "subject_69k",
+    "parentCourseId": "",
+    "parentSubjectId": "K69-HSA-EMPIRE",
+    "aliasSku": "DV69HSAEMP",
+    "childCourseIds": [
+      "DV69HSAEMP"
+    ]
+  },
+  "DV69HSAEMP": {
+    "name": "Luyện Thi ĐGNL HSA — Empire Team 2K9",
+    "folderId": "1yNPB1d_GzfvPDp6dIpGQtBKp1-L6HkrN",
+    "extraFolderIds": [],
+    "price": 69000,
+    "tier": "subject_69k",
+    "parentCourseId": "",
+    "parentSubjectId": "K69-HSA-EMPIRE",
+    "aliasSku": "K69-HSA-EMPIRE",
+    "childCourseIds": [
+      "DV69HSAEMP"
+    ]
+  },
+  "K69-HSA-EDU": {
+    "name": "Luyện Thi ĐGNL HSA — HSA Edu 2K9",
+    "folderId": "1n8MDD0giM4kVxjU7bV75vqptkKzb_zjg",
+    "extraFolderIds": [],
+    "price": 69000,
+    "tier": "subject_69k",
+    "parentCourseId": "",
+    "parentSubjectId": "K69-HSA-EDU",
+    "aliasSku": "DV69HSAEDU",
+    "childCourseIds": [
+      "DV69HSAEDU"
+    ]
+  },
+  "DV69HSAEDU": {
+    "name": "Luyện Thi ĐGNL HSA — HSA Edu 2K9",
+    "folderId": "1n8MDD0giM4kVxjU7bV75vqptkKzb_zjg",
+    "extraFolderIds": [],
+    "price": 69000,
+    "tier": "subject_69k",
+    "parentCourseId": "",
+    "parentSubjectId": "K69-HSA-EDU",
+    "aliasSku": "K69-HSA-EDU",
+    "childCourseIds": [
+      "DV69HSAEDU"
+    ]
+  },
+  "K69-TSA-BMC": {
+    "name": "Luyện Thi ĐGTD TSA Bách Khoa — BMC",
+    "folderId": "17LjoTYOyxgVo2MYk6MpWfK681vqWwgbe",
+    "extraFolderIds": [],
+    "price": 69000,
+    "tier": "subject_69k",
+    "parentCourseId": "",
+    "parentSubjectId": "K69-TSA-BMC",
+    "aliasSku": "DV69TSABMC",
+    "childCourseIds": [
+      "DV69TSABMC"
+    ]
+  },
+  "DV69TSABMC": {
+    "name": "Luyện Thi ĐGTD TSA Bách Khoa — BMC",
+    "folderId": "17LjoTYOyxgVo2MYk6MpWfK681vqWwgbe",
+    "extraFolderIds": [],
+    "price": 69000,
+    "tier": "subject_69k",
+    "parentCourseId": "",
+    "parentSubjectId": "K69-TSA-BMC",
+    "aliasSku": "K69-TSA-BMC",
+    "childCourseIds": [
+      "DV69TSABMC"
+    ]
+  },
+  "K69-TSA-HOCMAI": {
+    "name": "Luyện Thi ĐGTD TSA Bách Khoa — HocMai",
+    "folderId": "1Z71HzRYKoQSv5i-qEWq1iP_icICaB3Lu",
+    "extraFolderIds": [],
+    "price": 69000,
+    "tier": "subject_69k",
+    "parentCourseId": "",
+    "parentSubjectId": "K69-TSA-HOCMAI",
+    "aliasSku": "DV69TSAHM",
+    "childCourseIds": [
+      "DV69TSAHM"
+    ]
+  },
+  "DV69TSAHM": {
+    "name": "Luyện Thi ĐGTD TSA Bách Khoa — HocMai",
+    "folderId": "1Z71HzRYKoQSv5i-qEWq1iP_icICaB3Lu",
+    "extraFolderIds": [],
+    "price": 69000,
+    "tier": "subject_69k",
+    "parentCourseId": "",
+    "parentSubjectId": "K69-TSA-HOCMAI",
+    "aliasSku": "K69-TSA-HOCMAI",
+    "childCourseIds": [
+      "DV69TSAHM"
+    ]
+  },
+  "K69-VACT-HOCMAI": {
+    "name": "Luyện Thi ĐGNL V-ACT — HocMai 2K9",
+    "folderId": "1YK2IS2Hzwe4-MqFlJ2kMIJLwDsSPSKuu",
+    "extraFolderIds": [],
+    "price": 69000,
+    "tier": "subject_69k",
+    "parentCourseId": "",
+    "parentSubjectId": "K69-VACT-HOCMAI",
+    "aliasSku": "DV69VACTHM",
+    "childCourseIds": [
+      "DV69VACTHM"
+    ]
+  },
+  "DV69VACTHM": {
+    "name": "Luyện Thi ĐGNL V-ACT — HocMai 2K9",
+    "folderId": "1YK2IS2Hzwe4-MqFlJ2kMIJLwDsSPSKuu",
+    "extraFolderIds": [],
+    "price": 69000,
+    "tier": "subject_69k",
+    "parentCourseId": "",
+    "parentSubjectId": "K69-VACT-HOCMAI",
+    "aliasSku": "K69-VACT-HOCMAI",
+    "childCourseIds": [
+      "DV69VACTHM"
+    ]
+  },
+  "K69-VACT-EMPIRE": {
+    "name": "Luyện Thi ĐGNL V-ACT — Empire Team 2K9",
+    "folderId": "1ic4g3roCpg7_gkj5JNz9Gre52x_BhyW6",
+    "extraFolderIds": [],
+    "price": 69000,
+    "tier": "subject_69k",
+    "parentCourseId": "",
+    "parentSubjectId": "K69-VACT-EMPIRE",
+    "aliasSku": "DV69VACTEMP",
+    "childCourseIds": [
+      "DV69VACTEMP"
+    ]
+  },
+  "DV69VACTEMP": {
+    "name": "Luyện Thi ĐGNL V-ACT — Empire Team 2K9",
+    "folderId": "1ic4g3roCpg7_gkj5JNz9Gre52x_BhyW6",
+    "extraFolderIds": [],
+    "price": 69000,
+    "tier": "subject_69k",
+    "parentCourseId": "",
+    "parentSubjectId": "K69-VACT-EMPIRE",
+    "aliasSku": "K69-VACT-EMPIRE",
+    "childCourseIds": [
+      "DV69VACTEMP"
+    ]
+  },
+  "K69-VACT-MAP": {
+    "name": "Luyện Thi ĐGNL V-ACT — MapStudy 2K9",
+    "folderId": "1dqiwh_ADEBetnPMC0S-YH8M6SLysaEQB",
+    "extraFolderIds": [],
+    "price": 69000,
+    "tier": "subject_69k",
+    "parentCourseId": "",
+    "parentSubjectId": "K69-VACT-MAP",
+    "aliasSku": "DV69VACTMAP",
+    "childCourseIds": [
+      "DV69VACTMAP"
+    ]
+  },
+  "DV69VACTMAP": {
+    "name": "Luyện Thi ĐGNL V-ACT — MapStudy 2K9",
+    "folderId": "1dqiwh_ADEBetnPMC0S-YH8M6SLysaEQB",
+    "extraFolderIds": [],
+    "price": 69000,
+    "tier": "subject_69k",
+    "parentCourseId": "",
+    "parentSubjectId": "K69-VACT-MAP",
+    "aliasSku": "K69-VACT-MAP",
+    "childCourseIds": [
+      "DV69VACTMAP"
+    ]
   }
 };
 
@@ -824,8 +2091,9 @@ function expandUnlockedCourses(rawList) {
     var s = String(rawList[i] || "").trim().toUpperCase();
     if (s) setMap[s] = true;
   }
-  if (setMap["ALL-COURSES-399K"] || setMap["FULL-COMBO-399K"] || setMap["__ALL_COURSES_399K__"]) {
+  if (setMap["ALL-COURSES-399K"] || setMap["FULL-COMBO-399K"] || setMap["DVFULL399"] || setMap["__ALL_COURSES_399K__"]) {
     setMap["ALL-COURSES-399K"] = true;
+    setMap["DVFULL399"] = true;
     setMap["__ALL_COURSES_399K__"] = true;
     for (var kAll in COURSE_DRIVE_MAP) {
       setMap[kAll] = true;
@@ -835,10 +2103,20 @@ function expandUnlockedCourses(rawList) {
   var currentKeys = Object.keys(setMap);
   for (var j = 0; j < currentKeys.length; j++) {
     var key = currentKeys[j];
+    var directMeta = COURSE_DRIVE_MAP[key];
+    if (directMeta) {
+      if (directMeta.aliasSku) setMap[String(directMeta.aliasSku).toUpperCase()] = true;
+      if (Array.isArray(directMeta.childCourseIds)) {
+        for (var chIdx = 0; chIdx < directMeta.childCourseIds.length; chIdx++) {
+          setMap[String(directMeta.childCourseIds[chIdx]).toUpperCase()] = true;
+        }
+      }
+    }
     for (var cKey in COURSE_DRIVE_MAP) {
       var cMeta = COURSE_DRIVE_MAP[cKey];
-      if (cMeta.parentCourseId === key || cMeta.parentSubjectId === key) {
+      if (cMeta.parentCourseId === key || cMeta.parentSubjectId === key || cMeta.aliasSku === key) {
         setMap[cKey] = true;
+        if (cMeta.aliasSku) setMap[String(cMeta.aliasSku).toUpperCase()] = true;
       }
     }
   }
@@ -1495,6 +2773,69 @@ function formatShortTimeGMT7_(val) {
   return String(val).trim();
 }
 
+function formatMasterRowOnWrite_(sheet, rowIdx) {
+  try {
+    if (!sheet || !rowIdx || rowIdx < 2) return;
+    var sName = sheet.getName();
+    var zebraBg = (rowIdx % 2 === 1) ? "#f8fafc" : "#ffffff";
+
+    if (sName === "Đơn Hàng Đề Cương" || sName === "Đơn Hàng Khóa Học") {
+      sheet.setRowHeight(rowIdx, 34);
+      var rOrd = sheet.getRange(rowIdx, 1, 1, 14);
+      rOrd.setFontFamily("Arial").setFontSize(10).setVerticalAlignment("middle").setWrap(true)
+        .setBackground(zebraBg).setBorder(true, true, true, true, true, true, "#cbd5e1", SpreadsheetApp.BorderStyle.SOLID);
+      [1, 2, 3, 6, 7, 10, 11, 12, 13].forEach(function(c) {
+        sheet.getRange(rowIdx, c).setHorizontalAlignment("center");
+      });
+      sheet.getRange(rowIdx, 9).setNumberFormat('#,##0" đ"').setHorizontalAlignment("right").setFontWeight("bold").setFontColor("#047857");
+      sheet.getRange(rowIdx, 12, 1, 2).setFontWeight("bold");
+    } else if (sName === "Thông Tin Khách Hàng") {
+      sheet.setRowHeight(rowIdx, 34);
+      var rKh = sheet.getRange(rowIdx, 1, 1, 12);
+      rKh.setFontFamily("Arial").setFontSize(10).setVerticalAlignment("middle").setWrap(true)
+        .setBackground(zebraBg).setBorder(true, true, true, true, true, true, "#cbd5e1", SpreadsheetApp.BorderStyle.SOLID);
+      [3, 4, 6, 9].forEach(function(c) {
+        sheet.getRange(rowIdx, c).setHorizontalAlignment("center");
+      });
+      sheet.getRange(rowIdx, 4).setNumberFormat("#,##0").setFontWeight("bold");
+      sheet.getRange(rowIdx, 5).setNumberFormat('#,##0" đ"').setHorizontalAlignment("right").setFontWeight("bold").setFontColor("#047857");
+      sheet.getRange(rowIdx, 6).setFontWeight("bold");
+    } else if (sName === "Đơn Hàng Bài Tập Lớn") {
+      var qrVal = String(sheet.getRange(rowIdx, 18).getFormula() || sheet.getRange(rowIdx, 18).getValue() || "").trim();
+      sheet.setRowHeight(rowIdx, qrVal ? 120 : 40);
+      var rBtl = sheet.getRange(rowIdx, 1, 1, 18);
+      rBtl.setFontFamily("Arial").setFontSize(10).setVerticalAlignment("middle").setWrap(true)
+        .setBackground(zebraBg).setBorder(true, true, true, true, true, true, "#cbd5e1", SpreadsheetApp.BorderStyle.SOLID);
+      [1, 3, 7, 12, 13, 14, 17, 18].forEach(function(c) {
+        sheet.getRange(rowIdx, c).setHorizontalAlignment("center");
+      });
+      sheet.getRange(rowIdx, 8, 1, 3).setNumberFormat('#,##0" đ"').setHorizontalAlignment("right").setFontWeight("bold").setFontColor("#047857");
+      sheet.getRange(rowIdx, 12, 1, 2).setFontWeight("bold");
+    } else if (sName === "Lịch Sử Giao Dịch ACB") {
+      sheet.setRowHeight(rowIdx, 34);
+      var rAcb = sheet.getRange(rowIdx, 1, 1, 9);
+      rAcb.setFontFamily("Arial").setFontSize(10).setVerticalAlignment("middle").setWrap(true)
+        .setBackground(zebraBg).setBorder(true, true, true, true, true, true, "#cbd5e1", SpreadsheetApp.BorderStyle.SOLID);
+      [1, 2, 3, 8, 9].forEach(function(c) {
+        sheet.getRange(rowIdx, c).setHorizontalAlignment("center");
+      });
+      sheet.getRange(rowIdx, 5).setNumberFormat('#,##0" đ"').setHorizontalAlignment("right").setFontWeight("bold").setFontColor("#047857");
+      sheet.getRange(rowIdx, 7).setNumberFormat('#,##0" đ"').setHorizontalAlignment("right");
+      sheet.getRange(rowIdx, 8).setFontWeight("bold");
+    } else if (sName === "Kho Đề Cương") {
+      sheet.setRowHeight(rowIdx, 34);
+      var rKho = sheet.getRange(rowIdx, 1, 1, 7);
+      rKho.setFontFamily("Arial").setFontSize(10).setVerticalAlignment("middle").setWrap(true)
+        .setBackground(zebraBg).setBorder(true, true, true, true, true, true, "#cbd5e1", SpreadsheetApp.BorderStyle.SOLID);
+      [1, 5, 7].forEach(function(c) {
+        sheet.getRange(rowIdx, c).setHorizontalAlignment("center");
+      });
+      sheet.getRange(rowIdx, 3).setNumberFormat('#,##0" đ"').setHorizontalAlignment("right").setFontWeight("bold").setFontColor("#047857");
+      sheet.getRange(rowIdx, 7).setFontWeight("bold");
+    }
+  } catch (eFmt) {}
+}
+
 function detectBtlServiceLabel_(topicStr, orderCode) {
   var u = (String(topicStr || "") + " " + String(orderCode || "")).toUpperCase();
   if (u.indexOf("TIEU_LUAN") !== -1 || u.indexOf("TIEULUAN") !== -1 || u.indexOf("TIỂU LUẬN") !== -1) return "Tiểu luận";
@@ -1950,17 +3291,18 @@ function scanBankEmailsAndDeliver(ss, fastMode) {
         var isVnGd = (gdSheet.getName() === "Lịch Sử Giao Dịch ACB");
         if (isVnGd) {
           gdSheet.appendRow([
-            msgTimeStr, "ACB", "27820961", "BIẾN ĐỘNG SỐ DƯ (+)",
+            "'" + msgTimeStr, "ACB", "27820961", "BIẾN ĐỘNG SỐ DƯ (+)",
             parsedAmount,
             parsedMemo + " [MSG:" + msgId + "]", "", "Chưa khớp mã đơn", "Email ACB (27820961)"
           ]);
         } else {
           gdSheet.appendRow([
-            msgTimeStr, "ACB", "27820961", "BIẾN ĐỘNG SỐ DƯ (+)",
+            "'" + msgTimeStr, "ACB", "27820961", "BIẾN ĐỘNG SỐ DƯ (+)",
             parsedAmount,
             parsedMemo + " [MSG:" + msgId + "]"
           ]);
         }
+        formatMasterRowOnWrite_(gdSheet, gdSheet.getLastRow());
         processedMsgIds[msgId] = true;
 
         if (parsedAmount > 0) {
@@ -2009,6 +3351,10 @@ function scanBankEmailsAndDeliver(ss, fastMode) {
     PropertiesService.getScriptProperties().setProperty("LAST_ACB_SCAN_SUMMARY_V16", JSON.stringify(scanSummary));
   } catch (eSumProp) {}
 
+  if (matchedNewCount > 0) {
+    try { dongBoTongQuanVaDoanhThuThang_(ss); } catch (eDashSync) {}
+  }
+
   if (!fastMode) {
     try { kiemTraDonHoanThanh(ss); } catch (eBtlAfter) {}
     try { kiemTraVaGuiBaoCaoCuoiThang(ss); } catch (eMonthlyRev) {}
@@ -2032,6 +3378,7 @@ function hoanTatDonDeCuongHoacKhoaHoc(ss, oSheet, order, actualAmt, parsedMemo, 
     if (product && product.fileId) {
       try { oSheet.getRange(order.row, 14).setValue(product.fileId); } catch (eCol14) {}
     }
+    formatMasterRowOnWrite_(oSheet, order.row);
   }
 
   capNhatTaiKhoanKhachHang(ss, order.email, order.name, order.phone, product.sku || order.sku, actualAmt, order.deviceId || "", "");
@@ -2057,17 +3404,22 @@ function hoanTatDonDeCuongHoacKhoaHoc(ss, oSheet, order, actualAmt, parsedMemo, 
   var cleanMemo = String(parsedMemo || "").replace(/\s*\[MSG:[^\]]+\]/g, "").trim();
   var fullMemoLog = cleanMemo + " [Đơn: " + order.code + " | " + order.email + "]" + (msgId ? (" [MSG:" + msgId + "]") : "");
   var tTime = msgTimeStr || Utilities.formatDate(new Date(), "GMT+7", "yyyy-MM-dd HH:mm:ss");
+  var gdTargetRow = -1;
   if (existingGdRow && existingGdRow > 1) {
+    gdTargetRow = existingGdRow;
     if (gdSheet.getName() === "Lịch Sử Giao Dịch ACB") {
       gdSheet.getRange(existingGdRow, 4, 1, 5).setValues([["Nhận tiền đơn " + order.code, actualAmt, fullMemoLog, "", "Đã khớp đơn & bàn giao"]]);
     } else {
       gdSheet.getRange(existingGdRow, 4, 1, 3).setValues([["NHẬN TIỀN ĐƠN " + order.code, actualAmt, fullMemoLog]]);
     }
   } else if (gdSheet.getName() === "Lịch Sử Giao Dịch ACB") {
-    gdSheet.appendRow([tTime, "ACB", "27820961", "Nhận tiền đơn " + order.code, actualAmt, fullMemoLog, "", "Đã khớp đơn & bàn giao", "Thông báo ACB (27820961)"]);
+    gdSheet.appendRow(["'" + tTime, "ACB", "27820961", "Nhận tiền đơn " + order.code, actualAmt, fullMemoLog, "", "Đã khớp đơn & bàn giao", "Thông báo ACB (27820961)"]);
+    gdTargetRow = gdSheet.getLastRow();
   } else {
-    gdSheet.appendRow([tTime, "ACB", "27820961", "NHẬN TIỀN ĐƠN " + order.code, actualAmt, fullMemoLog]);
+    gdSheet.appendRow(["'" + tTime, "ACB", "27820961", "NHẬN TIỀN ĐƠN " + order.code, actualAmt, fullMemoLog]);
+    gdTargetRow = gdSheet.getLastRow();
   }
+  if (gdTargetRow > 1) formatMasterRowOnWrite_(gdSheet, gdTargetRow);
 
   try {
     var propsTg = PropertiesService.getScriptProperties();
@@ -2107,6 +3459,7 @@ function hoanTatDonCocBtl(ss, btlSheet, bOrder, bActualAmt, parsedMemo, msgId, g
   }
 
   btlSheet.getRange(bOrder.row, 12, 1, 2).setValues([["ĐÃ CỌC", "Đã xác thực cọc qua Email ACB"]]);
+  formatMasterRowOnWrite_(btlSheet, bOrder.row);
 
   var btlTime = msgTimeStr || Utilities.formatDate(new Date(), "GMT+7", "yyyy-MM-dd HH:mm:ss");
   var btlMonth = extractMonthYearGMT7_(btlTime) || Utilities.formatDate(new Date(), "GMT+7", "MM/yyyy");
@@ -2145,17 +3498,22 @@ function hoanTatDonCocBtl(ss, btlSheet, bOrder, bActualAmt, parsedMemo, msgId, g
 
   var cleanMemo = String(parsedMemo || "").replace(/\s*\[MSG:[^\]]+\]/g, "").trim();
   var fullMemoLog = cleanMemo + " [Cọc BTL: " + bOrder.code + " | " + (bOrder.email || bOrder.phone) + "]" + (msgId ? (" [MSG:" + msgId + "]") : "");
+  var gdCocRow = -1;
   if (existingGdRow && existingGdRow > 1) {
+    gdCocRow = existingGdRow;
     if (gdSheet.getName() === "Lịch Sử Giao Dịch ACB") {
       gdSheet.getRange(existingGdRow, 4, 1, 5).setValues([["NHẬN CỌC BTL " + bOrder.code, bActualAmt, fullMemoLog, "", "Đã xác thực cọc BTL (" + bOrder.code + ")"]]);
     } else {
       gdSheet.getRange(existingGdRow, 4, 1, 3).setValues([["NHẬN CỌC BTL " + bOrder.code, bActualAmt, fullMemoLog]]);
     }
   } else if (gdSheet.getName() === "Lịch Sử Giao Dịch ACB") {
-    gdSheet.appendRow([btlTime, "ACB", "27820961", "NHẬN CỌC BTL " + bOrder.code, bActualAmt, fullMemoLog, "", "Đã xác thực cọc BTL (" + bOrder.code + ")", "Email ACB (27820961)"]);
+    gdSheet.appendRow(["'" + btlTime, "ACB", "27820961", "NHẬN CỌC BTL " + bOrder.code, bActualAmt, fullMemoLog, "", "Đã xác thực cọc BTL (" + bOrder.code + ")", "Email ACB (27820961)"]);
+    gdCocRow = gdSheet.getLastRow();
   } else {
-    gdSheet.appendRow([btlTime, "ACB", "27820961", "NHẬN CỌC BTL " + bOrder.code, bActualAmt, fullMemoLog]);
+    gdSheet.appendRow(["'" + btlTime, "ACB", "27820961", "NHẬN CỌC BTL " + bOrder.code, bActualAmt, fullMemoLog]);
+    gdCocRow = gdSheet.getLastRow();
   }
+  if (gdCocRow > 1) formatMasterRowOnWrite_(gdSheet, gdCocRow);
 
   try {
     var propsCoc = PropertiesService.getScriptProperties();
@@ -2192,6 +3550,7 @@ function hoanTatThanhToanDuBtl(ss, btlSheet, fOrder, fActualAmt, parsedMemo, msg
   // Đổi trạng thái từ ĐÃ CỌC sang HOÀN THÀNH BÀN GIAO và đưa Số Tiền Còn Lại về 0
   btlSheet.getRange(fOrder.row, 10).setValue(0);
   btlSheet.getRange(fOrder.row, 12, 1, 2).setValues([["HOÀN THÀNH BÀN GIAO", "Đã thanh toán đủ qua QR ACB — Đang mở khóa Drive"]]);
+  formatMasterRowOnWrite_(btlSheet, fOrder.row);
 
   var cleanMemo = String(parsedMemo || "").replace(/\s*\[MSG:[^\]]+\]/g, "").trim();
   var fullMemoLog = cleanMemo + " [Thu đủ BTL: " + fOrder.code + " / " + fOrder.remainCode + " | " + (fOrder.email || fOrder.phone) + "]" + (msgId ? (" [MSG:" + msgId + "]") : "");
@@ -2201,17 +3560,22 @@ function hoanTatThanhToanDuBtl(ss, btlSheet, fOrder, fActualAmt, parsedMemo, msg
     PropertiesService.getScriptProperties().setProperty("BTL_MONTH_" + fOrder.code, fMonth);
   } catch (eFm) {}
 
+  var gdFullRow = -1;
   if (existingGdRow && existingGdRow > 1) {
+    gdFullRow = existingGdRow;
     if (gdSheet.getName() === "Lịch Sử Giao Dịch ACB") {
       gdSheet.getRange(existingGdRow, 4, 1, 5).setValues([["NHẬN PHẦN CÒN LẠI BTL " + fOrder.code, fActualAmt, fullMemoLog, "", "Đã thu đủ & hoàn thành bàn giao (" + fOrder.code + ")"]]);
     } else {
       gdSheet.getRange(existingGdRow, 4, 1, 3).setValues([["NHẬN PHẦN CÒN LẠI BTL " + fOrder.code, fActualAmt, fullMemoLog]]);
     }
   } else if (gdSheet.getName() === "Lịch Sử Giao Dịch ACB") {
-    gdSheet.appendRow([fTime, "ACB", "27820961", "NHẬN PHẦN CÒN LẠI BTL " + fOrder.code, fActualAmt, fullMemoLog, "", "Đã thu đủ & hoàn thành bàn giao (" + fOrder.code + ")", "Email ACB (27820961)"]);
+    gdSheet.appendRow(["'" + fTime, "ACB", "27820961", "NHẬN PHẦN CÒN LẠI BTL " + fOrder.code, fActualAmt, fullMemoLog, "", "Đã thu đủ & hoàn thành bàn giao (" + fOrder.code + ")", "Email ACB (27820961)"]);
+    gdFullRow = gdSheet.getLastRow();
   } else {
-    gdSheet.appendRow([fTime, "ACB", "27820961", "NHẬN PHẦN CÒN LẠI BTL " + fOrder.code, fActualAmt, fullMemoLog]);
+    gdSheet.appendRow(["'" + fTime, "ACB", "27820961", "NHẬN PHẦN CÒN LẠI BTL " + fOrder.code, fActualAmt, fullMemoLog]);
+    gdFullRow = gdSheet.getLastRow();
   }
+  if (gdFullRow > 1) formatMasterRowOnWrite_(gdSheet, gdFullRow);
 
   // Ra lệnh ngay cho Nhà Kho Google Drive cấp quyền & gửi Email bàn giao đúng dịch vụ (BTL / Tiểu luận / Báo cáo) + báo Telegram 1 lần duy nhất
   var deliveredViaWarehouse = false;
@@ -2289,29 +3653,35 @@ function isAcbOutgoingOrWithdrawal_(fullText, parsedMemo) {
   var combined = upper + " " + memoUpper;
   var hasOrderCode = /\b(?:DC|COC|TT|KH|DV)[A-Z0-9]{3,20}\b/.test(combined);
 
-  if (
+  var hasExplicitDebit = (
     combined.indexOf("GHI NỢ") !== -1 ||
     combined.indexOf("GHI NO") !== -1 ||
-    combined.indexOf("DEBIT") !== -1 ||
     combined.indexOf("RÚT TIỀN") !== -1 ||
     combined.indexOf("RUT TIEN") !== -1 ||
     combined.indexOf("CHUYỂN TIỀN ĐI") !== -1 ||
     combined.indexOf("CHUYEN TIEN DI") !== -1 ||
     combined.indexOf("TRỪ TIỀN") !== -1 ||
-    combined.indexOf("GIAO DỊCH TRỪ") !== -1
-  ) {
+    combined.indexOf("GIAO DỊCH TRỪ") !== -1 ||
+    /LATEST TRANSACTION:\s*DEBIT/i.test(upper)
+  );
+  if (hasExplicitDebit) return true;
+
+  var hasExplicitCredit = (
+    combined.indexOf("GHI CÓ") !== -1 ||
+    combined.indexOf("GHI CO") !== -1 ||
+    /LATEST TRANSACTION:\s*CREDIT/i.test(upper) ||
+    /\+\s*[0-9]{1,3}(?:[.,][0-9]{3})+\s*(?:VND|VNĐ|Đ)/.test(upper)
+  );
+  if (hasExplicitCredit && hasOrderCode) return false;
+
+  // Chỉ coi là số tiền âm khi có dấu trừ đi liền số tiền hàng nghìn có đơn vị/phân cách (không bắt nhầm "-GD-376116" hay "-041226")
+  if (/(?:SỐ TIỀN|SO TIEN|BIẾN ĐỘNG|BIEN DONG|GHI NỢ|GHI NO|DEBIT)\s*:?\s*-\s*\d{1,3}(?:[.,]\d{3})+/i.test(upper)) {
+    return true;
+  }
+  if (!hasExplicitCredit && /(?:^|[\s:(])-\s*\d{1,3}(?:[.,]\d{3})+(?:\s*(?:VND|VNĐ|Đ))/i.test(upper)) {
     return true;
   }
 
-  // Số tiền âm trong thông báo biến động ACB (-100,000 VND, GD: -50.000...)
-  if (/(?:GD|SỐ TIỀN|SO TIEN|BIẾN ĐỘNG|BIEN DONG|GIAO DỊCH|GIAO DICH)[^0-9+-]{0,20}-\s*\d/i.test(upper)) {
-    return true;
-  }
-  if (/(?:^|[\s:(])-\s*\d{1,3}(?:[.,]\d{3})+(?:\s*(?:VND|VNĐ|Đ))?/i.test(upper)) {
-    return true;
-  }
-
-  // Giao dịch chuyển khoản/thanh toán hóa đơn cá nhân của chủ tài khoản (không gắn mã đơn dịch vụ)
   if (!hasOrderCode && (
     combined.indexOf("TRINH DUC THINH CHUYEN") !== -1 ||
     combined.indexOf("THANH TOAN HOA DON") !== -1 ||
@@ -2410,7 +3780,7 @@ function dongBoHoSoKhachHangChuan(ss, info) {
   var cleanName = String(info.name || "").trim();
   if (cleanName === "Khách Hàng" || cleanName === "Sinh Viên" || cleanName === "Học Viên Điệp Viên") cleanName = "";
   var extractedDev = extractDeviceIdFromInputs(info.deviceId || info.deviceLock || "", info.phone || "");
-  var nowStr = info.updatedAt || Utilities.formatDate(new Date(), "GMT+7", "dd/MM/yyyy HH:mm:ss");
+  var nowStr = info.updatedAt || Utilities.formatDate(new Date(), "GMT+7", "yyyy-MM-dd HH:mm:ss");
   var sourceStr = String(info.source || "Website Điệp Viên Tài Liệu").trim();
   var devNameStr = String(info.deviceName || "Thiết bị kích hoạt").trim();
   var paidAddAmt = Number(info.paidAmount || 0) || 0;
@@ -2514,15 +3884,16 @@ function dongBoHoSoKhachHangChuan(ss, info) {
             existEm || (cleanPhone ? ("sdt_" + cleanPhone) : ""),
             existNm || "Học Viên Điệp Viên",
             existPh ? ("'" + existPh) : "",
-            String(existOrders),
-            existSpent.toLocaleString("vi-VN") + " đ",
+            existOrders,
+            existSpent,
             existSt,
             existProds.join(", "),
             prevMc[7] || sourceStr,
-            nowStr,
+            "'" + nowStr,
             existLock,
             existDevLbl
           ]]);
+          formatMasterRowOnWrite_(mcTab, mcIdx);
         }
       } else if (allowRegisterNew) {
         // KHÁCH HÀNG MỚI LẦN ĐẦU TIÊN TRÊN HỆ THỐNG -> Lưu đúng 1 dòng & Báo Telegram đúng 1 lần duy nhất!
@@ -2537,16 +3908,17 @@ function dongBoHoSoKhachHangChuan(ss, info) {
           cleanEmail || ("sdt_" + cleanPhone),
           dispNameNew,
           cleanPhone ? ("'" + cleanPhone) : "",
-          paidAddAmt > 0 ? "1" : "0",
-          (paidAddAmt > 0 ? paidAddAmt.toLocaleString("vi-VN") : "0") + " đ",
+          paidAddAmt > 0 ? 1 : 0,
+          paidAddAmt > 0 ? paidAddAmt : 0,
           newStVn,
           newProds.join(", "),
           sourceStr,
-          nowStr,
+          "'" + nowStr,
           newLockMc,
           newLockMc ? (devNameStr + " (" + nowStr + ")") : "",
           "Hồ sơ gốc duy nhất (Lưu 1 lần)"
         ]);
+        formatMasterRowOnWrite_(mcTab, mcTab.getLastRow());
 
         try {
           var pProps = PropertiesService.getScriptProperties();
@@ -2606,7 +3978,7 @@ function kiemTraVaKhoaThietBiApp(ss, rawEmail, rawDeviceId, rawDeviceName) {
   var targetEmail = String(rawEmail || "").trim().toLowerCase();
   var deviceId = String(rawDeviceId || "").trim();
   var deviceName = String(rawDeviceName || "App Điệp Viên Study").trim();
-  var nowStr = Utilities.formatDate(new Date(), "GMT+7", "dd/MM/yyyy HH:mm:ss");
+  var nowStr = Utilities.formatDate(new Date(), "GMT+7", "yyyy-MM-dd HH:mm:ss");
   var slotPrefix = (deviceId.indexOf("DVS-WB-") === 0) ? "WB" : "HW";
 
   var custObj = {
@@ -2880,7 +4252,7 @@ function xacThucMaOtpApp(ss, rawEmail, rawOtp, rawName, rawPhone, rawDeviceId) {
 
   var finalName = cleanName || stored.name || "Học Viên Điệp Viên";
   var finalPhone = cleanPhone || stored.phone || "";
-  var nowStr = Utilities.formatDate(new Date(), "GMT+7", "dd/MM/yyyy HH:mm:ss");
+  var nowStr = Utilities.formatDate(new Date(), "GMT+7", "yyyy-MM-dd HH:mm:ss");
 
   dongBoHoSoKhachHangChuan(ss, {
     email: cleanEmail,
@@ -3247,16 +4619,21 @@ function timSanPham(ss, sku, fallbackName, amount, explicitDriveId) {
         link: isFolder ? ("https://drive.google.com/drive/folders/" + fid) : ("https://drive.google.com/file/d/" + fid + "/view")
       };
 
-      if (cleanExplicitId && fid === cleanExplicitId) byDriveId = itemObj;
-      if (rowSku === rawSku) return itemObj;
-      if (!byStripped && strippedSku && rowSku === strippedSku) byStripped = itemObj;
+      if (cleanExplicitId && fid === cleanExplicitId) return itemObj;
       var normRow = chuanHoaTen(rowName);
-      if (!byName && normFallback && normRow && (normRow === normFallback || normFallback.indexOf(normRow) !== -1 || normRow.indexOf(normFallback) !== -1)) {
+      var titleConflict = (
+        (normFallback.indexOf("vi mo") !== -1 && normFallback.indexOf("vĩ mô") === -1 && String(fallbackName || "").toLowerCase().indexOf("vi mô") !== -1 && rowName.toLowerCase().indexOf("vĩ mô") !== -1) ||
+        (String(fallbackName || "").toLowerCase().indexOf("vĩ mô") !== -1 && rowName.toLowerCase().indexOf("vi mô") !== -1)
+      );
+      if (!byStripped && rowSku === rawSku && !titleConflict) byStripped = itemObj;
+      if (!byStripped && strippedSku && rowSku === strippedSku && !titleConflict) byStripped = itemObj;
+      if (!byName && normFallback && normRow && !titleConflict && (normRow === normFallback || normFallback.indexOf(normRow) !== -1 || normRow.indexOf(normFallback) !== -1)) {
         byName = itemObj;
       }
     }
 
     if (byDriveId) return byDriveId;
+    if (byName && normFallback.length >= 6) return byName;
     if (byStripped) return byStripped;
     if (byName) return byName;
   }
@@ -3560,6 +4937,8 @@ function upsertDonDeCuong(ss, bankInfo, orderInput) {
     itemSku.toUpperCase().indexOf("COURSE") === 0 ||
     itemSku.toUpperCase().indexOf("SUBJ-") === 0 ||
     itemSku.toUpperCase().indexOf("ALL-") === 0 ||
+    itemSku.toUpperCase().indexOf("K69-") === 0 ||
+    itemSku.toUpperCase().indexOf("C199-") === 0 ||
     itemSku.toUpperCase().indexOf("DV69") === 0 ||
     itemSku.toUpperCase().indexOf("DV199") === 0 ||
     itemSku.toUpperCase() === "DVFULL399"
@@ -3629,6 +5008,7 @@ function upsertDonDeCuong(ss, bankInfo, orderInput) {
       driveId || existingParsed.driveId || ""
     ];
     oSheet.getRange(existingParsed.row, 1, 1, 14).setValues([updRow]);
+    formatMasterRowOnWrite_(oSheet, existingParsed.row);
 
     if (existingParsed.isPaid && (custEmail || existingParsed.email) && !existingParsed.isMailDelivered) {
       var targetMail = custEmail || existingParsed.email;
@@ -3643,15 +5023,16 @@ function upsertDonDeCuong(ss, bankInfo, orderInput) {
 
   // Ghi ĐÚNG 1 DÒNG DUY NHẤT theo chuẩn cột của tab đích (tuyệt đối không ghi lặp 2 dòng)
   var newRow = isVn14Sheet ? [
-    nowStr, orderCode, orderType, custName, custEmail, cleanPhone ? ("'" + cleanPhone) : "",
+    "'" + nowStr, orderCode, orderType, custName, custEmail, cleanPhone ? ("'" + cleanPhone) : "",
     itemSku, itemName, orderAmt, bankInfo.bankName, bankInfo.accountNo,
     "Chờ thanh toán", "Chờ xác thực ACB", driveId
   ] : [
-    nowStr, orderCode, orderType, custName, custEmail, cleanPhone ? ("'" + cleanPhone) : "",
+    "'" + nowStr, orderCode, orderType, custName, custEmail, cleanPhone ? ("'" + cleanPhone) : "",
     itemSku, itemName, orderAmt, bankInfo.bankName,
     "PENDING", "Chờ xác thực Email biến động số dư ACB", bankInfo.accountNo, driveId
   ];
   oSheet.appendRow(newRow);
+  formatMasterRowOnWrite_(oSheet, oSheet.getLastRow());
 
   setOrderStatusCache(orderCode, {
     ok: true,
@@ -3744,6 +5125,7 @@ function upsertDonBtlDichVu(ss, bankInfo, body) {
         resolvedFileId || prevB[10] || ""
       ]]);
       btlSheet.getRange(rowNum, 16, 1, 3).setValues([[finalReqUrl, finalRemCode, finalRemQrCell]]);
+      formatMasterRowOnWrite_(btlSheet, rowNum);
       return { orderCode: rCode, isNew: false, reqFileUrl: finalReqUrl, remainCode: finalRemCode, remainQrUrl: finalRemQrUrl };
     }
   }
@@ -3770,7 +5152,8 @@ function upsertDonBtlDichVu(ss, bankInfo, body) {
     remainQrCell
   ];
   btlSheet.appendRow(newBtlRow);
-  try { btlSheet.setRowHeight(btlSheet.getLastRow(), 140); } catch (eRh) {}
+  formatMasterRowOnWrite_(btlSheet, btlSheet.getLastRow());
+  try { btlSheet.setRowHeight(btlSheet.getLastRow(), remainQrCell ? 120 : 40); } catch (eRh) {}
   try {
     PropertiesService.getScriptProperties().setProperty("BTL_MONTH_" + sCode, Utilities.formatDate(new Date(), "GMT+7", "MM/yyyy"));
   } catch (eMProp) {}
@@ -3819,8 +5202,11 @@ function doPost(e) {
     return HtmlService.createHtmlOutput("OK");
   }
 
-  // Hỗ trợ gửi mail bàn giao từ công cụ nội bộ (ban_giao_btl.py)
+  // Hỗ trợ gửi mail bàn giao từ công cụ nội bộ (ban_giao_btl.py) - Yêu cầu đúng KHO_SECRET_KEY
   if (body.action === "send_mail" && body.to) {
+    if (String(body.secret || "") !== KHO_SECRET_KEY) {
+      return jsonOut({ ok: false, status: "UNAUTHORIZED", error: "Invalid secret key" });
+    }
     try {
       MailApp.sendEmail({
         to: String(body.to).trim(),
@@ -3886,14 +5272,19 @@ function doPost(e) {
         var vnRowAdd = [
           finalAddSku,
           rawAddName,
-          rawAddPrice.toLocaleString("vi-VN") + " đ",
+          Number(String(rawAddPrice || 50000).replace(/[^0-9]/g, "")) || 50000,
           addGroup,
           rawIsFolder ? "Thư mục Full Bộ" : "Tài liệu đề cương",
           rawAddId,
           "Đang mở bán"
         ];
-        if (matchedRowIdx > 0) kSheetAdd.getRange(matchedRowIdx, 1, 1, 7).setValues([vnRowAdd]);
-        else kSheetAdd.appendRow(vnRowAdd);
+        if (matchedRowIdx > 0) {
+          kSheetAdd.getRange(matchedRowIdx, 1, 1, 7).setValues([vnRowAdd]);
+          formatMasterRowOnWrite_(kSheetAdd, matchedRowIdx);
+        } else {
+          kSheetAdd.appendRow(vnRowAdd);
+          formatMasterRowOnWrite_(kSheetAdd, kSheetAdd.getLastRow());
+        }
       } else {
         var legRowAdd = [
           finalAddSku,
@@ -4127,6 +5518,11 @@ function doGet(e) {
     var syncResGet = dongBoKhoTaiLieu(ss);
     invalidateProductsCache();
     return jsonOut({ ok: true, status: "SYNCED", result: syncResGet });
+  }
+
+  if (action === "syncDashboard") {
+    var dashRes = dongBoTongQuanVaDoanhThuThang_(ss);
+    return jsonOut({ ok: true, status: "DASHBOARD_SYNCED", result: dashRes });
   }
 
   if (action === "flushCustomerMirrors") {
@@ -4647,7 +6043,7 @@ function collectMonthlyMetrics_(ss, targetMonthStr) {
   for (var d = 1; d < dcRaw.length; d++) {
     var pDc = parseDocOrderRow_(dcRaw[d], d + 1, dcTab);
     if (!pDc || !pDc.isPaid) continue;
-    var isCourseRow = (pDc.type.toUpperCase().indexOf("KHÓA") !== -1 || pDc.sku.toUpperCase().indexOf("COURSE") === 0 || pDc.sku.toUpperCase().indexOf("DV69") === 0 || pDc.sku.toUpperCase().indexOf("DV199") === 0 || pDc.sku.toUpperCase() === "DVFULL399");
+    var isCourseRow = (pDc.type.toUpperCase().indexOf("KHÓA") !== -1 || pDc.sku.toUpperCase().indexOf("COURSE") === 0 || pDc.sku.toUpperCase().indexOf("K69-") === 0 || pDc.sku.toUpperCase().indexOf("C199-") === 0 || pDc.sku.toUpperCase().indexOf("ALL-") === 0 || pDc.sku.toUpperCase().indexOf("DV69") === 0 || pDc.sku.toUpperCase().indexOf("DV199") === 0 || pDc.sku.toUpperCase() === "DVFULL399");
     if (isCourseRow) continue;
     var dcMy = pDc.monthYear || orderMonthFromAcb[pDc.code] || "";
     if (dcMy === monthStr) {
@@ -4770,25 +6166,29 @@ function collectMonthlyMetrics_(ss, targetMonthStr) {
 
   var totalEarnedMonth = dcRevMonth + khRevMonth + btlRevMonth;
 
-  // Đồng bộ ngầm dòng tháng hiện tại lên tab 'Tổng Kết Doanh Thu Tháng' trên Sheet Tổng
+  // Đồng bộ ngầm dòng tháng hiện tại lên tab 'Tổng Kết Doanh Thu Tháng' trên Sheet Tổng (ghi SỐ NGUYÊN chuẩn để SUM/IF hoạt động 100%)
   try {
     var sumTab = ss.getSheetByName("Tổng Kết Doanh Thu Tháng");
     if (sumTab) {
       var sVals = sumTab.getDataRange().getValues();
       var isoMonth = monthStr.split("/")[1] + "-" + monthStr.split("/")[0];
       for (var sr = 2; sr < sVals.length; sr++) {
-        var cellM = String(sVals[sr][0] || "").trim();
-        if (cellM === monthStr || cellM === isoMonth) {
+        var cellRaw = sVals[sr][0];
+        var cellM = String(cellRaw || "").trim();
+        var cellMyParsed = extractMonthYearGMT7_(cellRaw);
+        if (cellM === monthStr || cellM === isoMonth || cellMyParsed === monthStr) {
           var totalSuccessOrders = dcPaidMonth.length + khPaidMonth.length + btlMonthList.length;
-          sumTab.getRange(sr + 1, 2, 1, 7).setValues([[
-            dcRevMonth.toLocaleString("vi-VN") + " đ",
-            khRevMonth.toLocaleString("vi-VN") + " đ",
-            btlRevMonth.toLocaleString("vi-VN") + " đ",
-            totalEarnedMonth.toLocaleString("vi-VN") + " đ",
-            acbTotalInMonth.toLocaleString("vi-VN") + " đ",
-            String(totalSuccessOrders),
-            "✓ Tự động đối soát theo tháng (" + monthStr + ")"
+          var targetR = sr + 1;
+          sumTab.getRange(targetR, 2, 1, 6).setValues([[
+            dcRevMonth,
+            khRevMonth,
+            btlRevMonth,
+            totalEarnedMonth,
+            acbTotalInMonth,
+            totalSuccessOrders
           ]]);
+          sumTab.getRange(targetR, 2, 1, 5).setNumberFormat('#,##0" đ"');
+          sumTab.getRange(targetR, 7).setNumberFormat("#,##0");
           break;
         }
       }
@@ -4814,6 +6214,89 @@ function collectMonthlyMetrics_(ss, targetMonthStr) {
     btlDoneCount: btlDoneCount,
     uniqueCustomers: uniqueCustomers
   };
+}
+
+function dongBoTongQuanVaDoanhThuThang_(ss) {
+  ss = ss || getMasterSpreadsheet();
+  var m = collectMonthlyMetrics_(ss);
+
+  try {
+    var dcTab = getSheetByAliases_(ss, ["Đơn Hàng Đề Cương", "Don_De_Cuong"]);
+    var khTab = ss.getSheetByName("Đơn Hàng Khóa Học");
+    var btlTab = getSheetByAliases_(ss, ["Đơn Hàng Bài Tập Lớn", "Don_BTL_DichVu"]);
+    var custTab = ss.getSheetByName("Thông Tin Khách Hàng");
+    var khoTab = ss.getSheetByName("Kho Đề Cương");
+    var courseTab = ss.getSheetByName("Danh Sách Khóa Học & Link Drive");
+    var acbTab = getSheetByAliases_(ss, ["Lịch Sử Giao Dịch ACB", "Lich_Su_GD"]);
+
+    var dcTotal = 0;
+    if (dcTab) {
+      var dcVals = dcTab.getDataRange().getValues();
+      for (var i = 1; i < dcVals.length; i++) {
+        var pd = parseDocOrderRow_(dcVals[i], i + 1, dcTab);
+        if (pd && pd.isPaid) dcTotal += (pd.amount || 50000);
+      }
+    }
+    var khTotal = 0;
+    if (khTab) {
+      var khVals = khTab.getDataRange().getValues();
+      for (var j = 1; j < khVals.length; j++) {
+        var pk = parseDocOrderRow_(khVals[j], j + 1, khTab);
+        if (pk && pk.isPaid) khTotal += (pk.amount || 0);
+      }
+    }
+    var btlTotal = 0;
+    if (btlTab) {
+      var bVals = btlTab.getDataRange().getValues();
+      for (var b = 1; b < bVals.length; b++) {
+        var stB = String(bVals[b][11] || "").toUpperCase();
+        if (stB.indexOf("HOÀN") !== -1 || stB.indexOf("ĐỦ") !== -1 || stB.indexOf("GIAO") !== -1) {
+          btlTotal += (parseMoneyVal_(bVals[b][7]) || parseMoneyVal_(bVals[b][8]) || 0);
+        } else if (stB.indexOf("CỌC") !== -1 && stB.indexOf("CHỜ") === -1) {
+          btlTotal += (parseMoneyVal_(bVals[b][8]) || 50000);
+        }
+      }
+    }
+    var acbTotal = 0;
+    if (acbTab) {
+      var aVals = acbTab.getDataRange().getValues();
+      for (var a = 1; a < aVals.length; a++) {
+        var amtA = parseMoneyVal_(aVals[a][4]);
+        if (amtA > 0 && !isAcbOutgoingOrWithdrawal_(String(aVals[a][3] || "") + " " + String(aVals[a][5] || ""), aVals[a][5])) {
+          acbTotal += amtA;
+        }
+      }
+    }
+
+    var custTotal = 0, custPaid = 0, custWait = 0;
+    if (custTab) {
+      var cVals = custTab.getDataRange().getValues();
+      for (var c = 1; c < cVals.length; c++) {
+        if (!String(cVals[c][0] || cVals[c][2] || "").trim()) continue;
+        custTotal++;
+        if (String(cVals[c][5] || "").toLowerCase().indexOf("đã thanh toán") !== -1) custPaid++;
+        else custWait++;
+      }
+    }
+    var khoCount = khoTab ? Math.max(0, khoTab.getLastRow() - 1) : 188;
+    var courseCount = courseTab ? Math.max(0, courseTab.getLastRow() - 1) : 38;
+    var grandTotal = dcTotal + khTotal + btlTotal;
+
+    var tq = ss.getSheetByName("Tổng Quan Hệ Thống");
+    if (tq) {
+      tq.getRange("A5").setValue(grandTotal).setNumberFormat('#,##0" đ"');
+      tq.getRange("C5").setValue(dcTotal).setNumberFormat('#,##0" đ"');
+      tq.getRange("E5").setValue(khTotal).setNumberFormat('#,##0" đ"');
+      tq.getRange("G5").setValue(btlTotal).setNumberFormat('#,##0" đ"');
+      tq.getRange("A8").setValue(custTotal).setNumberFormat("#,##0");
+      tq.getRange("C8").setValue(custPaid + " khách đã mua  |  " + custWait + " chờ TT");
+      tq.getRange("E8").setValue(khoCount + " Đề cương  |  " + courseCount + " Khóa học");
+      tq.getRange("G8").setValue(acbTotal).setNumberFormat('#,##0" đ"');
+    }
+    return { grandTotal: grandTotal, dcTotal: dcTotal, khTotal: khTotal, btlTotal: btlTotal, acbTotal: acbTotal, custTotal: custTotal, monthStr: m.monthStr };
+  } catch (eTq) {
+    return { error: String(eTq) };
+  }
 }
 
 function kiemTraVaGuiBaoCaoCuoiThang(ss) {
@@ -4862,6 +6345,20 @@ function guiBaoCaoDoanhThuCuoiThangTelegram(ss, targetMonthStr, chatIdOverride, 
 // 11. TRẠM ĐIỀU KHIỂN TỔNG 5 TRỤ CỘT TRÊN TELEGRAM (@diepvien_pay_bot · v16)
 //     Web-App (Mua bán) <-> Telegram (Nhận thông báo & Ra lệnh) <-> Google Drive (Nhà kho)
 // =========================================================================
+var TELEGRAM_ADMIN_USERNAMES = ["tanbanhda"];
+
+function isTelegramAdmin_(fromUserObj, chatId) {
+  var uId = (fromUserObj && fromUserObj.id) ? String(fromUserObj.id).trim() : "";
+  var uname = (fromUserObj && fromUserObj.username) ? String(fromUserObj.username).replace(/^@/, "").trim().toLowerCase() : "";
+  if (uname && TELEGRAM_ADMIN_USERNAMES.indexOf(uname) !== -1) {
+    return true;
+  }
+  if (uId && uId === String(ADMIN_CHAT_ID) && String(chatId || "") === String(ADMIN_CHAT_ID)) {
+    return true;
+  }
+  return false;
+}
+
 function isAuthorizedTelegramSender_(chatId, fromUserId) {
   var cStr = String(chatId || "").trim();
   var uStr = String(fromUserId || "").trim();
@@ -4947,9 +6444,23 @@ function formatCompactTime_(val) {
   return s.slice(0, 14);
 }
 
-function renderTgMenu_(ss, chatId, msgId, userTriggerMsgId) {
+function renderTgMenu_(ss, chatId, msgId, userTriggerMsgId, isAdminOverride) {
+  var isAdmin = (typeof isAdminOverride === "boolean") ? isAdminOverride : (String(chatId || "") === String(ADMIN_CHAT_ID));
   var m = collectMonthlyMetrics_(ss);
   var nowClock = Utilities.formatDate(new Date(), "GMT+7", "HH:mm dd/MM");
+  if (!isAdmin) {
+    var staffText =
+      "🔨 <b>CỔNG NHÂN VIÊN · ĐƠN HÀNG BTL</b>\n" +
+      "──────────\n" +
+      "• Tổng đơn BTL tháng " + escTgHtml(m.monthStr) + ": <b>" + m.btlMonthList.length + " đơn</b>\n" +
+      "<i>(Quyền nhân viên: Chỉ xem danh sách &amp; đề bài đơn BTL. Quyền tài chính/đề cương/khách hàng chỉ dành cho Admin @tanbanhda)</i>";
+    var staffKb = {
+      inline_keyboard: [
+        [{ text: "🔨 Xem Đơn Hàng BTL (" + m.btlMonthList.length + ")", callback_data: "tg_tab:btl:0" }]
+      ]
+    };
+    return showTgScreen_(chatId, msgId, staffText, staffKb, userTriggerMsgId);
+  }
   var text =
     "🎛️ <b>TRẠM ĐIỀU KHIỂN · " + escTgHtml(m.monthStr) + "</b>\n" +
     "──────────\n\n" +
@@ -5068,7 +6579,7 @@ function renderTgAcbList_(ss, chatId, page, msgId, doRescanNow, userTriggerMsgId
   return showTgScreen_(chatId, msgId, fullText, { inline_keyboard: kbRows }, userTriggerMsgId);
 }
 
-function renderTgBtlList_(ss, chatId, page, msgId, userTriggerMsgId) {
+function renderTgBtlList_(ss, chatId, page, msgId, userTriggerMsgId, staffOnly) {
   var m = collectMonthlyMetrics_(ss);
   page = Math.max(0, Number(page || 0));
   var perPage = 3;
@@ -5078,8 +6589,9 @@ function renderTgBtlList_(ss, chatId, page, msgId, userTriggerMsgId) {
   var slice = list.slice(page * perPage, (page + 1) * perPage);
 
   var headerBlock =
-    "🔨 <b>ĐƠN BTL · " + escTgHtml(m.monthStr) + "</b> (" + list.length + " đơn · " + (page + 1) + "/" + totalPages + ")\n" +
-    "──────────";
+    "🔨 <b>ĐƠN BTL · " + escTgHtml(m.monthStr) + "</b> (" + list.length + " đơn · " + (page + 1) + "/" + totalPages + ")" +
+    (staffOnly ? "\n<i>Chế độ Nhân viên: Chỉ xem thông tin thực hiện BTL</i>" : "") +
+    "\n──────────";
   var kbRows = [];
   var itemBlocks = [];
 
@@ -5088,27 +6600,31 @@ function renderTgBtlList_(ss, chatId, page, msgId, userTriggerMsgId) {
   } else {
     slice.forEach(function(item) {
       var badge = item.isCompleted ? "🟢 HOÀN THÀNH" : "🟡 ĐÃ CỌC";
-      var shortTopic = item.topic.replace(/^\[[^\]]+\]\s*/, "").replace(/\s*\(khôi phục[^)]*\)/i, "").slice(0, 32);
+      var shortTopic = item.topic.replace(/^\[[^\]]+\]\s*/, "").replace(/\s*\(khôi phục[^)]*\)/i, "").slice(0, 60);
       var dlShort = item.deadline && item.deadline !== "Theo yêu cầu" ? formatCompactTime_(item.deadline).split(" ")[0] : "Theo YC";
-      var moneyLine = item.isCompleted
-        ? ("Đã thu <b>" + (item.total || item.deposit).toLocaleString("vi-VN") + "đ</b>")
-        : ("Cọc <b>" + item.deposit.toLocaleString("vi-VN") + "đ</b> · Còn <b>" + (item.remain > 0 ? (item.remain.toLocaleString("vi-VN") + "đ") : "chờ báo giá") + "</b>");
+      var moneyLine = staffOnly
+        ? (item.isCompleted ? "Trạng thái: Đã xong" : "Trạng thái: Đang thực hiện")
+        : (item.isCompleted
+            ? ("Đã thu <b>" + (item.total || item.deposit).toLocaleString("vi-VN") + "đ</b>")
+            : ("Cọc <b>" + item.deposit.toLocaleString("vi-VN") + "đ</b> · Còn <b>" + (item.remain > 0 ? (item.remain.toLocaleString("vi-VN") + "đ") : "chờ báo giá") + "</b>"));
 
       itemBlocks.push(
         "<b>" + badge + "</b> · <code>" + escTgHtml(item.code) + "</code>\n" +
-        "👤 " + escTgHtml(item.name) + (item.phone ? (" · <code>" + escTgHtml(item.phone) + "</code>") : "") + "\n" +
+        "👤 " + escTgHtml(item.name) + (!staffOnly && item.phone ? (" · <code>" + escTgHtml(item.phone) + "</code>") : "") + "\n" +
         "📚 " + escTgHtml(shortTopic || item.serviceLabel) + " · Hạn <b>" + escTgHtml(dlShort) + "</b>\n" +
-        "└ " + moneyLine + (item.reqFileUrl ? (" · <a href=\"" + escTgHtml(item.reqFileUrl) + "\">📎File</a>") : "")
+        "└ " + moneyLine + (item.reqFileUrl ? (" · <a href=\"" + escTgHtml(item.reqFileUrl) + "\">📎File yêu cầu</a>") : "")
       );
 
-      if (!item.isCompleted) {
-        kbRows.push([
-          { text: "💳 QR " + item.code, callback_data: "tg_qr:" + item.code },
-          { text: "✏️ Giá/File", callback_data: "tg_askprice:" + item.code },
-          { text: "🚀 Giao Full", callback_data: "tg_deliver:" + item.code }
-        ]);
-      } else {
-        kbRows.push([{ text: "📩 Gửi Lại Mail & Drive (" + item.code + ")", callback_data: "tg_deliver:" + item.code }]);
+      if (!staffOnly) {
+        if (!item.isCompleted) {
+          kbRows.push([
+            { text: "💳 QR " + item.code, callback_data: "tg_qr:" + item.code },
+            { text: "✏️ Giá/File", callback_data: "tg_askprice:" + item.code },
+            { text: "🚀 Giao Full", callback_data: "tg_deliver:" + item.code }
+          ]);
+        } else {
+          kbRows.push([{ text: "📩 Gửi Lại Mail & Drive (" + item.code + ")", callback_data: "tg_deliver:" + item.code }]);
+        }
       }
     });
   }
@@ -5117,7 +6633,11 @@ function renderTgBtlList_(ss, chatId, page, msgId, userTriggerMsgId) {
   if (page > 0) nav.push({ text: "⬅️ Trước", callback_data: "tg_tab:btl:" + (page - 1) });
   if (page + 1 < totalPages) nav.push({ text: "Sau ➡️", callback_data: "tg_tab:btl:" + (page + 1) });
   if (nav.length) kbRows.push(nav);
-  kbRows.push([{ text: "🎛️ Trạm Tổng", callback_data: "tg_tab:menu:0" }]);
+  if (!staffOnly) {
+    kbRows.push([{ text: "🎛️ Trạm Tổng", callback_data: "tg_tab:menu:0" }]);
+  } else {
+    kbRows.push([{ text: "🔄 Tải lại Đơn BTL", callback_data: "tg_tab:btl:" + page }]);
+  }
   return showTgScreen_(chatId, msgId, headerBlock + "\n\n" + itemBlocks.join("\n\n"), { inline_keyboard: kbRows }, userTriggerMsgId);
 }
 
@@ -5562,6 +7082,19 @@ function handleTelegramWebhookUpdate_(update) {
       tgApiCall_("answerCallbackQuery", { callback_query_id: cq.id, text: "⛔ Bạn không có quyền điều khiển bot này.", show_alert: true });
       return;
     }
+    var cqIsAdmin = isTelegramAdmin_(cq.from, cqChatId);
+    var isBtlStaffCallback = (
+      data.indexOf("tg_tab:btl") === 0 ||
+      data === "tg_open:btl"
+    );
+    if (!cqIsAdmin && !isBtlStaffCallback) {
+      tgApiCall_("answerCallbackQuery", {
+        callback_query_id: cq.id,
+        text: "⛔ Chỉ Admin (@tanbanhda) mới có quyền xem & thao tác mục này! Nhân viên chỉ được xem Đơn hàng BTL.",
+        show_alert: true
+      });
+      return;
+    }
     tgApiCall_("answerCallbackQuery", { callback_query_id: cq.id });
 
     // tg_tab:... -> Cập nhật ngay tại chỗ trên màn hình điều khiển (không đẻ thêm tin nhắn)
@@ -5569,10 +7102,10 @@ function handleTelegramWebhookUpdate_(update) {
       var parts = data.split(":");
       var tabMode = parts[1] || "menu";
       var pg = Number(parts[2] || 0) || 0;
-      if (tabMode === "menu" || tabMode === "overview") return renderTgMenu_(ss, cqChatId, cqMsgId);
+      if (tabMode === "menu" || tabMode === "overview") return renderTgMenu_(ss, cqChatId, cqMsgId, null, cqIsAdmin);
       if (tabMode === "acb") return renderTgAcbList_(ss, cqChatId, pg, cqMsgId, true);
       if (tabMode === "acb_p") return renderTgAcbList_(ss, cqChatId, pg, cqMsgId, false);
-      if (tabMode === "btl" || tabMode === "btl_active" || tabMode === "btl_pending") return renderTgBtlList_(ss, cqChatId, pg, cqMsgId);
+      if (tabMode === "btl" || tabMode === "btl_active" || tabMode === "btl_pending") return renderTgBtlList_(ss, cqChatId, pg, cqMsgId, null, !cqIsAdmin);
       if (tabMode === "decuong" || tabMode === "khoahoc") return renderTgDeCuongList_(ss, cqChatId, pg, cqMsgId);
       if (tabMode === "customers") return renderTgCustomers_(ss, cqChatId, pg, cqMsgId);
       if (tabMode === "drive") return renderTgDriveHub_(cqChatId, cqMsgId);
@@ -5583,10 +7116,10 @@ function handleTelegramWebhookUpdate_(update) {
     if (data.indexOf("tg_open:") === 0) {
       var openMode = data.substring(8) || "menu";
       if (openMode === "acb") return renderTgAcbList_(ss, cqChatId, 0, null, true);
-      if (openMode === "btl") return renderTgBtlList_(ss, cqChatId, 0, null);
+      if (openMode === "btl") return renderTgBtlList_(ss, cqChatId, 0, null, null, !cqIsAdmin);
       if (openMode === "decuong") return renderTgDeCuongList_(ss, cqChatId, 0, null);
       if (openMode === "customers") return renderTgCustomers_(ss, cqChatId, 0, null);
-      return renderTgMenu_(ss, cqChatId, null);
+      return renderTgMenu_(ss, cqChatId, null, null, cqIsAdmin);
     }
 
     if (data.indexOf("tg_qr:") === 0) {
@@ -5641,9 +7174,24 @@ function handleTelegramWebhookUpdate_(update) {
   var userMsgId = msg.message_id;
   var fromId = msg.from ? msg.from.id : "";
   if (!isAuthorizedTelegramSender_(chatId, fromId)) return;
+  var msgIsAdmin = isTelegramAdmin_(msg.from, chatId);
 
   var txt = String(msg.text || "").trim();
   var replyText = msg.reply_to_message && msg.reply_to_message.text ? String(msg.reply_to_message.text) : "";
+
+  if (!msgIsAdmin) {
+    var staffCmd = txt.replace(/@diepvien_pay_bot/gi, "").trim().split(/\s+/)[0].toLowerCase();
+    if (txt === "🔨 Đơn BTL" || txt === "🔨 BTL Thu Nốt & QR" || txt === "✍️ BTL Chờ Cọc" || staffCmd === "/btl") {
+      return renderTgBtlList_(ss, chatId, 0, null, userMsgId, true);
+    }
+    if (txt === "🎛️ Trạm Điều Khiển Tổng" || txt === "🎛️ Menu Tổng" || staffCmd === "/menu" || staffCmd === "/start" || staffCmd === "/help") {
+      return renderTgMenu_(ss, chatId, null, userMsgId, false);
+    }
+    if (staffCmd.indexOf("/") === 0 || txt.indexOf("💰") === 0 || txt.indexOf("📄") === 0 || txt.indexOf("👤") === 0 || txt.indexOf("🎓") === 0 || replyText) {
+      return banTelegram("⛔ Chỉ Admin (@tanbanhda) mới có quyền truy cập mục này. Nhân viên vui lòng dùng lệnh /btl để xem Đơn hàng BTL.", { chat_id: chatId });
+    }
+    return;
+  }
 
   // Xử lý ForceReply (Tra cứu khách hàng / Cập nhật giá - email - link Drive cho đơn BTL)
   if (replyText) {

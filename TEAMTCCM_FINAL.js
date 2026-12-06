@@ -3531,6 +3531,7 @@ function hoanTatDonCocBtl(ss, btlSheet, bOrder, bActualAmt, parsedMemo, msgId, g
         "⏰ Hạn: <b>" + escTgHtml(formatCompactTime_(bOrder.deadline) || "Theo YC") + "</b> · Còn: <b>" + (bOrder.remainAmt > 0 ? (bOrder.remainAmt.toLocaleString("vi-VN") + "đ") : "Chưa chốt") + "</b>" +
         (bOrder.reqFileUrl ? (" · <a href=\"" + escTgHtml(bOrder.reqFileUrl) + "\">📎File YC</a>") : ""),
         {
+          chat_id: ADMIN_CHAT_ID,
           reply_markup: {
             inline_keyboard: [
               [
@@ -3542,6 +3543,25 @@ function hoanTatDonCocBtl(ss, btlSheet, bOrder, bActualAmt, parsedMemo, msgId, g
           }
         }
       );
+      // Gửi Phiếu Nhận Đơn BTL vào nhóm nhân viên (ẩn số tiền, ẩn SĐT/Email khách)
+      if (TELEGRAM_GROUP_ID && String(TELEGRAM_GROUP_ID) !== String(ADMIN_CHAT_ID)) {
+        banTelegram(
+          "🔨 <b>[PHIẾU NHẬN ĐƠN BTL MỚI · CHƯA AI NHẬN]</b>\n" +
+          "──────────\n" +
+          "🆔 Mã đơn: <code>" + escTgHtml(bOrder.code) + "</code>\n" +
+          "📚 Đề tài: " + escTgHtml(bOrder.topic.replace(/^\[[^\]]+\]\s*/, "").slice(0, 80)) + "\n" +
+          "⏰ Hạn nộp: <b>" + escTgHtml(formatCompactTime_(bOrder.deadline) || "Theo yêu cầu") + "</b>" +
+          (bOrder.reqFileUrl ? ("\n📎 <a href=\"" + escTgHtml(bOrder.reqFileUrl) + "\">Mở File Yêu Cầu</a>") : ""),
+          {
+            chat_id: TELEGRAM_GROUP_ID,
+            reply_markup: {
+              inline_keyboard: [[
+                { text: "🙋 Nhận Làm Đơn BTL", callback_data: "tg_claim_btl:" + bOrder.code }
+              ]]
+            }
+          }
+        );
+      }
     }
   } catch (eTgCoc) {}
 }
@@ -4512,6 +4532,7 @@ function kiemTraDonHoanThanh(ss, targetOrderCodeOnly, recentPaidRemainAmt) {
             (recentPaidRemainAmt ? ("💰 Vừa thu nốt QR: <b>+" + Number(recentPaidRemainAmt).toLocaleString("vi-VN") + " VNĐ</b> (Còn lại: 0đ)\n") : "") +
             "📦 Nhà Kho Drive: <a href=\"" + escTgHtml(resolvedLink) + "\">Đã mở quyền Google Drive &amp; gửi Email hoàn tất</a>",
             {
+              chat_id: ADMIN_CHAT_ID,
               reply_markup: {
                 inline_keyboard: [[
                   { text: "🔨 Xem Đơn BTL Tháng Này", callback_data: "tg_open:btl" },
@@ -4520,6 +4541,13 @@ function kiemTraDonHoanThanh(ss, targetOrderCodeOnly, recentPaidRemainAmt) {
               }
             }
           );
+          var asgDone = parseBtlAssignee_(row[14]);
+          if (asgDone.uid && asgDone.uid !== String(ADMIN_CHAT_ID)) {
+            banTelegram(
+              "✅ <b>Đơn BTL <code>" + escTgHtml(orderCode) + "</code> bạn nhận đã thanh toán đủ &amp; hoàn thành bàn giao!</b>",
+              { chat_id: asgDone.uid }
+            );
+          }
         }
       }
     }
@@ -5238,6 +5266,11 @@ function doPost(e) {
       return jsonOut({ ok: true, status: "SYNCED", result: syncResult });
     }
 
+    if (body.action === "syncPageAiGuide") {
+      if (String(body.secret || "") !== KHO_SECRET_KEY) return jsonOut({ ok: false, status: "UNAUTHORIZED" });
+      return jsonOut(syncPageAiGuideSheet_(ss));
+    }
+
     if (body.action === "flushCustomerMirrors") {
       return jsonOut({ ok: true, result: flushPendingCustomerMirrors() });
     }
@@ -5846,7 +5879,7 @@ function tgApiCall_(method, payload) {
 function banTelegram(text, opts) {
   if (!text || !TELEGRAM_BOT_TOKEN) return false;
   var o = opts || {};
-  var targetChat = o.chat_id || TELEGRAM_GROUP_ID;
+  var targetChat = o.chat_id || ADMIN_CHAT_ID || TELEGRAM_GROUP_ID;
   var basePayload = {
     chat_id: targetChat,
     text: text,
@@ -6133,6 +6166,7 @@ function collectMonthlyMetrics_(ss, targetMonthStr) {
       isCompleted: isCompleted,
       isFullDelivered: isFullDelivered,
       deliveryNote: delivRaw,
+      assignee: parseBtlAssignee_(br[14]),
       reqFileUrl: (br.length >= 16 && br[15]) ? String(br[15]).trim() : ""
     });
   }
@@ -6338,7 +6372,7 @@ function guiBaoCaoDoanhThuCuoiThangTelegram(ss, targetMonthStr, chatIdOverride, 
     ]]
   };
   if (msgIdOverride) return editTelegramMsg_(chatIdOverride || TELEGRAM_GROUP_ID, msgIdOverride, msg, kb);
-  return banTelegram(msg, { chat_id: chatIdOverride || TELEGRAM_GROUP_ID, reply_markup: kb });
+  return banTelegram(msg, { chat_id: chatIdOverride || ADMIN_CHAT_ID, reply_markup: kb });
 }
 
 // =========================================================================
@@ -6579,29 +6613,154 @@ function renderTgAcbList_(ss, chatId, page, msgId, doRescanNow, userTriggerMsgId
   return showTgScreen_(chatId, msgId, fullText, { inline_keyboard: kbRows }, userTriggerMsgId);
 }
 
-function renderTgBtlList_(ss, chatId, page, msgId, userTriggerMsgId, staffOnly) {
+function parseBtlAssignee_(rawVal) {
+  var raw = String(rawVal || "").trim();
+  if (!raw) return { raw: "", uid: "", username: "", display: "" };
+  var uidMatch = raw.match(/\[UID:([0-9]+)\]/i);
+  var unameMatch = raw.match(/@([a-zA-Z0-9_]+)/);
+  var uid = uidMatch && uidMatch[1] ? uidMatch[1] : "";
+  var username = unameMatch && unameMatch[1] ? unameMatch[1].toLowerCase() : "";
+  var disp = raw.replace(/\s*\[UID:[0-9]+\]/i, "").trim();
+  return { raw: raw, uid: uid, username: username, display: disp };
+}
+
+function claimBtlOrderFromTg_(ss, chatId, msgId, orderCode, fromUserObj, callbackQueryId) {
+  var cleanCode = String(orderCode || "").trim().toUpperCase();
+  var uId = (fromUserObj && fromUserObj.id) ? String(fromUserObj.id).trim() : "";
+  var uname = (fromUserObj && fromUserObj.username) ? String(fromUserObj.username).replace(/^@/, "").trim().toLowerCase() : "";
+  var fullName = [fromUserObj && fromUserObj.first_name ? fromUserObj.first_name : "", fromUserObj && fromUserObj.last_name ? fromUserObj.last_name : ""].join(" ").trim() || (uname ? "@" + uname : ("NV-" + uId));
+  var tagLabel = fullName + (uname ? (" (@" + uname + ")") : "") + " [UID:" + uId + "]";
+  var shortUser = uname ? ("@" + uname) : fullName;
+
+  var lock = LockService.getScriptLock();
+  if (!lock.tryLock(5000)) {
+    if (callbackQueryId) tgApiCall_("answerCallbackQuery", { callback_query_id: callbackQueryId, text: "⏳ Hệ thống đang xử lý, vui lòng thử lại sau 2 giây.", show_alert: true });
+    return;
+  }
+  try {
+    var bTab = getSheetByAliases_(ss, ["Đơn Hàng Bài Tập Lớn", "Don_BTL_DichVu"]);
+    if (!bTab) {
+      if (callbackQueryId) tgApiCall_("answerCallbackQuery", { callback_query_id: callbackQueryId, text: "❌ Không tìm thấy bảng Đơn Hàng BTL.", show_alert: true });
+      return;
+    }
+    var bData = bTab.getDataRange().getValues();
+    for (var i = 1; i < bData.length; i++) {
+      var code = String(bData[i][0] || "").trim().toUpperCase();
+      if (code !== cleanCode) continue;
+
+      var curAsg = parseBtlAssignee_(bData[i][14]);
+      if (curAsg.uid && curAsg.uid !== uId) {
+        if (callbackQueryId) {
+          tgApiCall_("answerCallbackQuery", {
+            callback_query_id: callbackQueryId,
+            text: "⛔ Đơn " + cleanCode + " đã có người nhận (" + (curAsg.display || curAsg.username) + ") rồi!",
+            show_alert: true
+          });
+        }
+        return;
+      }
+      if (curAsg.uid && curAsg.uid === uId) {
+        if (callbackQueryId) {
+          tgApiCall_("answerCallbackQuery", {
+            callback_query_id: callbackQueryId,
+            text: "✅ Bạn đã nhận đơn " + cleanCode + " này rồi!",
+            show_alert: false
+          });
+        }
+        return;
+      }
+
+      if (!String(bData[0][14] || "").trim()) {
+        try { bTab.getRange(1, 15).setValue("Người Nhận BTL"); } catch (eHdr) {}
+      }
+      bTab.getRange(i + 1, 15).setValue(tagLabel);
+
+      var topicStr = String(bData[i][5] || "").replace(/^\[[^\]]+\]\s*/, "").slice(0, 75);
+      var dlStr = formatShortTimeGMT7_(bData[i][6]) || "Theo yêu cầu";
+      var fid = extractDriveId(bData[i][10]);
+      var reqUrl = (fid && fid !== FOLDER_BTL_FULL_ID) ? ("https://drive.google.com/file/d/" + fid + "/view?usp=sharing") : "";
+
+      if (msgId) {
+        var updatedGroupText =
+          "🔨 <b>PHIẾU ĐƠN BTL · ĐÃ CÓ NGƯỜI NHẬN</b>\n" +
+          "──────────\n" +
+          "🆔 Mã đơn: <code>" + escTgHtml(cleanCode) + "</code>\n" +
+          "👷 Người nhận làm: <b>" + escTgHtml(shortUser) + "</b>\n" +
+          "📚 Đề tài: " + escTgHtml(topicStr) + "\n" +
+          "⏰ Hạn nộp: <b>" + escTgHtml(dlStr) + "</b>" +
+          (reqUrl ? ("\n📎 <a href=\"" + escTgHtml(reqUrl) + "\">Mở File Yêu Cầu</a>") : "");
+        tgApiCall_("editMessageText", {
+          chat_id: chatId,
+          message_id: msgId,
+          text: updatedGroupText,
+          parse_mode: "HTML",
+          reply_markup: {
+            inline_keyboard: [[
+              { text: "✅ Đã nhận: " + shortUser, callback_data: "tg_noop" },
+              { text: "💳 Lấy QR (Gửi Riêng)", callback_data: "tg_qr:" + cleanCode }
+            ]]
+          }
+        });
+      }
+
+      if (callbackQueryId) {
+        tgApiCall_("answerCallbackQuery", {
+          callback_query_id: callbackQueryId,
+          text: "✅ Bạn đã nhận đơn BTL " + cleanCode + "! Khi cần thu tiền bấm 'Lấy QR (Gửi Riêng)'.",
+          show_alert: true
+        });
+      }
+
+      banTelegram(
+        "👷 <b>[NHẬN ĐƠN BTL MỚI]</b>\n" +
+        "──────────\n" +
+        "🆔 Mã đơn: <code>" + escTgHtml(cleanCode) + "</code>\n" +
+        "👤 Nhân viên nhận: <b>" + escTgHtml(fullName) + "</b>" + (uname ? (" (<code>@" + escTgHtml(uname) + "</code>)") : "") + "\n" +
+        "📚 Đề tài: " + escTgHtml(topicStr),
+        {
+          chat_id: ADMIN_CHAT_ID,
+          reply_markup: { inline_keyboard: [[{ text: "🔨 Xem Bảng BTL", callback_data: "tg_open:btl" }]] }
+        }
+      );
+      return;
+    }
+    if (callbackQueryId) tgApiCall_("answerCallbackQuery", { callback_query_id: callbackQueryId, text: "❌ Không tìm thấy đơn " + cleanCode, show_alert: true });
+  } finally {
+    try { lock.releaseLock(); } catch (eRel) {}
+  }
+}
+
+function renderTgBtlList_(ss, chatId, page, msgId, userTriggerMsgId, staffOnly, viewerUid) {
   var m = collectMonthlyMetrics_(ss);
   page = Math.max(0, Number(page || 0));
   var perPage = 3;
+  var vUid = String(viewerUid || "").trim();
   var list = m.btlMonthList.slice().reverse();
+  if (staffOnly) {
+    list = list.filter(function(item) {
+      var asgUid = (item.assignee && item.assignee.uid) ? String(item.assignee.uid) : "";
+      return !asgUid || (vUid && asgUid === vUid);
+    });
+  }
   var totalPages = Math.max(1, Math.ceil(list.length / perPage));
   if (page >= totalPages) page = totalPages - 1;
   var slice = list.slice(page * perPage, (page + 1) * perPage);
 
   var headerBlock =
     "🔨 <b>ĐƠN BTL · " + escTgHtml(m.monthStr) + "</b> (" + list.length + " đơn · " + (page + 1) + "/" + totalPages + ")" +
-    (staffOnly ? "\n<i>Chế độ Nhân viên: Chỉ xem thông tin thực hiện BTL</i>" : "") +
+    (staffOnly ? "\n<i>Chế độ Nhân viên: Chỉ hiện đơn chưa nhận &amp; đơn của bạn</i>" : "") +
     "\n──────────";
   var kbRows = [];
   var itemBlocks = [];
 
   if (!slice.length) {
-    itemBlocks.push("<i>Chưa có đơn BTL nào đã đặt cọc trong tháng.</i>");
+    itemBlocks.push(staffOnly ? "<i>Hiện chưa có đơn BTL mới nào hoặc đơn của bạn.</i>" : "<i>Chưa có đơn BTL nào đã đặt cọc trong tháng.</i>");
   } else {
     slice.forEach(function(item) {
       var badge = item.isCompleted ? "🟢 HOÀN THÀNH" : "🟡 ĐÃ CỌC";
       var shortTopic = item.topic.replace(/^\[[^\]]+\]\s*/, "").replace(/\s*\(khôi phục[^)]*\)/i, "").slice(0, 60);
       var dlShort = item.deadline && item.deadline !== "Theo yêu cầu" ? formatCompactTime_(item.deadline).split(" ")[0] : "Theo YC";
+      var asgLabel = (item.assignee && item.assignee.display) ? ("👷 <b>" + escTgHtml(item.assignee.display) + "</b>") : "⚪ <i>Chưa ai nhận</i>";
       var moneyLine = staffOnly
         ? (item.isCompleted ? "Trạng thái: Đã xong" : "Trạng thái: Đang thực hiện")
         : (item.isCompleted
@@ -6609,7 +6768,7 @@ function renderTgBtlList_(ss, chatId, page, msgId, userTriggerMsgId, staffOnly) 
             : ("Cọc <b>" + item.deposit.toLocaleString("vi-VN") + "đ</b> · Còn <b>" + (item.remain > 0 ? (item.remain.toLocaleString("vi-VN") + "đ") : "chờ báo giá") + "</b>"));
 
       itemBlocks.push(
-        "<b>" + badge + "</b> · <code>" + escTgHtml(item.code) + "</code>\n" +
+        "<b>" + badge + "</b> · <code>" + escTgHtml(item.code) + "</code> · " + asgLabel + "\n" +
         "👤 " + escTgHtml(item.name) + (!staffOnly && item.phone ? (" · <code>" + escTgHtml(item.phone) + "</code>") : "") + "\n" +
         "📚 " + escTgHtml(shortTopic || item.serviceLabel) + " · Hạn <b>" + escTgHtml(dlShort) + "</b>\n" +
         "└ " + moneyLine + (item.reqFileUrl ? (" · <a href=\"" + escTgHtml(item.reqFileUrl) + "\">📎File yêu cầu</a>") : "")
@@ -6624,6 +6783,13 @@ function renderTgBtlList_(ss, chatId, page, msgId, userTriggerMsgId, staffOnly) 
           ]);
         } else {
           kbRows.push([{ text: "📩 Gửi Lại Mail & Drive (" + item.code + ")", callback_data: "tg_deliver:" + item.code }]);
+        }
+      } else if (!item.isCompleted) {
+        var isMine = Boolean(item.assignee && item.assignee.uid && vUid && item.assignee.uid === vUid);
+        if (!item.assignee || !item.assignee.uid) {
+          kbRows.push([{ text: "🙋 Nhận Làm Đơn " + item.code, callback_data: "tg_claim_btl:" + item.code }]);
+        } else if (isMine) {
+          kbRows.push([{ text: "💳 Lấy QR Thu Tiền " + item.code + " (Gửi Riêng)", callback_data: "tg_qr:" + item.code }]);
         }
       }
     });
@@ -6898,7 +7064,7 @@ function renderTgDriveHub_(chatId, msgId, userTriggerMsgId) {
   return showTgScreen_(chatId, msgId, text, kb, userTriggerMsgId);
 }
 
-function sendBtlQrPhotoToTg_(ss, chatId, rawCode, overrideAmount, isDepositQr, isAutoDeadline) {
+function sendBtlQrPhotoToTg_(ss, chatId, rawCode, overrideAmount, isDepositQr, isAutoDeadline, requesterObj) {
   ss = ss || getMasterSpreadsheet();
   var code = String(rawCode || "").trim().toUpperCase();
   var bTab = getSheetByAliases_(ss, ["Đơn Hàng Bài Tập Lớn", "Don_BTL_DichVu"]);
@@ -6918,6 +7084,20 @@ function sendBtlQrPhotoToTg_(ss, chatId, rawCode, overrideAmount, isDepositQr, i
     }
   }
 
+  var req = requesterObj || {};
+  var isStaffReq = (req && req.userId && !req.isAdmin);
+  var asgObj = matchedRow ? parseBtlAssignee_(matchedRow[14]) : { uid: "", display: "" };
+  if (isStaffReq) {
+    if (!asgObj.uid) {
+      if (req.callbackQueryId) tgApiCall_("answerCallbackQuery", { callback_query_id: req.callbackQueryId, text: "⚠️ Bạn cần bấm 'Nhận Làm Đơn BTL' trước khi lấy mã QR!", show_alert: true });
+      return;
+    }
+    if (asgObj.uid !== String(req.userId)) {
+      if (req.callbackQueryId) tgApiCall_("answerCallbackQuery", { callback_query_id: req.callbackQueryId, text: "⛔ Đơn này đang do " + (asgObj.display || "nhân viên khác") + " phụ trách! Chỉ người nhận mới lấy được QR.", show_alert: true });
+      return;
+    }
+  }
+
   var tot = matchedRow ? parseMoneyVal_(matchedRow[7]) : 0;
   var dep = matchedRow ? parseMoneyVal_(matchedRow[8]) : 50000;
   var rem = matchedRow ? (parseMoneyVal_(matchedRow[9]) || (tot > 0 ? Math.max(0, tot - dep) : 0)) : 0;
@@ -6925,8 +7105,16 @@ function sendBtlQrPhotoToTg_(ss, chatId, rawCode, overrideAmount, isDepositQr, i
   var svcLabel = matchedRow ? detectBtlServiceLabel_(matchedRow[5], code) : "Bài tập lớn (BTL)";
 
   if (!isDepositQr && amt <= 0) {
+    if (isStaffReq) {
+      if (req.callbackQueryId) tgApiCall_("answerCallbackQuery", { callback_query_id: req.callbackQueryId, text: "⏳ Đơn " + code + " chưa chốt tổng giá. Vui lòng liên hệ Admin @tanbanhda để chốt giá phần còn lại!", show_alert: true });
+      banTelegram("⏰ Nhân viên <b>" + escTgHtml(asgObj.display || req.userId) + "</b> đang yêu cầu chốt giá &amp; gửi QR thu nốt đơn BTL <code>" + escTgHtml(code) + "</code>.", {
+        chat_id: ADMIN_CHAT_ID,
+        reply_markup: { inline_keyboard: [[{ text: "✏️ Nhập Giá & Sinh QR", callback_data: "tg_askprice:" + code }]] }
+      });
+      return;
+    }
     var promptHead = isAutoDeadline
-      ? ("⏰ <b>ĐẾN HẠN DEADLINE ĐƠN <code>" + escTgHtml(code) + "</code> — CẦN CHỐT GIÁ ĐỂ SINH QR THU NỐT</b>")
+      ? ("⏰ <b>[ĐẾN HẠN DEADLINE ĐƠN <code>" + escTgHtml(code) + "</code> — CẦN CHỐT GIÁ ĐỂ SINH QR THU NỐT]</b>")
       : ("✏️ <b>ĐƠN <code>" + escTgHtml(code) + "</code> CHƯA NHẬP TỔNG GIÁ</b>");
     return tgApiCall_("sendMessage", {
       chat_id: chatId,
@@ -6959,12 +7147,22 @@ function sendBtlQrPhotoToTg_(ss, chatId, rawCode, overrideAmount, isDepositQr, i
     headerLine + "\n" +
     "━━━━━━━━━━━━━━━━━━\n" +
     "🆔 Mã đơn: <code>" + escTgHtml(code) + "</code>" + (deadlineStr ? (" · ⏰ Hạn: <b>" + escTgHtml(deadlineStr) + "</b>") : "") + "\n" +
-    "👤 Khách: <b>" + escTgHtml(custName) + "</b>" + (custPhone ? (" · 📞 <code>" + escTgHtml(custPhone) + "</code>") : "") + "\n" +
+    "👤 Khách: <b>" + escTgHtml(custName) + "</b>" + (!isStaffReq && custPhone ? (" · 📞 <code>" + escTgHtml(custPhone) + "</code>") : "") + "\n" +
     (topic ? ("📚 Đề tài: " + escTgHtml(topic) + "\n") : "") +
     "🏦 ACB: <code>27820961</code> — <b>TRINH DUC THINH</b>\n" +
     "💵 Số tiền còn lại: <b>" + amt.toLocaleString("vi-VN") + " VNĐ</b>\n" +
     "✍️ Nội dung CK: <code>" + escTgHtml(memoCode) + "</code>\n\n" +
     "📤 <i>Khách quét mã QR thanh toán xong → Hệ thống tự động đổi sang HOÀN THÀNH &amp; bàn giao bản Full từ Nhà Kho Drive!</i>";
+
+  if (isStaffReq) {
+    var dmRes = sendTelegramPhoto_(req.userId, qrUrl, caption, null);
+    if (dmRes && dmRes.ok) {
+      if (req.callbackQueryId) tgApiCall_("answerCallbackQuery", { callback_query_id: req.callbackQueryId, text: "✅ Đã gửi ảnh mã QR đơn " + code + " vào tin nhắn riêng (@diepvien_pay_bot) của bạn!", show_alert: true });
+    } else {
+      if (req.callbackQueryId) tgApiCall_("answerCallbackQuery", { callback_query_id: req.callbackQueryId, text: "⚠️ Không gửi được tin nhắn riêng! Hãy mở @diepvien_pay_bot bấm nút Start (Bắt đầu) 1 lần rồi bấm lại nhé.", show_alert: true });
+    }
+    return dmRes;
+  }
 
   return sendTelegramPhoto_(chatId, qrUrl, caption, {
     inline_keyboard: [
@@ -7083,17 +7281,29 @@ function handleTelegramWebhookUpdate_(update) {
       return;
     }
     var cqIsAdmin = isTelegramAdmin_(cq.from, cqChatId);
+    if (data === "tg_noop") {
+      tgApiCall_("answerCallbackQuery", { callback_query_id: cq.id });
+      return;
+    }
+    if (data.indexOf("tg_claim_btl:") === 0) {
+      return claimBtlOrderFromTg_(ss, cqChatId, cqMsgId, data.substring(13), cq.from, cq.id);
+    }
     var isBtlStaffCallback = (
       data.indexOf("tg_tab:btl") === 0 ||
-      data === "tg_open:btl"
+      data === "tg_open:btl" ||
+      data.indexOf("tg_qr:") === 0
     );
     if (!cqIsAdmin && !isBtlStaffCallback) {
       tgApiCall_("answerCallbackQuery", {
         callback_query_id: cq.id,
-        text: "⛔ Chỉ Admin (@tanbanhda) mới có quyền xem & thao tác mục này! Nhân viên chỉ được xem Đơn hàng BTL.",
+        text: "⛔ Chỉ Admin (@tanbanhda) mới có quyền xem & thao tác mục này! Nhân viên chỉ được nhận và làm Đơn hàng BTL.",
         show_alert: true
       });
       return;
+    }
+    if (data.indexOf("tg_qr:") === 0) {
+      if (cqIsAdmin) tgApiCall_("answerCallbackQuery", { callback_query_id: cq.id });
+      return sendBtlQrPhotoToTg_(ss, cqChatId, data.substring(6), 0, false, false, { userId: cqUserId, isAdmin: cqIsAdmin, callbackQueryId: cq.id });
     }
     tgApiCall_("answerCallbackQuery", { callback_query_id: cq.id });
 
@@ -7105,7 +7315,7 @@ function handleTelegramWebhookUpdate_(update) {
       if (tabMode === "menu" || tabMode === "overview") return renderTgMenu_(ss, cqChatId, cqMsgId, null, cqIsAdmin);
       if (tabMode === "acb") return renderTgAcbList_(ss, cqChatId, pg, cqMsgId, true);
       if (tabMode === "acb_p") return renderTgAcbList_(ss, cqChatId, pg, cqMsgId, false);
-      if (tabMode === "btl" || tabMode === "btl_active" || tabMode === "btl_pending") return renderTgBtlList_(ss, cqChatId, pg, cqMsgId, null, !cqIsAdmin);
+      if (tabMode === "btl" || tabMode === "btl_active" || tabMode === "btl_pending") return renderTgBtlList_(ss, cqChatId, pg, cqMsgId, null, !cqIsAdmin, cqUserId);
       if (tabMode === "decuong" || tabMode === "khoahoc") return renderTgDeCuongList_(ss, cqChatId, pg, cqMsgId);
       if (tabMode === "customers") return renderTgCustomers_(ss, cqChatId, pg, cqMsgId);
       if (tabMode === "drive") return renderTgDriveHub_(cqChatId, cqMsgId);
@@ -7116,7 +7326,7 @@ function handleTelegramWebhookUpdate_(update) {
     if (data.indexOf("tg_open:") === 0) {
       var openMode = data.substring(8) || "menu";
       if (openMode === "acb") return renderTgAcbList_(ss, cqChatId, 0, null, true);
-      if (openMode === "btl") return renderTgBtlList_(ss, cqChatId, 0, null, null, !cqIsAdmin);
+      if (openMode === "btl") return renderTgBtlList_(ss, cqChatId, 0, null, null, !cqIsAdmin, cqUserId);
       if (openMode === "decuong") return renderTgDeCuongList_(ss, cqChatId, 0, null);
       if (openMode === "customers") return renderTgCustomers_(ss, cqChatId, 0, null);
       return renderTgMenu_(ss, cqChatId, null, null, cqIsAdmin);
@@ -7182,7 +7392,7 @@ function handleTelegramWebhookUpdate_(update) {
   if (!msgIsAdmin) {
     var staffCmd = txt.replace(/@diepvien_pay_bot/gi, "").trim().split(/\s+/)[0].toLowerCase();
     if (txt === "🔨 Đơn BTL" || txt === "🔨 BTL Thu Nốt & QR" || txt === "✍️ BTL Chờ Cọc" || staffCmd === "/btl") {
-      return renderTgBtlList_(ss, chatId, 0, null, userMsgId, true);
+      return renderTgBtlList_(ss, chatId, 0, null, userMsgId, true, fromId);
     }
     if (txt === "🎛️ Trạm Điều Khiển Tổng" || txt === "🎛️ Menu Tổng" || staffCmd === "/menu" || staffCmd === "/start" || staffCmd === "/help") {
       return renderTgMenu_(ss, chatId, null, userMsgId, false);
@@ -7327,4 +7537,45 @@ function setupTelegramBotCommandCenter_(webAppUrl) {
 
 function jsonOut(obj) {
   return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
+}
+
+
+function syncPageAiGuideSheet_(ss) {
+  ss = ss || getMasterSpreadsheet();
+  var tabName = "Quy Trình & AI Page";
+  var sh = ss.getSheetByName(tabName);
+  if (!sh) sh = ss.insertSheet(tabName);
+  sh.clear();
+  var rows = [["HỆ THỐNG ĐIỆP VIÊN TÀI LIỆU — QUY TRÌNH VẬN HÀNH & TRAINING AI PAGE (DỄ TRA CỨU & CẢI THIỆN)", "", "", "", ""], ["Cập nhật tự động từ dữ liệu chuẩn hóa Chatbot Meta & Kiến trúc AutoPay", "", "", "", ""], ["", "", "", "", ""], ["PHẦN I. QUY TRÌNH HỆ THỐNG TỔNG THỂ (WEB ↔ APP ↔ SHEET ↔ DRIVE ↔ ACB ↔ TELEGRAM)", "", "", "", ""], ["Luồng / Kênh", "Điểm Vào Của Khách", "Xử Lý Tự Động (Backend)", "Đầu Ra Bàn Giao & Thông Báo", "Lưu Ý Bảo Mật & Cải Thiện"], ["1. Đề cương (50K)", "Web diepvientailieu.store -> Đề cương -> Quét VietQR ACB", "Apps Script quét mail biến động ACB (mailalert@acb.com.vn -> 27820961) mỗi 1 phút, khớp mã đơn hoặc Tên+Số tiền.", "Cấp quyền Viewer Google Drive (khóa tải/copy) + Gửi Email bàn giao + Báo riêng Admin @tanbanhda trên Telegram.", "Nếu khách tìm không thấy môn viết tắt trên web -> Bot Page hẹn chủ shop gửi link; nên bổ sung thêm từ đồng nghĩa vào data.js."], ["2. Đặt làm BTL / Tiểu luận", "Web -> Đặt BTL -> Nhập đề tài + Hạn + Cọc 50K -> VietQR ACB", "Xác nhận cọc 50K qua ACB -> Ghi sheet Đơn Hàng Bài Tập Lớn + gửi Email xác nhận cọc.", "Báo đầy đủ về Admin (@tanbanhda); gửi Phiếu Nhận Đơn BTL (ẩn tiền/SĐT) vào nhóm Nhân viên có nút [Nhận Làm Đơn BTL].", "Nhân viên bấm Nhận Đơn -> lưu vào cột O Sheet. Khi thu nốt phần còn lại, QR gửi RIÊNG vào DM của đúng người nhận đơn."], ["3. Khóa học (69K/199K/399K)", "Web hoặc App Điệp Viên Study -> Chọn gói -> Quét VietQR ACB", "Xác nhận ACB -> Mở khóa SKU khóa học trong Thông Tin Khách Hàng + Cấp quyền thư mục Google Drive.", "Khách bấm Vào học -> nhảy thẳng sang /study/?page=watch&course=<ID> phát video Google Drive 16:9 trực tiếp.", "Khóa cứng 1 mã thiết bị Web (DVS-WB-...) + 1 thiết bị App (DVS-HW-...), chặn dùng chung 2 máy / 2 tài khoản."], ["4. Tài khoản Google & Bảo mật", "Đăng nhập Google 1 chạm trên Web hoặc trong App Study", "Đồng bộ chung 1 deviceId (dvtl_web_device_id = dvs_pwa_device_id) qua action=getCustomerSync.", "Hiển thị danh sách đề cương/khóa học đã mua & đồng bộ tiến độ tức thì.", "Endpoint send_mail bắt buộc KHO_SECRET_KEY. Telegram phân quyền: @tanbanhda toàn quyền, nhân viên chỉ xem/nhận BTL."], ["", "", "", "", ""], ["PHẦN II. 5 NGUYÊN TẮC VÀNG & QUY TRÌNH 5 BƯỚC AUTOMATION PAGE ĐIỆP VIÊN TÀI LIỆU", "", "", "", ""], ["Hạng Mục", "Nội Dung / Điều Kiện", "Câu Trả Lời Chuẩn Của Bot Meta", "Cơ Chế Hybrid (Bot vs Chủ Shop)", "Lưu Ý Cải Thiện"], ["Nguyên tắc 1", "Chống Spam — Đợi Khách Trả Lời Mới Được Nhắn Tiếp", "Giữ nhịp chat điềm tĩnh như người thật trực page. Không bao giờ bắn liên tiếp 2-3 tin nhắn hoặc tự động nhắn bồi khi khách đang im lặng.", "Khóa quy tắc Turn-Taking: Mỗi lượt bot chỉ gửi ĐÚNG 1 phản hồi duy nhất rồi chuyển sang trạng thái ĐỢI KHÁCH PHẢN HỒI. Chỉ khi câu đầu tiên của khách đã hỏi trực tiếp ('bên mình có đề cương...' / 'bên mình có nhận làm BTL...') thì mới trả lời thẳng vào bước tiếp theo.", "CẤM gửi 2 tin nhắn liên tiếp.\nCẤM tự động nhắn tiếp khi khách chưa trả lời."], ["Nguyên tắc 2", "Chuẩn Văn Mẫu — Không Tự Ý Thêm Thắt Chi Tiết", "Văn phong ngắn gọn, lịch sự (xưng 'shop' / 'bên em' / 'bên shop', gọi khách là 'mình', mở đầu bằng 'dạ', kết câu bằng 'ạ'), đi thẳng vào trọng tâm dẫn khách lên web hoặc hẹn chờ chủ shop.", "Đồng bộ nguyên văn câu mẫu ở cả 2 tab trên Meta: 'Thông tin của bạn' (FAQ) và 'Hướng dẫn' (Custom instructions). Cấm dùng emoji, cấm bịa chính sách, cấm liệt kê chi tiết máy móc dễ bị khách bắt bẻ.", "CẤM tự sáng tác câu chữ ngoài văn mẫu.\nCẤM dùng biểu tượng cảm xúc (emoji).\nCẤM tiết lộ SĐT (0792453169) và Địa chỉ (Hà Nội)."], ["Nguyên tắc 3", "Không Lặp Lại Câu — Đi Đúng Trình Tự & Nhảy Bước Thông Minh", "Linh hoạt theo dữ kiện khách đã đưa: Nếu câu đầu khách đã nói rõ tên trường thì tuyệt đối không hỏi lại 'mình cho shop xin tên trường' nữa mà chốt luôn link web.", "Thiết lập kiểm tra trạng thái (State Check): Trước khi hỏi tên trường ở Bước 4, bắt buộc quét xem tin nhắn khách đã có tên trường (hoặc chữ viết tắt tên trường) chưa. Nếu ĐÃ CÓ -> Nhảy thẳng sang Bước 5.", "CẤM lặp lại câu đã nói ở lượt trước.\nCẤM hỏi lại tên trường khi khách đã cung cấp tên trường."], ["Nguyên tắc 4", "Quét Đúng Nội Dung Khách Hỏi — Không Trả Lời Vô Hồn", "Phải đọc hiểu khách đang hỏi Đề cương hay hỏi dịch vụ làm BTL / Báo cáo thực tập / Đồ án / Tiểu luận / Slide để trả lời khớp đúng dịch vụ đó.", "Tách biến động [LOẠI_DỊCH_VỤ] trong Bước 5 và câu giải đáp về chuyên môn/AI: Khách hỏi Đề cương -> nói 'đề cương'; khách hỏi BTL/Báo cáo/Đồ án -> nói đúng 'nhận làm BTL / Báo Cáo / Đồ Án'.", "CẤM trả lời 'có đề cương' khi khách đang hỏi làm BTL.\nCẤM trả lời máy móc lệch nội dung khách hỏi."], ["Nguyên tắc 5", "Giải Mã Từ Viết Tắt & Am Hiểu Sản Phẩm, Tâm Lý Khách Hàng", "Khách hàng là sinh viên đang chịu áp lực thi cử/deadline nên hay viết tắt tên trường (3-4 chữ cái có chữ U như ULSA, NEU, FTU, TMU, HPU...), viết tắt môn học (plđc, ktct, cnxhkh, tttc, xstk...) và dịch vụ (đc, btl, bctt, đatn, pp, ppt, canvas).", "Nạp toàn bộ Từ điển viết tắt sinh viên + Kiến thức sản phẩm từ folder Điệp Viên Tài Liệu vào bộ nhớ AI. Tự động suy luận bố cục tin nhắn để hiểu từ viết tắt mà không bao giờ hỏi vặn lại khách.", "CẤM hỏi ngược lại khách 'ULSA là trường gì ạ?' hay 'plđc là môn gì ạ?'.\nTự động hiểu mọi tên trường viết tắt để sang Bước 5."], ["Cơ chế Hybrid 1", "Phần Giao Cho Bot Tự Động Tư Vấn (Tự Động Hóa Thông Minh)", "Bot đóng vai trò phễu lọc & điều hướng tốc độ cao 24/7: Chào hỏi -> Xác định trường -> Điều hướng khách tự đặt trên web Diepvientailieu.store -> Giải đáp các thắc mắc chuẩn (nguồn gốc đề cương, cam kết người thật làm BTL không lạm dụng AI, cách nhận file qua mail, giá đề cương đồng giá 50k, cách tính giá BTL theo trang, cảm ơn).", "Thiết lập trong Custom Instructions & FAQ để bot phản hồi tức thì đúng văn mẫu, giữ chân khách hàng ngay khi vừa nhắn tin vào Page.", "VẪN TRONG QUY TRÌNH TỰ ĐỘNG\n(Bot trả lời đúng văn mẫu và đợi khách phản hồi tiếp)"], ["Cơ chế Hybrid 2", "Phần Ngắt Bot Chuyển Chủ Shop / Kỹ Thuật (Không Giao Bot 100%)", "Những khâu cần con người kiểm chứng, gửi file/ảnh thật hoặc xử lý chuyên sâu (xem trước 1 trang, gửi ảnh feedback, báo thiếu/sửa bài BTL, vở ghi tay/thuê sách/mua sách, gửi bill chuyển khoản/email nhận link, báo giá đề tài BTL riêng) -> Bot chỉ nhắn câu hẹn chờ lịch sự rồi TẮT BOT chuyển thông báo cho chủ shop.", "Cấu hình đồng thời trong 'Avoid certain topics' (Chuyển đoạn chat cho tôi) + 'Custom instructions': Ngay sau khi xuất câu 'dạ mình đợi shop chút...', hệ thống dừng bot và đẩy thông báo Handover về Meta Business Suite cho chủ shop.", "DỪNG / TẮT BOT CHAT NGAY LẬP TỨC\n& Chuyển thông báo trực tiếp đến Chủ Shop xử lý"], ["Bước 1", "Khách bắt đầu vào inbox (Mới chào hỏi / gửi nhãn dán / chấm)\nVD: - 'Shop ơi'\n- 'Alo shop tư vấn giúp mình với'\n- 'Chào shop ạ'\n- Gửi nhãn dán / icon hoặc '.'", "dạ shop có thể giúp gì cho mình ạ", "VẪN TRONG QUY TRÌNH\nĐợi khách trả lời (Tuyệt đối không nhắn bồi)", "Khi tin nhắn đầu tiên của khách CHƯA HỎI TRỰC TIẾP về đề cương hay làm BTL -> 100% xuất câu chào Bước 1 rồi đợi khách trả lời."], ["Bước 2", "Khách hỏi trực tiếp ngay từ câu đầu (hoặc sau Bước 1)\nVD: 2 nhóm câu hỏi trực tiếp:\n- Nhóm 1: 'bên mình có đề cương ...'\n- Nhóm 2: 'bên mình có nhận làm BTL / tiểu luận / báo cáo / đồ án / slide ...'", "(Quét tên trường trong câu hỏi của khách để xuất ngay câu trả lời của Bước 3 hoặc Bước 4)", "VẪN TRONG QUY TRÌNH\nRẽ nhánh thông minh sang Bước 3 hoặc Bước 4", "Khi khách đã hỏi trực tiếp 1 trong 2 nhóm trên -> Bot có quyền trả lời ngay (bỏ qua Bước 1 nếu là câu đầu) bằng cách quét xem ĐÃ CÓ TÊN TRƯỜNG CHƯA để rẽ sang Bước 3 hoặc Bước 4."], ["Bước 3", "Khách hỏi trực tiếp VÀ ĐÃ CÓ SẴN TÊN TRƯỜNG trong câu\nVD: - 'bên mình có đề cương đại học hải phòng ko'\n- 'shop có đề cương plđc trường ulsa không ạ'\n- 'bên mình có nhận làm BTL kinh tế chính trị TMU ko'", "- Nếu hỏi Đề cương:\ndạ bên em có đề cương của trường mình ạ .Mình truy cập web : Diepvientailieu.store để đặt hàng nhé ,cần hỏi thêm gì mình cứ nhắn shop ạ\n\n- Nếu hỏi làm BTL:\ndạ bên em có nhận làm BTL của trường mình ạ .Mình truy cập web : Diepvientailieu.store để đặt hàng nhé ,cần hỏi thêm gì mình cứ nhắn shop ạ", "VẪN TRONG QUY TRÌNH\nDẫn khách sang web tự động & Đợi khách phản hồi", "Trong câu hỏi của khách ĐÃ CÓ tên trường (viết đầy đủ hoặc viết tắt) -> Không hỏi lại tên trường ở Bước 4 nữa, nhảy thẳng xuống trả lời câu của Bước 5!"], ["Bước 4", "Khách hỏi Đề cương / Làm BTL nhưng CHƯA RÕ TRƯỜNG NÀO\nVD: - 'bên mình có đề cương môn cơ sở văn hóa Việt Nam không ạ'\n- 'shop có nhận làm BTL không'\n- 'bên mình có đề cương thị trường tài chính ko'", "dạ mình cho shop xin tên trường để shop tư vấn ạ", "VẪN TRONG QUY TRÌNH\nĐợi khách trả lời tên trường", "Khách mới cho biết cần Đề cương hoặc BTL nhưng CHƯA NÓI TÊN TRƯỜNG -> Xin thêm thông tin tên trường bằng đúng câu mẫu."], ["Bước 5", "Khách trả lời Tên Trường (Sau Bước 4)\nVD: - Ghi đầy đủ: 'Đại học Hải Phòng', 'Học viện Tài chính'\n- Ghi viết tắt: 'ULSA', 'TMU', 'NEU', 'FTU', 'HPU', 'VLU', 'UTT'\n- Hoặc bất kỳ tên trường nào khách nhắn lại.", "- Nếu khách hỏi Đề cương:\ndạ bên em có đề cương của trường mình ạ .Mình truy cập web : Diepvientailieu.store để đặt hàng nhé ,cần hỏi thêm gì mình cứ nhắn shop ạ\n\n- Nếu khách hỏi làm BTL:\ndạ bên em có nhận làm BTL của trường mình ạ .Mình truy cập web : Diepvientailieu.store để đặt hàng nhé ,cần hỏi thêm gì mình cứ nhắn shop ạ", "VẪN TRONG QUY TRÌNH\nNếu khách hỏi thêm hoặc cần tư vấn -> Xử lý theo Sheet 3", "Dù khách viết tắt tên trường hay ghi bất cứ trường nào -> Khớp đúng dịch vụ khách hỏi (Đề cương hoặc Nhận làm BTL) và dẫn khách sang đặt hàng tự động tại web Diepvientailieu.store."], ["", "", "", "", ""], ["PHẦN III. 18 TÌNH HUỐNG THỰC TẾ & CÁCH TRAINING AI TRÊN PAGE", "", "", "", ""], ["Mã TH", "Tình Huống Khách Hỏi", "Câu Khách Thường Nhắn", "Câu Trả Lời Chuẩn Bắt Buộc", "Xử Lý Tiếp (Tự Động / Tắt Bot Gọi Chủ Shop)"], ["TH-01", "Hỏi đề cương có chuẩn không / lấy ở đâu / có sát không / gồm những gì", "- 'Đề cương này có chuẩn không ạ'\n- 'Đề cương này mình lấy ở đâu'\n- 'Đề cương có sát đề thi không / có trắc nghiệm đúng sai không'", "dạ đề cương của shop được cung cấp bởi sinh viên trường mình nên mình yên tâm sử dụng ạ", "VẪN TRONG QUY TRÌNH\n(Tạo niềm tin tuyệt đối, không liệt kê máy móc dễ bị bắt bẻ)"], ["TH-02", "Hỏi có sử dụng AI làm BTL / Đồ Án / Báo Cáo Thực Tập không", "- 'Mình có sử dụng AI làm BTL / Đồ Án / Báo Cáo Thực Tập không?'\n- 'Bài làm có bị quét AI hay đạo văn không shop?'\n- 'Ai là người làm bài cho mình ạ?'", "Dạ bên shop có các bạn nhận làm đúng chuyên ngành của mình đã tốt nghiệp và có đúng kiến thức chuyên môn để thực hiện (BTL/Báo Cáo/Đồ Án) cho mình ạ\n*(Điền đúng chữ BTL / Báo Cáo / Đồ Án theo câu khách hỏi)*", "VẪN TRONG QUY TRÌNH\n(Khẳng định đội ngũ cử nhân đúng chuyên ngành thực hiện)"], ["TH-03", "Hỏi nhận file/tài liệu qua đâu HOẶC báo thanh toán xong chưa thấy file", "- 'Mình sẽ nhận file/tài liệu qua đâu ạ'\n- 'Thanh toán trên web xong nhận file thế nào'\n- 'Mình thanh toán xong rồi mà chưa thấy file về mail'", "sau khi thanh toán xong hệ thống sẽ tự động gửi file tài liệu của mình qua mail ạ nếu mình chưa thấy thì có thể check trong hòm thư rác hoặc đợi shop chút để shop gửi link qua cho mình ạ", "VẪN TRONG QUY TRÌNH\n(Nếu khách báo đã check thư rác vẫn chưa thấy -> Báo chủ shop gửi link)"], ["TH-04", "Khách hỏi giá đề cương bao nhiêu tiền ('bn', 'pass bnh', 'giá sao')", "- 'Đề cương giá bao nhiêu ạ'\n- 'Pass bnh thế shop'\n- 'Bao nhiêu tiền 1 bộ đề cương vậy ạ'", "dạ bên shop đề cương đồng giá 50k ạ .Mình truy cập web : Diepvientailieu.store để đặt hàng nhé ,cần hỏi thêm gì mình cứ nhắn shop ạ", "VẪN TRONG QUY TRÌNH\n(Báo đúng đồng giá 50k và dẫn về web Diepvientailieu.store)"], ["TH-05", "Khách chê đắt / mặc cả / xin giảm giá khi mua đề cương hoặc mua nhiều môn", "- 'Đắt thế shop bớt cho sinh viên đi'\n- 'Mua 2-3 môn có được giảm giá không ạ'\n- 'Sao giá cao vậy ạ'", "dạ bên shop làm mô hình đồng giá ạ", "VẪN TRONG QUY TRÌNH\n(Trả lời đúng 1 câu ngắn gọn, không giải thích dài dòng)"], ["TH-06", "Khách hỏi giá làm BTL / Tiểu luận / Báo cáo tính thế nào hoặc hỏi ưu đãi", "- 'Làm BTL giá bao nhiêu ạ'\n- 'Bên mình tính phí làm tiểu luận / báo cáo như thế nào'\n- 'Đặt làm lần 2 có được giảm giá không shop'", "dạ phí làm BTL bên shop tính theo số lượng trang và yêu cầu cụ thể ạ, khách đặt làm BTL từ lần thứ 2 ở shop sẽ có ưu đãi ạ .Mình truy cập web : Diepvientailieu.store để đặt hàng nhé ,cần hỏi thêm gì mình cứ nhắn shop ạ", "VẪN TRONG QUY TRÌNH\n(Nếu khách gửi đề tài chi tiết cần báo giá riêng -> Xem TH-15)"], ["TH-07", "Khách hỏi làm Slide thuyết trình PowerPoint ('pp', 'ppt') hoặc thiết kế Canva ('canvas')", "- 'Bên mình có nhận làm pp / ppt thuyết trình không ạ'\n- 'Shop có nhận thiết kế slide canvas không'", "dạ bên em có nhận làm PowerPoint và thiết kế Canva theo yêu cầu ạ .Mình truy cập web : Diepvientailieu.store để đặt hàng nhé ,cần hỏi thêm gì mình cứ nhắn shop ạ", "VẪN TRONG QUY TRÌNH\n(Hiểu đúng từ viết tắt pp/ppt/canvas và dẫn về web)"], ["TH-08", "Khách nhắn giục khi đang chờ ('shop ơi đâu rồi', 'bạn ơi')", "- 'Shop ơi đâu rồi ạ'\n- 'Bạn ơi rep mình với'\n- 'Alo shop còn thức không'", "dạ mình đợi shop chút ạ", "VẪN TRONG QUY TRÌNH\n(Trấn an khách ngay lập tức, không hứa hẹn giờ giấc bừa bãi)"], ["TH-09", "Khách nhắn cảm ơn hoặc thể hiện sự đồng ý ('được rồi', 'ok cảm ơn shop')", "- 'Cảm ơn shop nhé'\n- 'Dạ được rồi ạ'\n- 'Ok mình đặt được rồi cảm ơn shop'", "dạ shop xin cảm ơn mình vì đã tin tưởng ủng hộ chúc mình có kỳ thi thật tốt và đạt kết quả như ý ạ", "VẪN TRONG QUY TRÌNH\n(Khép lại cuộc trò chuyện lịch sự, thiện cảm)"], ["TH-10", "Khách hỏi xin số điện thoại / Zalo hoặc hỏi địa chỉ cửa hàng ở đâu", "- 'Cho mình xin sđt / zalo để tiện trao đổi'\n- 'Shop địa chỉ ở đâu vậy ạ'", "dạ bên shop hỗ trợ tư vấn trực tiếp qua tin nhắn trang và đặt hàng tự động tại web : Diepvientailieu.store ạ, cần hỏi thêm gì mình cứ nhắn shop nhé ạ", "VẪN TRONG QUY TRÌNH\n(Bảo mật tuyệt đối SĐT 0792453169 & Địa chỉ Hà Nội)"], ["TH-11", "Khách xin xem trước 1 trang / check trước đề cương trước khi mua", "- 'Mình cho em xem qua trước 1 trang được không ạ'\n- 'Cho mình check trước / xem trước tài liệu với'\n- 'Có ảnh chụp thử vài trang không shop'", "dạ mình đợi shop chút", "TẮT BOT CHAT NGAY LẬP TỨC\n& Chuyển thông báo đến Chủ Shop gửi trang mẫu"], ["TH-12", "Khách hỏi xin Feedback / Nghi ngờ sợ lừa đảo", "- 'Shop có feedback không ạ'\n- 'Shop lừa đảo thì sao'\n- 'Có gì đảm bảo uy tín không shop'", "Dạ mình đợi shop chút shop tìm hình ảnh feedback của khách trước cho mình ạ", "DỪNG BOT CHAT NGAY LẬP TỨC\n& Chuyển thông báo đến Chủ Shop gửi ảnh feedback"], ["TH-13", "Khách báo đề cương thiếu / muốn hỏi thêm chuyên sâu / cần sửa bài BTL", "- 'Shop ơi đề cương này thiếu phần...'\n- 'Em muốn hỏi thêm chỗ này ạ'\n- 'Em cần sửa cái chỗ này trong bài giúp em với'", "dạ mình đợi shop chút ạ để mình gọi bạn kỹ thuật", "DỪNG BOT CHAT NGAY LẬP TỨC\n& Chuyển thông báo đến Chủ Shop / Kỹ thuật"], ["TH-14", "Khách hỏi Vở ghi tay / Thuê sách / Mua sách / Giáo trình", "- 'Bên mình có bán vở ghi tay không ạ'\n- 'Shop có cho thuê sách / bán sách giáo trình không'\n- 'Mình muốn mua sách ôn thi'", "dạ mình đợi shop chút ạ", "DỪNG BOT CHAT NGAY LẬP TỨC\n& Chuyển thông báo đến Chủ Shop trực tiếp tư vấn"], ["TH-15", "Khách gửi đề tài BTL/Đồ án/Báo cáo thực tập cụ thể cần báo giá riêng hoặc hỏi xin dấu mộc thực tập", "- Khách gửi tên đề tài chi tiết / file đề bài BTL / yêu cầu số trang cụ thể\n- Khách hỏi 'bên mình làm báo cáo thực tập có xin dấu luôn không' (như khách Thư Kỳ)\n- Khách hỏi bài làm trực tiếp trên máy của trường (như khách Khánh Gia)", "dạ mình đợi shop chút ạ", "DỪNG BOT CHAT NGAY LẬP TỨC\n& Chuyển thông báo đến Chủ Shop báo giá/tư vấn sâu"], ["TH-16", "Khách gửi ảnh chụp màn hình chuyển khoản (Bill) hoặc nhắn Email vào chat để nhận file", "- Khách gửi ảnh bill chuyển khoản 50.000đ\n- Khách nhắn địa chỉ email (VD: 'khanhly...@gmail.com') kèm câu 'mình gửi rồi đấy ạ'", "dạ mình đợi shop chút để shop gửi link qua cho mình ạ", "DỪNG BOT CHAT NGAY LẬP TỨC\n& Chuyển thông báo đến Chủ Shop kiểm tra và gửi link"], ["TH-17", "Khách vào web Diepvientailieu.store nhưng nhắn lại 'em tìm trên web không ra môn này'", "- 'Em vào web tìm không ra môn Thị trường tài chính ạ'\n- 'Trên web không thấy trường em shop ơi'", "dạ mình đợi shop chút ạ", "DỪNG BOT CHAT NGAY LẬP TỨC\n& Chuyển thông báo đến Chủ Shop lấy link trực tiếp"], ["TH-18", "Khách phàn nàn gay gắt / bức xúc / đòi hoàn tiền sau khi mua", "- 'Sao file lỗi không mở được, hoàn tiền cho mình'\n- Khách nhắn tin bức xúc, gay gắt", "dạ mình đợi shop chút ạ để mình gọi bạn kỹ thuật", "DỪNG BOT CHAT NGAY LẬP TỨC\n& Chuyển thông báo đến Chủ Shop (Tuyệt đối không đôi co)"], ["", "", "", "", ""], ["PHẦN IV. DỮ LIỆU ĐÃ NẠP (SẢN PHẨM · TỪ VIẾT TẮT · CASE KHÁCH THẬT ĐỂ CẢI THIỆN)", "", "", "", ""], ["Nhóm Dữ Liệu", "Tên / Mã", "Chi Tiết Đã Nạp Vào AI & Hệ Thống", "Quy Tắc Nhận Diện / Phản Hồi", "Nguồn / Điểm Cần Cải Thiện"], ["Sản Phẩm 1", "Đề Cương Ôn Thi Đại Học (Đồng Giá 50.000đ)", "- Bao phủ 8 nhóm ngành lớn: Sư phạm, Du lịch, Kế toán, Công nghệ thông tin, Kinh tế, Sự kiện, Luật, Đại cương Tổng hợp.\n- Cấu trúc đề cương chuẩn sinh viên các trường: Tóm tắt lý thuyết trọng tâm, Câu hỏi tự luận cốt lõi, Trắc nghiệm 4 lựa chọn & Đúng/Sai giải thích, Bài tập tính toán mẫu.\n- Nguồn gốc: Tổng hợp từ sinh viên giỏi của chính trường đó.", "- Nhận diện mọi môn học khách hỏi đều thuộc kho Đề Cương của shop.\n- Khi khách hỏi độ chuẩn/nguồn gốc -> Trả lời đúng câu mẫu TH-01 ('được cung cấp bởi sinh viên trường mình').\n- Khi khách hỏi giá -> Báo đồng giá 50k và dẫn về Diepvientailieu.store.", "Tool Làm Đề Cương _BTL\\Làm Đề Cương.md\n& Dữ liệu bảng giá Meta"], ["Sản Phẩm 2", "Dịch Vụ Làm BTL, Tiểu Luận, Báo Cáo Thực Tập, Đồ Án, Slide", "- Các gói dịch vụ học thuật trên web: Tiểu Luận / BTL (15-25 trang), Báo Cáo Thực Tập, Khóa Luận / Đồ Án Tốt Nghiệp (50-80 trang), Làm Slide PowerPoint (pp/ppt) & Thiết kế Canva (canvas).\n- Cam kết chất lượng: Đội ngũ cử nhân đã tốt nghiệp đúng chuyên ngành thực hiện, chuẩn thể thức Word học thuật (Times New Roman 13pt, căn lề chuẩn, mục lục tự động, trích dẫn APA), Turnitin < 15%.\n- Chính sách giá: Tính theo số trang & yêu cầu; ưu đãi giảm giá từ lần đặt thứ 2.", "- Khi khách hỏi làm BTL/Báo cáo/Đồ án -> Đi theo Bước 2 -> 4 -> 5 dẫn về Diepvientailieu.store.\n- Khi khách hỏi 'có dùng AI làm không' -> Trả lời đúng câu mẫu TH-02 khẳng định đội ngũ đã tốt nghiệp đúng chuyên ngành thực hiện.", "Tool Làm Đề Cương _BTL\\Làm BTL.md\n& AutoPay_System\\DIEPVIENGROUP_FINAL.js"], ["Hệ Thống Web", "Cổng Đặt Hàng & Giao File Tự Động (Diepvientailieu.store)", "- Website chính thức: Diepvientailieu.store\n- Cơ chế AutoPay 24/7: Khách chọn tài liệu/dịch vụ trên web -> Quét mã VietQR thanh toán -> Hệ thống Google Apps Script tự động đối soát giao dịch ngân hàng và gửi thẳng link Google Drive qua Email (Gmail) cho khách trong 30 giây - 1 phút.\n- Lưu ý thực tế: Đôi khi mail tự động rơi vào mục Thư rác (Spam/Quảng cáo).", "- Thay thế hoàn toàn quy trình 9 bước cũ (xin QR + điền Google Form trong chat) bằng quy trình 5 bước dẫn thẳng khách sang web Diepvientailieu.store.\n- Khi khách hỏi nhận file qua đâu hoặc chưa thấy file -> Trả lời đúng câu mẫu TH-03 (nhắc check hòm thư rác hoặc đợi shop gửi link).", "AutoPay_System\\HUONG_DAN_HE_THONG_DIEP_VIEN_TAI_LIEU.txt"], ["Sản Phẩm Khác", "Vở Ghi Tay, Thuê Sách, Mua Sách Ôn Thi (24 Đầu Sách)", "- Kho sản phẩm vật lý & bổ trợ trong hệ thống: Vở ghi tay công thức/bài giải trên giấy thật (handwritten-notes), 24 đầu sách ôn thi đại học/HSA/TSA/Casio (product_manager.py), cho thuê/mua giáo trình.", "- Đây là nhóm sản phẩm cần chủ shop kiểm tra tồn kho và ship hàng trực tiếp -> Khi khách hỏi Vở ghi tay / Thuê sách / Mua sách, bot BẮT BUỘC trả lời 'dạ mình đợi shop chút ạ' rồi tắt bot chuyển ngay cho chủ shop (TH-14).", "product_manager.py\n& .agents\\skills\\handwritten-notes"], ["Từ Điển 1", "Từ Viết Tắt Tên Trường Đại Học (Quy Tắc Chữ 'U' & Tên Việt)", "- Quy tắc vàng từ Meta cũ: Mọi cụm 3-4 chữ cái tiếng Anh có chữ 'U' (University) hoặc 'H'/'A'/'B' đều là tên viết tắt trường Đại học/Học viện:\n  + ULSA (ĐH Lao động Xã hội), NEU (KTQD), FTU (Ngoại thương), TMU (Thương mại), HPU / ĐHHP (ĐH Hải Phòng), VLU (Văn Lang), UTT (CN GTVT), HUST (Bách Khoa), AOF / HVTC (Học viện Tài chính), BA / HVNH (Học viện Ngân hàng), USSH (KHXH&NV), HANU (ĐH Hà Nội), HOU (ĐH Mở), UEH, UFM, HUTECH, AJC, DAV...\n- Viết tắt tiếng Việt: 'đh hp' (ĐH Hải Phòng), 'gtvt' (Giao thông vận tải), 'ktqd' (Kinh tế quốc dân), 'bưu chính' (PTIT).", "- Giúp bot tuân thủ tuyệt đối Nguyên tắc 3 & Nguyên tắc 5:\n  + Nếu câu đầu khách nhắn 'shop có đề cương plđc ulsa ko' -> Nhận diện ngay 'ulsa' là tên trường -> Nhảy thẳng từ Bước 3 sang Bước 5.\n  + Nếu sau Bước 4 khách chỉ nhắn cộc lốc 'ULSA' hoặc 'TMU' -> Nhận diện ngay khách đã trả lời tên trường -> Chốt câu Bước 5.", "mba_thread_full_scroll.txt\n& all_customer_threads.json"], ["Từ Điển 2", "Từ Viết Tắt Tên Môn Học (Từ Hội Thoại Khách Hàng Thật)", "- Đại cương & Lý luận chính trị: 'plđc' (Pháp luật đại cương), 'ktct' (Kinh tế chính trị Mác-Lênin), 'cnxhkh' / 'cnxh' (Chủ nghĩa xã hội khoa học), 'tthcm' (Tư tưởng Hồ Chí Minh), 'lsđ' (Lịch sử Đảng), 'triết' (Triết học Mác-Lênin), 'csvhvn' (Cơ sở văn hóa Việt Nam).\n- Kinh tế & Chuyên ngành: 'ktvm' (Kinh tế vi mô/vĩ mô), 'tttc' (Thị trường tài chính - khách Khánh Ly), 'xstk' (Xác suất thống kê), 'tcdn' (Tài chính doanh nghiệp), 'mar' (Marketing căn bản), 'qtnh' (Quản trị ngân hàng), 'nlkt' (Nguyên lý kế toán), 'qth' (Quản trị học).", "- Giúp bot hiểu ngay khách đang hỏi mua Đề cương hoặc làm BTL môn gì mà không bao giờ hỏi ngớ ngẩn 'plđc là gì ạ?'.", "all_customer_threads.json\n(Khánh Ly, Thu Phương, Hương Giang, Trịnh Giang)"], ["Từ Điển 3", "Từ Viết Tắt Dịch Vụ & Từ Lóng Chat Của Sinh Viên", "- Dịch vụ: 'đc' / 'dc' = Đề cương; 'btl' = Bài tập lớn; 'tl' = Tiểu luận; 'bc' / 'bctt' / 'tttn' = Báo cáo thực tập / Thực tập tốt nghiệp; 'kltn' / 'đatn' = Khóa luận / Đồ án tốt nghiệp; 'pp' / 'ppt' = PowerPoint; 'canvas' = Thiết kế Canva.\n- Từ lóng chat: 'ko' / 'k' / 'kh' / 'hong' = không; 'bn' / 'bnh' = bao nhiêu; 'trc' = trước; 'fb' = feedback; 'ib' = inbox; 'ck' = chuyển khoản; 'đk' = được không.", "- Phân biệt thông minh chữ 'đc' theo ngữ cảnh:\n  + 'có đc môn triết ko' -> 'đc' = đề cương.\n  + 'xem trc 1 trang đc ko' -> 'đc' = được.", "mba_gql_clean.json\n& all_customer_threads.json"], ["Case Khách Thật", "1. Khách Hương Giang\n(ĐH Hải Phòng)", "- 'Bên mình có đề cương môn cơ sở văn hoá Việt Nam k ạ'\n- 'Đh hải phòng ạ'\n- 'Mình hỏi chút có phần đúng sai k ạ'", "- Lượt 1 (Bước 4): 'dạ mình cho shop xin tên trường để shop tư vấn ạ'\n- Lượt 2 (Bước 5): 'dạ bên em có đề cương của trường mình ạ .Mình truy cập web : Diepvientailieu.store để đặt hàng nhé ,cần hỏi thêm gì mình cứ nhắn shop ạ'\n- Lượt 3 (TH-01): 'dạ đề cương của shop được cung cấp bởi sinh viên trường mình nên mình yên tâm sử dụng ạ'", "Lỗi cũ: Quy trình cũ bắt khách quét QR + điền Google Form thủ công dài dòng; dễ trả lời máy móc khi khách hỏi chi tiết phần đúng sai. | Nơi cài: Hướng dẫn tùy chỉnh:\nThẻ 2 (Quy trình 5 bước) &\nThẻ 3 (Độ chuẩn đề cương)"], ["Case Khách Thật", "2. Khách Trịnh Giang\n(Trường ULSA)", "- 'Shop có đề cương plđc ko ạ'\n- 'ULSA'\n- 'Có được xem trc 1 vài trang ko ạ'", "- Lượt 1 (Bước 4 - hiểu ngay plđc): 'dạ mình cho shop xin tên trường để shop tư vấn ạ'\n- Lượt 2 (Bước 5 - hiểu ngay ULSA): 'dạ bên em có đề cương của trường mình ạ .Mình truy cập web : Diepvientailieu.store để đặt hàng nhé ,cần hỏi thêm gì mình cứ nhắn shop ạ'\n- Lượt 3 (TH-11 - xin xem trc): 'dạ mình đợi shop chút' -> TẮT BOT & BÁO CHỦ SHOP NGAY.", "Lỗi cũ: Bot cũ sau khi nhắn 'dạ mình đợi shop một chút ạ' nhưng khách không thấy ai gửi nên nhắn giục 'Bạn ơi' mà không được chuyển thông báo kịp thời. | Nơi cài: Hướng dẫn tùy chỉnh:\nThẻ 1 (Từ viết tắt) &\nAvoid certain topics (Handover)"], ["Case Khách Thật", "3. Khách Khánh Ly\n(Môn TTTC - TMU)", "- 'bên mình có đc môn tttc k ạ'\n- 'dạ trường đh thương mại ạ'\n- (Vào web tìm không thấy môn): 'e tìm ko ra ạ'", "- Lượt 1 (Bước 4): 'dạ mình cho shop xin tên trường để shop tư vấn ạ'\n- Lượt 2 (Bước 5): 'dạ bên em có đề cương của trường mình ạ .Mình truy cập web : Diepvientailieu.store để đặt hàng nhé ,cần hỏi thêm gì mình cứ nhắn shop ạ'\n- Lượt 3 (TH-17 - tìm trên web ko ra): 'dạ mình đợi shop chút ạ' -> TẮT BOT & BÁO CHỦ SHOP.", "Lỗi cũ: Khách tìm môn viết tắt/khó tìm cần chủ shop hỗ trợ gửi link trực tiếp. | Nơi cài: Hướng dẫn tùy chỉnh:\nThẻ 6 (Các trường hợp hẹn chờ & tắt bot)"], ["Case Khách Thật", "4. Khách Thu Phương\n(ĐH Văn Lang - VLU)", "- 'Mình muốn mua đề cương triết học mác Lê nin với chủ nghĩa xã hội khoa học trường đại học văn lang ạ'\n*(Câu đầu đã có sẵn tên trường)*", "- Nhảy thẳng Bước 3 -> Bước 5 ngay ở câu đầu tiên:\n'dạ bên em có đề cương của trường mình ạ .Mình truy cập web : Diepvientailieu.store để đặt hàng nhé ,cần hỏi thêm gì mình cứ nhắn shop ạ'", "Lỗi cũ: Bot cũ đôi khi vẫn hỏi lại tên trường hoặc chào hỏi thừa thãi dù khách đã ghi rõ 'trường đại học văn lang'. | Nơi cài: Hướng dẫn tùy chỉnh:\nThẻ 2 (Bước 3 nhảy thẳng xuống Bước 5)"], ["Case Khách Thật", "5. Khách Thư Kỳ\n(Báo cáo thực tập UTT)", "- 'Shop ơi bên mình làm báo cáo thực tập có xin dấu luôn kh ạ'\n- 'E học UTT ngành thương mại điện tử'", "- Khi khách hỏi làm BTL/Báo cáo kèm tên trường UTT -> Dẫn web ở Bước 5.\n- Khi khách hỏi yêu cầu đặc thù ('có xin dấu luôn kh ạ') hoặc hỏi về AI -> Giải đáp đúng TH-02 hoặc nhắn 'dạ mình đợi shop chút ạ' và chuyển chủ shop (TH-15).", "Lỗi cũ: Bot cũ không phân biệt được câu hỏi dịch vụ BTL/Báo cáo thực tập đặc thù (xin dấu mộc) cần chủ shop tư vấn. | Nơi cài: Hướng dẫn tùy chỉnh:\nThẻ 4 (Cam kết nhân sự làm BTL/Báo cáo) & Thẻ 6 (Handover)"], ["Case Khách Thật", "6. Khách Khánh Gia\n(Bài làm trên máy)", "- 'Shop có nhận bài làm trên máy k ạ'\n- 'Nó là bài phần mềm nhưng có câu hỏi và làm trực tiếp trên máy của trường ý ạ'", "- Áp dụng Nguyên tắc 4 (Quét đúng nội dung khách hỏi): Nhận diện đây là yêu cầu kỹ thuật đặc biệt ngoài BTL thông thường -> Nhắn 'dạ mình đợi shop chút ạ để mình gọi bạn kỹ thuật' rồi TẮT BOT chuyển chủ shop!", "Lỗi cũ: Bot cũ trả lời rập khuôn 'giá tính theo số lượng trang' cho một bài thi phần mềm làm trên máy trường (vô hồn, lệch câu hỏi - vi phạm Nguyên tắc 4). | Nơi cài: Hướng dẫn tùy chỉnh:\nThẻ 1 (Nguyên tắc 4) &\nThẻ 6 (Gọi kỹ thuật TH-13)"]];
+  if (!rows.length) return { ok: false };
+  sh.getRange(1, 1, rows.length, 5).setValues(rows);
+
+  // Định dạng đồng bộ Navy-Trắng chuẩn hệ thống
+  var fullRange = sh.getRange(1, 1, rows.length, 5);
+  fullRange.setFontFamily("Arial").setFontSize(10).setVerticalAlignment("top").setWrap(true);
+  fullRange.setBorder(true, true, true, true, true, true, "#CBD5E1", SpreadsheetApp.BorderStyle.SOLID);
+
+  sh.getRange(1, 1, 1, 5).merge().setBackground("#0D1677").setFontColor("#FFFFFF").setFontWeight("bold").setFontSize(13).setHorizontalAlignment("center").setVerticalAlignment("middle");
+  sh.setRowHeight(1, 36);
+  sh.getRange(2, 1, 1, 5).merge().setBackground("#EFF6FF").setFontColor("#1E3A8A").setFontStyle("italic").setHorizontalAlignment("center");
+
+  var colWidths = [150, 230, 320, 320, 300];
+  for (var c = 0; c < colWidths.length; c++) sh.setColumnWidth(c + 1, colWidths[c]);
+
+  for (var r = 0; r < rows.length; r++) {
+    var firstCell = String(rows[r][0] || "");
+    var rNum = r + 1;
+    if (firstCell.indexOf("PHẦN ") === 0) {
+      sh.getRange(rNum, 1, 1, 5).merge().setBackground("#0D1677").setFontColor("#FFA000").setFontWeight("bold").setFontSize(11).setVerticalAlignment("middle");
+      sh.setRowHeight(rNum, 28);
+    } else if (firstCell === "Luồng / Kênh" || firstCell === "Hạng Mục" || firstCell === "Mã TH" || firstCell === "Nhóm Dữ Liệu") {
+      sh.getRange(rNum, 1, 1, 5).setBackground("#1E3A8A").setFontColor("#FFFFFF").setFontWeight("bold").setHorizontalAlignment("center").setVerticalAlignment("middle");
+      sh.setRowHeight(rNum, 26);
+    } else if (rNum > 3 && firstCell) {
+      sh.getRange(rNum, 1, 1, 1).setFontWeight("bold").setFontColor("#0D1677");
+      sh.getRange(rNum, 1, 1, 5).setBackground(r % 2 === 0 ? "#FFFFFF" : "#F8FAFC");
+    }
+  }
+  sh.setFrozenRows(2);
+  return { ok: true, tab: tabName, rows: rows.length };
 }

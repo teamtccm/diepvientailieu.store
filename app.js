@@ -1836,6 +1836,7 @@ function buildDocVerifyUrl(orderCode, email) {
 }
 
 function startDocPaymentPolling(orderCode, email) {
+    window._dvtlActivePaymentWatch = { kind: "doc", orderCode, email };
     if (docPollingInterval) clearInterval(docPollingInterval);
     isDocVerifyInFlight = false;
     let elapsed = 0;
@@ -4227,6 +4228,7 @@ function buildCourseVerifyUrl(orderCode, email) {
 }
 
 function startCoursePaymentPolling(orderCode, courseTitle, email) {
+    window._dvtlActivePaymentWatch = { kind: "course", orderCode, courseTitle, email };
     if (coursePollingInterval) clearInterval(coursePollingInterval);
     isCourseVerifyInFlight = false;
     let elapsed = 0;
@@ -4987,7 +4989,7 @@ function onDocPaymentConfirmed(orderCode, email, driveUrl = "") {
     document.getElementById("docCheckoutStep1")?.classList.add("hidden");
     document.getElementById("docCheckoutStep2")?.classList.add("hidden");
     document.getElementById("docCheckoutStep3")?.classList.remove("hidden");
-    const ordEl = document.getElementById("docSuccessOrderId");
+    const ordEl = document.getElementById("docSuccessOrderCode") || document.getElementById("docSuccessOrderId");
     const emEl = document.getElementById("docSuccessEmail");
     if (ordEl) ordEl.textContent = orderCode;
     if (emEl) emEl.textContent = email;
@@ -5129,11 +5131,11 @@ function showGlobalPaymentSuccessModal({ orderCode = "", email = "", itemTitle =
                     <button type="button" id="dvtlGlobalStudyCourseBtn" onclick="openWebCourseStudyHubFromSuccess()" class="hidden w-full py-3 px-4 bg-[#FFA000] hover:bg-amber-400 text-slate-950 font-black text-xs sm:text-sm rounded-xl shadow-lg flex items-center justify-center gap-2 transition">
                         <span>🎓 Vào Học Ngay Trên Điệp Viên Study</span>
                     </button>
-                    <a id="dvtlGlobalCheckMailBtn" href="#" target="_blank" rel="noopener noreferrer" class="w-full py-3 px-4 bg-[#0D1677] hover:bg-[#1E40AF] text-white font-black text-xs sm:text-sm rounded-xl shadow-lg flex items-center justify-center gap-2 transition">
-                        <span>📩 Kiểm Tra Email Của Tôi Ngay</span>
+                    <a id="dvtlGlobalDriveBtn" href="#" target="_blank" rel="noopener noreferrer" class="hidden w-full py-3.5 px-4 bg-[#059669] hover:bg-[#047857] text-white font-black text-xs sm:text-sm rounded-xl shadow-lg flex items-center justify-center gap-2 transition uppercase tracking-wider">
+                        <span>📂 MỞ ĐỀ CƯƠNG / TÀI LIỆU NGAY</span>
                     </a>
-                    <a id="dvtlGlobalDriveBtn" href="#" target="_blank" rel="noopener noreferrer" class="hidden w-full py-2.5 px-4 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl shadow flex items-center justify-center gap-2 transition">
-                        <span>📂 Mở Tài Liệu Google Drive</span>
+                    <a id="dvtlGlobalCheckMailBtn" href="#" target="_blank" rel="noopener noreferrer" class="w-full py-2.5 px-4 bg-[#0D1677] hover:bg-[#1E40AF] text-white font-bold text-xs rounded-xl shadow flex items-center justify-center gap-2 transition">
+                        <span>📩 Kiểm Tra Email Của Tôi</span>
                     </a>
                     <button type="button" onclick="closeGlobalPaymentSuccessModal()" class="w-full py-2.5 px-4 bg-slate-100 hover:bg-slate-200 dark:bg-white/10 dark:hover:bg-white/15 text-slate-700 dark:text-slate-200 font-bold text-xs rounded-xl transition">
                         Về Màn Hình Chính
@@ -5251,6 +5253,7 @@ function openSuccessModal(type, orderData) {
 }
 
 function startServicePaymentPolling(orderCode, email) {
+    window._dvtlActivePaymentWatch = { kind: "btl", orderCode, email };
     if (servicePollingInterval) clearInterval(servicePollingInterval);
     if (!orderCode) return;
     setTimeout(() => checkServicePaymentStatus(orderCode, email, false), 2000);
@@ -6430,3 +6433,53 @@ function toggleStudyEmbedFullscreen() {
     document.exitFullscreen?.().catch(() => {});
   }
 }
+
+// Instant mobile payment re-check when user switches back from Banking App (MB/VCB/ACB/Techcombank -> Safari/Chrome)
+(function initMobileResumeAndDeepLinks() {
+  let _lastResumeCheckTs = 0;
+  const triggerResumeVerify = () => {
+    const now = Date.now();
+    if (now - _lastResumeCheckTs < 1200) return;
+    _lastResumeCheckTs = now;
+    const w = window._dvtlActivePaymentWatch;
+    if (!w || !w.orderCode) return;
+    if (w.kind === "doc" && docPollingInterval) {
+      checkDocPaymentStatus(w.orderCode, w.email || "", true);
+    } else if (w.kind === "course" && coursePollingInterval) {
+      checkCoursePaymentStatus(w.orderCode, w.courseTitle || "", w.email || "", true);
+    } else if (w.kind === "btl" && servicePollingInterval) {
+      checkServicePaymentStatus(w.orderCode, w.email || "", true);
+    }
+  };
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") triggerResumeVerify();
+  });
+  window.addEventListener("focus", triggerResumeVerify);
+  window.addEventListener("pageshow", triggerResumeVerify);
+
+  // URL Deep-link support (?q=...&uni=...) for instant subject filtering on mobile/web
+  const applyUrlQueryFilters = () => {
+    try {
+      const sp = new URLSearchParams(window.location.search);
+      const qParam = (sp.get("q") || sp.get("mon") || "").trim();
+      const uniParam = (sp.get("uni") || sp.get("truong") || "").trim();
+      if (!qParam && !uniParam) return;
+      if (typeof switchView === "function") switchView("docs");
+      const searchEl = document.getElementById("docSearchInput");
+      if (qParam && searchEl) {
+        searchEl.value = qParam;
+        searchEl.dispatchEvent(new Event("input", { bubbles: true }));
+      }
+      if (uniParam && typeof selectUniversityByCodeOrName === "function") {
+        selectUniversityByCodeOrName(uniParam);
+      } else if (typeof renderDocs === "function") {
+        renderDocs();
+      }
+    } catch (_) {}
+  };
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", () => setTimeout(applyUrlQueryFilters, 250));
+  } else {
+    setTimeout(applyUrlQueryFilters, 250);
+  }
+})();

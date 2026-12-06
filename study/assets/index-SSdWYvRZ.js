@@ -6382,6 +6382,24 @@ function fue({model:t, setPage:e}) {
   const [loadingUnitDrive, setLoadingUnitDrive] = E.useState(false);
   const [isGeneratingSummary, setIsGeneratingSummary] = E.useState(false);
   const [videoFallbackIframe, setVideoFallbackIframe] = E.useState(false);
+  const [mobileClassroomTab, setMobileClassroomTab] = E.useState("lessons");
+  const [watchedVideos, setWatchedVideos] = E.useState(() => {
+    try { return JSON.parse(localStorage.getItem("dvs_watched_videos_v1") || "{}"); } catch { return {}; }
+  });
+  const markVideoWatched = E.useCallback((vidId) => {
+    if (!vidId) return;
+    setWatchedVideos(prev => {
+      if (prev[vidId]) return prev;
+      const next = { ...prev, [vidId]: Date.now() };
+      try { localStorage.setItem("dvs_watched_videos_v1", JSON.stringify(next)); } catch {}
+      return next;
+    });
+  }, []);
+  E.useEffect(() => {
+    if (activeDriveFile && activeDriveFile.id && getDriveItemKind(activeDriveFile) === "video") {
+      markVideoWatched(activeDriveFile.id);
+    }
+  }, [activeDriveFile?.id, markVideoWatched]);
   const [isVideoPlaying, setIsVideoPlaying] = E.useState(false);
   const videoRef = E.useRef(null);
   const playerCardRef = E.useRef(null);
@@ -6848,22 +6866,45 @@ function fue({model:t, setPage:e}) {
   };
 
   const loadDriveFolderLevel = E.useCallback((courseId, folderId, emailStr, stackNext) => {
-    setLoadingUnitDrive(true);
+    const cacheKey = `dvs_drv_folder_v3_${courseId || ""}_${folderId || "root"}`;
+    let usedCache = false;
+    try {
+      const rawCached = sessionStorage.getItem(cacheKey);
+      if (rawCached) {
+        const parsedCached = JSON.parse(rawCached);
+        if (Array.isArray(parsedCached) && parsedCached.length > 0) {
+          usedCache = true;
+          setLiveUnitDriveFiles(parsedCached);
+          if (stackNext) setDriveFolderStack(stackNext);
+          const firstVidC = parsedCached.find(it => getDriveItemKind(it) === "video");
+          if (firstVidC) {
+            setVideoFallbackIframe(false);
+            manualRecPausedRef.current = false;
+            setActiveDriveFile(firstVidC);
+          }
+          setLoadingUnitDrive(false);
+        }
+      }
+    } catch {}
+    if (!usedCache) setLoadingUnitDrive(true);
     oe("dvtl_list_drive_folder", { courseId, folderId: folderId || "", email: emailStr || "" })
       .then(res => {
         const cleaned = filterCleanDriveItems(res && Array.isArray(res.files) ? res.files : []);
+        try { sessionStorage.setItem(cacheKey, JSON.stringify(cleaned)); } catch {}
         setLiveUnitDriveFiles(cleaned);
-        if (stackNext) setDriveFolderStack(stackNext);
-        const firstVideo = cleaned.find(it => getDriveItemKind(it) === "video");
-        if (firstVideo) {
-          setVideoFallbackIframe(false);
-          manualRecPausedRef.current = false;
-          setActiveDriveFile(firstVideo);
+        if (!usedCache && stackNext) setDriveFolderStack(stackNext);
+        if (!usedCache) {
+          const firstVideo = cleaned.find(it => getDriveItemKind(it) === "video");
+          if (firstVideo) {
+            setVideoFallbackIframe(false);
+            manualRecPausedRef.current = false;
+            setActiveDriveFile(firstVideo);
+          }
         }
         setLoadingUnitDrive(false);
       })
       .catch(() => {
-        setLiveUnitDriveFiles([]);
+        if (!usedCache) setLiveUnitDriveFiles([]);
         setLoadingUnitDrive(false);
       });
   }, [filterCleanDriveItems, getDriveItemKind]);
@@ -7237,7 +7278,76 @@ function fue({model:t, setPage:e}) {
                                 })
                               ]
                             })
-                      })
+                      }),
+                      (() => {
+                        const vidList = liveUnitDriveFiles.filter(it => getDriveItemKind(it) === "video");
+                        if (vidList.length < 2) return null;
+                        const curIdx = activeDriveFile ? vidList.findIndex(v => v.id === activeDriveFile.id) : -1;
+                        const prevVid = curIdx > 0 ? vidList[curIdx - 1] : null;
+                        const nextVid = (curIdx >= 0 && curIdx + 1 < vidList.length) ? vidList[curIdx + 1] : (curIdx === -1 ? vidList[0] : null);
+                        const switchVid = (targetV) => {
+                          if (!targetV) return;
+                          flushAndSaveActiveVideoSession("switch-video");
+                          setVideoFallbackIframe(false);
+                          manualRecPausedRef.current = false;
+                          setActiveDriveFile(targetV);
+                          startAutoRecordingForVideo();
+                        };
+                        return g.jsxs("div", {
+                          className: "dvs-player-prevnext-bar",
+                          style: {
+                            display: "flex",
+                            alignItems: "center",
+                            justifyContent: "space-between",
+                            gap: "8px",
+                            marginTop: "8px",
+                            padding: "6px 8px",
+                            borderRadius: "10px",
+                            background: "rgba(15, 23, 42, 0.72)",
+                            border: "1px solid rgba(148, 163, 184, 0.2)"
+                          },
+                          children: [
+                            g.jsx("button", {
+                              type: "button",
+                              disabled: !prevVid,
+                              onClick: () => switchVid(prevVid),
+                              style: {
+                                minHeight: "34px",
+                                padding: "0 12px",
+                                borderRadius: "8px",
+                                border: "1px solid rgba(255,255,255,0.18)",
+                                background: prevVid ? "rgba(255,255,255,0.12)" : "rgba(255,255,255,0.04)",
+                                color: prevVid ? "#F8FAFC" : "#64748B",
+                                fontSize: "12px",
+                                fontWeight: 800,
+                                cursor: prevVid ? "pointer" : "default"
+                              },
+                              children: "◀ Bài trước"
+                            }),
+                            g.jsx("span", {
+                              style: { fontSize: "11.5px", fontWeight: 700, color: "#CBD5E1", textAlign: "center" },
+                              children: curIdx >= 0 ? `Bài ${curIdx + 1} / ${vidList.length}` : `${vidList.length} video`
+                            }),
+                            g.jsx("button", {
+                              type: "button",
+                              disabled: !nextVid,
+                              onClick: () => switchVid(nextVid),
+                              style: {
+                                minHeight: "34px",
+                                padding: "0 12px",
+                                borderRadius: "8px",
+                                border: "none",
+                                background: nextVid ? "#FFA000" : "rgba(255,255,255,0.04)",
+                                color: nextVid ? "#0F172A" : "#64748B",
+                                fontSize: "12px",
+                                fontWeight: 800,
+                                cursor: nextVid ? "pointer" : "default"
+                              },
+                              children: "Bài tiếp ▶"
+                            })
+                          ]
+                        });
+                      })()
                     ]
                   }),
 
@@ -7419,6 +7529,29 @@ function fue({model:t, setPage:e}) {
                             ]
                           }),
 
+                          g.jsxs("div", {
+                            className: "dvs-classroom-tabs-bar",
+                            style: { display: "flex", gap: "6px", flexWrap: "wrap", padding: "8px 10px", background: "#F8FAFC", borderBottom: "1px solid #E2E8F0" },
+                            children: [
+                              { id: "lessons", label: `🎬 Bài giảng (${folderCount + videoCount})` },
+                              { id: "docs", label: `📄 Tài liệu PDF (${docCount})` },
+                              { id: "all", label: `📚 Tất cả (${liveUnitDriveFiles.length})` },
+                              { id: "notes_jump", label: "📝 Ghi chú" }
+                            ].map(tab => g.jsx("button", {
+                              type: "button",
+                              className: `pill-btn ${mobileClassroomTab === tab.id ? "primary" : ""}`,
+                              style: { minHeight: "34px", fontSize: "12px", fontWeight: mobileClassroomTab === tab.id ? 800 : 700, padding: "0 12px" },
+                              onClick: () => {
+                                if (tab.id === "notes_jump") {
+                                  try { document.querySelector(".dvs-classroom-note-editor")?.scrollIntoView({ behavior: "smooth", block: "start" }); } catch {}
+                                  return;
+                                }
+                                setMobileClassroomTab(tab.id);
+                              },
+                              children: tab.label
+                            }, tab.id))
+                          }),
+
                           g.jsx("div", {
                             className: "dvs-clean-lessons-scroll",
                             style: { display: "flex", flexDirection: "column", maxHeight: "520px", minHeight: "260px", overflowY: "auto" },
@@ -7427,8 +7560,18 @@ function fue({model:t, setPage:e}) {
                                   style: { padding: "36px 16px", fontSize: "13px", fontWeight: 600, color: "#475569", textAlign: "center" },
                                   children: "Đang tải cấu trúc thư mục bài giảng từ Google Drive..."
                                 })
-                              : liveUnitDriveFiles.length > 0
-                                ? liveUnitDriveFiles.map((item, idx) => {
+                              : liveUnitDriveFiles.filter(item => {
+                                  const k = getDriveItemKind(item);
+                                  if (mobileClassroomTab === "lessons") return k === "folder" || k === "video";
+                                  if (mobileClassroomTab === "docs") return k !== "folder" && k !== "video";
+                                  return true;
+                                }).length > 0
+                                ? liveUnitDriveFiles.filter(item => {
+                                  const k = getDriveItemKind(item);
+                                  if (mobileClassroomTab === "lessons") return k === "folder" || k === "video";
+                                  if (mobileClassroomTab === "docs") return k !== "folder" && k !== "video";
+                                  return true;
+                                }).map((item, idx) => {
                                     const kind = getDriveItemKind(item);
                                     const isSelected = Boolean(kind === "video" && activeDriveFile && activeDriveFile.id === item.id);
                                     const cleanName = String(item.name || item.title || "").trim();
@@ -7461,15 +7604,16 @@ function fue({model:t, setPage:e}) {
                                         : "Mở trên Drive";
 
                                     return g.jsxs("div", {
-                                      className: `dvs-clean-lesson-row ${isSelected ? "selected" : ""}`,
+                                      className: `dvs-clean-lesson-row dvs-kind-${kind} ${isSelected ? "selected" : ""}`,
                                       style: {
                                         display: "grid",
                                         gridTemplateColumns: "minmax(0, 1fr) 115px 125px",
                                         alignItems: "center",
                                         gap: "8px",
-                                        padding: "10px 14px",
+                                        padding: "11px 14px",
                                         cursor: "pointer",
-                                        background: isSelected ? "#EFF6FF" : (idx % 2 === 0 ? "#FFFFFF" : "#FCFDFE"),
+                                        background: isSelected ? "#EFF6FF" : (kind === "folder" ? "#FFFDF5" : (idx % 2 === 0 ? "#FFFFFF" : "#FCFDFE")),
+                                        borderLeft: isSelected ? "4px solid #0D1677" : (kind === "folder" ? "4px solid #F59E0B" : (kind === "video" ? "4px solid #3B82F6" : "4px solid #10B981")),
                                         borderBottom: "1px solid #F1F5F9",
                                         transition: "background 0.12s ease"
                                       },
@@ -7478,6 +7622,7 @@ function fue({model:t, setPage:e}) {
                                           const nextStack = [...driveFolderStack, { id: item.id, name: cleanName }];
                                           loadDriveFolderLevel(activeSubUnit?.id || activeCourse.id, item.id, userEmail, nextStack);
                                         } else if (kind === "video") {
+                                          markVideoWatched(item.id);
                                           if (!activeDriveFile || activeDriveFile.id !== item.id) {
                                             flushAndSaveActiveVideoSession("switch-video");
                                             setVideoFallbackIframe(false);
@@ -7492,37 +7637,83 @@ function fue({model:t, setPage:e}) {
                                       },
                                       children: [
                                         g.jsxs("div", {
-                                          style: { display: "flex", alignItems: "center", gap: "10px", minWidth: 0 },
+                                          style: { display: "flex", alignItems: "flex-start", gap: "10px", minWidth: 0 },
                                           children: [
                                             g.jsx("span", {
                                               style: {
-                                                width: "30px",
-                                                height: "30px",
-                                                borderRadius: "8px",
+                                                width: "34px",
+                                                height: "34px",
+                                                borderRadius: "10px",
                                                 background: iconBg,
                                                 color: iconColor,
                                                 display: "flex",
                                                 alignItems: "center",
                                                 justifyContent: "center",
-                                                flexShrink: 0
+                                                flexShrink: 0,
+                                                marginTop: "1px"
                                               },
                                               children: kind === "folder"
-                                                ? g.jsx("svg", { width: 15, height: 15, viewBox: "0 0 24 24", fill: "currentColor", children: g.jsx("path", { d: "M10 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z" }) })
+                                                ? g.jsx("svg", { width: 16, height: 16, viewBox: "0 0 24 24", fill: "currentColor", children: g.jsx("path", { d: "M10 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z" }) })
                                                 : kind === "video"
-                                                  ? g.jsx("svg", { width: 15, height: 15, viewBox: "0 0 24 24", fill: "currentColor", children: g.jsx("path", { d: "M8 5v14l11-7z" }) })
-                                                  : g.jsx("svg", { width: 15, height: 15, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 2.2, children: [g.jsx("path", { d: "M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z", key: "d1" }), g.jsx("polyline", { points: "14 2 14 8 20 8", key: "d2" })] })
+                                                  ? g.jsx("svg", { width: 16, height: 16, viewBox: "0 0 24 24", fill: "currentColor", children: g.jsx("path", { d: "M8 5v14l11-7z" }) })
+                                                  : g.jsx("svg", { width: 16, height: 16, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 2.2, children: [g.jsx("path", { d: "M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z", key: "d1" }), g.jsx("polyline", { points: "14 2 14 8 20 8", key: "d2" })] })
                                             }),
-                                            g.jsx("span", {
-                                              style: {
-                                                fontSize: "13px",
-                                                fontWeight: isSelected ? 800 : 600,
-                                                color: isSelected ? "#0D1677" : "#0F172A",
-                                                whiteSpace: "nowrap",
-                                                overflow: "hidden",
-                                                textOverflow: "ellipsis"
-                                              },
-                                              title: cleanName,
-                                              children: cleanName
+                                            g.jsxs("div", {
+                                              style: { display: "flex", flexDirection: "column", gap: "3px", minWidth: 0, flex: 1 },
+                                              children: [
+                                                g.jsx("span", {
+                                                  style: {
+                                                    fontSize: "13.5px",
+                                                    lineHeight: "1.35",
+                                                    fontWeight: isSelected ? 800 : 700,
+                                                    color: isSelected ? "#0D1677" : "#0F172A",
+                                                    display: "-webkit-box",
+                                                    WebkitLineClamp: 2,
+                                                    WebkitBoxOrient: "vertical",
+                                                    whiteSpace: "normal",
+                                                    wordBreak: "break-word",
+                                                    overflow: "hidden"
+                                                  },
+                                                  title: cleanName,
+                                                  children: cleanName
+                                                }),
+                                                g.jsxs("div", {
+                                                  style: { display: "flex", alignItems: "center", gap: "6px", flexWrap: "wrap" },
+                                                  children: [
+                                                    g.jsx("span", {
+                                                      style: {
+                                                        fontSize: "10.5px",
+                                                        fontWeight: 800,
+                                                        letterSpacing: "0.02em",
+                                                        color: kind === "folder" ? "#B45309" : (kind === "video" ? "#1D4ED8" : "#047857")
+                                                      },
+                                                      children: kind === "folder" ? "📁 CHƯƠNG / CHUYÊN ĐỀ" : (kind === "video" ? "🎬 VIDEO BÀI GIẢNG" : "📄 ĐỀ THI / TÀI LIỆU PDF")
+                                                    }),
+                                                    kind === "video" && watchedVideos[item.id] && !isSelected && g.jsx("span", {
+                                                      style: {
+                                                        fontSize: "10px",
+                                                        fontWeight: 800,
+                                                        padding: "1px 6px",
+                                                        borderRadius: "99px",
+                                                        background: "#DCFCE7",
+                                                        color: "#15803D"
+                                                      },
+                                                      children: "✓ Đã xem"
+                                                    }),
+                                                    isSelected && g.jsx("span", {
+                                                      style: {
+                                                        fontSize: "10px",
+                                                        fontWeight: 800,
+                                                        padding: "1px 6px",
+                                                        borderRadius: "99px",
+                                                        background: "#DBEAFE",
+                                                        color: "#1E40AF"
+                                                      },
+                                                      children: "▶ Đang phát"
+                                                    })
+                                                  ]
+                                                })
+                                              ]
                                             })
                                           ]
                                         }),

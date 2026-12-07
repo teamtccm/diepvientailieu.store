@@ -5129,13 +5129,13 @@ function showGlobalPaymentSuccessModal({ orderCode = "", email = "", itemTitle =
                 </div>
                 <div class="mt-5 space-y-2.5">
                     <button type="button" id="dvtlGlobalStudyCourseBtn" onclick="openWebCourseStudyHubFromSuccess()" class="hidden w-full py-3 px-4 bg-[#FFA000] hover:bg-amber-400 text-slate-950 font-black text-xs sm:text-sm rounded-xl shadow-lg flex items-center justify-center gap-2 transition">
-                        <span>🎓 Vào Học Ngay Trên Điệp Viên Study</span>
+                        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10L12 5 2 10l10 5 10-5z"/><path d="M6 12.5V17c0 1.7 2.7 3 6 3s6-1.3 6-3v-4.5"/><path d="M22 10v6"/></svg><span>Vào Học Ngay Trên Điệp Viên Study</span>
                     </button>
                     <a id="dvtlGlobalDriveBtn" href="#" target="_blank" rel="noopener noreferrer" class="hidden w-full py-3.5 px-4 bg-[#059669] hover:bg-[#047857] text-white font-black text-xs sm:text-sm rounded-xl shadow-lg flex items-center justify-center gap-2 transition uppercase tracking-wider">
-                        <span>📂 MỞ ĐỀ CƯƠNG / TÀI LIỆU NGAY</span>
+                        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg><span>MỞ ĐỀ CƯƠNG / TÀI LIỆU NGAY</span>
                     </a>
                     <a id="dvtlGlobalCheckMailBtn" href="#" target="_blank" rel="noopener noreferrer" class="w-full py-2.5 px-4 bg-[#0D1677] hover:bg-[#1E40AF] text-white font-bold text-xs rounded-xl shadow flex items-center justify-center gap-2 transition">
-                        <span>📩 Kiểm Tra Email Của Tôi</span>
+                        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg><span>Kiểm Tra Email Của Tôi</span>
                     </a>
                     <button type="button" onclick="closeGlobalPaymentSuccessModal()" class="w-full py-2.5 px-4 bg-slate-100 hover:bg-slate-200 dark:bg-white/10 dark:hover:bg-white/15 text-slate-700 dark:text-slate-200 font-bold text-xs rounded-xl transition">
                         Về Màn Hình Chính
@@ -6304,7 +6304,7 @@ function renderFacultyOptions(list) {
         <span class="dvs-uni-name-text">
           ${item.name}
         </span>
-        ${isSel ? '<span class="dvs-uni-check">✓</span>' : ''}
+        ${isSel ? '<span class="dvs-uni-check"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>' : ''}
       </div>
     `;
   }).join("");
@@ -6482,4 +6482,31 @@ function toggleStudyEmbedFullscreen() {
   } else {
     setTimeout(applyUrlQueryFilters, 250);
   }
+})();
+
+
+// Sync active Signal Gold highlight on mobileBottomNav
+(function () {
+  function syncMainWebMobileBottomNav(viewId) {
+    var nav = document.getElementById("mobileBottomNav");
+    if (!nav) return;
+    nav.querySelectorAll("button[data-mob-view]").forEach(function (btn) {
+      var active = btn.getAttribute("data-mob-view") === viewId;
+      btn.classList.toggle("text-[#FFA000]", active);
+      btn.classList.toggle("bg-white/15", active);
+      btn.classList.toggle("text-white/80", !active);
+    });
+  }
+  var origSwitchView = window.switchView;
+  if (typeof origSwitchView === "function") {
+    window.switchView = function (viewName) {
+      var res = origSwitchView.apply(this, arguments);
+      syncMainWebMobileBottomNav(viewName || "home");
+      return res;
+    };
+  }
+  document.addEventListener("DOMContentLoaded", function () {
+    var hash = (window.location.hash || "").replace("#", "") || "home";
+    syncMainWebMobileBottomNav(hash);
+  });
 })();

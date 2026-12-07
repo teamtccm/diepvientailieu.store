@@ -1,3 +1,4 @@
+window.__DVS_IS_WEB_PWA__ = true;
 // Điệp Viên Study — Full Standalone Desktop Web/PWA Runtime Engine v16.3
 window.folderUrlWithAuth = function (rawUrl, emailStr) {
   const base = String(rawUrl || "").trim();
@@ -155,7 +156,7 @@ window.folderUrlWithAuth = function (rawUrl, emailStr) {
         matched.map(m => `- ${m}`).join("\n") +
         `\n\n**Ghi chú ôn thi:** Bạn hãy rà soát lại các mốc công thức/khái niệm vừa nêu và làm thêm bài tập ví dụ để nhớ sâu hơn.`;
     } else if (summary) {
-      answer = `### Trọng tâm hỗ trợ: ${lesson || title}\n\n${summary.slice(0, 900)}\n\n💡 *Mẹo ôn tập:* Hãy ghi thêm từ khóa hoặc công thức vào khung **Ghi chú cá nhân** bên cạnh để AI trích xuất chính xác hơn.`;
+      answer = `### Trọng tâm hỗ trợ: ${lesson || title}\n\n${summary.slice(0, 900)}\n\n**Gợi ý ôn tập:** Hãy ghi thêm từ khóa hoặc công thức vào khung **Ghi chú cá nhân** bên cạnh để AI trích xuất chính xác hơn.`;
     } else {
       answer = `### Trợ lý Điệp Viên Study — ${lesson || title}\n\n` +
         `Hiện chưa có đoạn chép lời dài cho câu hỏi **"${q}"**. Bạn có thể:\n` +
@@ -820,27 +821,98 @@ window.folderUrlWithAuth = function (rawUrl, emailStr) {
     };
   }
 
-  // Mobile Responsive Top Bar & Slide-over Sidebar Drawer for Phone Viewports
+  // Mobile Responsive Top Bar, Bottom Thumb Dock & Slide-over Drawer (100% Custom Vector Icons)
+  function navigateStudyPage(pageKey) {
+    document.body.classList.remove("dvs-mobile-menu-open");
+    if (typeof window.__dvsSetPage === "function") {
+      window.__dvsSetPage(pageKey);
+      return;
+    }
+    const labelMap = {
+      home: "trang chủ",
+      watch: "khóa học",
+      notes: "ghi chú",
+      pdfword: "chuyển pdf",
+      translate: "phiên dịch",
+      file: "dịch file",
+      typing: "luyện gõ",
+      shadowing: "shadowing",
+      settings: "cài đặt"
+    };
+    const kw = labelMap[pageKey] || pageKey;
+    document.querySelectorAll("aside.sidebar button.nav-item").forEach((b) => {
+      if ((b.textContent || "").trim().toLowerCase().includes(kw)) b.click();
+    });
+  }
+
   function initMobileDrawerUI() {
     if (document.getElementById("dvsMobileTopBar")) return;
-    const bar = document.createElement("div");
+    const bar = document.createElement("header");
     bar.id = "dvsMobileTopBar";
     bar.innerHTML =
-      '<button type="button" id="dvsMobileMenuBtn" aria-label="Mở menu">☰ Menu</button>' +
-      '<div style="display:flex;align-items:center;gap:8px;font-weight:900;font-size:15px;">' +
-        '<img src="./icon-192.png" alt="Study" style="width:26px;height:26px;border-radius:7px;" onerror="this.style.display=\'none\'">' +
-        '<span>Điệp Viên Study</span>' +
+      '<a href="../" class="dvs-mtop-back" aria-label="Về trang chủ Web">' +
+        '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>' +
+        '<span>Web</span>' +
+      '</a>' +
+      '<div class="dvs-mtop-brand">' +
+        '<img src="./icon-192.png" alt="Điệp Viên Study" onerror="this.style.display=\'none\'">' +
+        '<div class="dvs-mtop-brand-text">' +
+          '<strong>ĐIỆP VIÊN STUDY</strong>' +
+          '<small>KHÔNG GIAN HỌC TẬP AI</small>' +
+        '</div>' +
       '</div>' +
-      '<a href="../" style="color:#FDE68A;font-weight:800;font-size:12px;text-decoration:none;background:rgba(255,255,255,0.12);padding:7px 11px;border-radius:9px;white-space:nowrap;">Trở lại</a>';
+      '<button type="button" id="dvsMobileMenuBtn" aria-label="Mở danh mục công cụ">' +
+        '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"></line><line x1="4" y1="12" x2="20" y2="12"></line><line x1="10" y1="17" x2="20" y2="17"></line></svg>' +
+        '<span>Công cụ</span>' +
+      '</button>';
+
     const backdrop = document.createElement("div");
     backdrop.id = "dvsMobileBackdrop";
     backdrop.onclick = () => document.body.classList.remove("dvs-mobile-menu-open");
+
+    const bottomNav = document.createElement("nav");
+    bottomNav.id = "dvsMobileBottomNav";
+    bottomNav.setAttribute("aria-label", "Điều hướng nhanh trên điện thoại");
+    bottomNav.innerHTML =
+      '<button type="button" data-dvs-nav="home" class="dvs-mnav-item active">' +
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5.5v-6h-5v6H4a1 1 0 0 1-1-1v-9.5z"></path></svg>' +
+        '<span>Trang chủ</span>' +
+      '</button>' +
+      '<button type="button" data-dvs-nav="watch" class="dvs-mnav-item">' +
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10L12 5 2 10l10 5 10-5z"></path><path d="M6 12.5V17c0 1.7 2.7 3 6 3s6-1.3 6-3v-4.5"></path><path d="M22 10v6"></path></svg>' +
+        '<span>Khóa học</span>' +
+      '</button>' +
+      '<button type="button" data-dvs-nav="notes" class="dvs-mnav-item">' +
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="8" y1="13" x2="16" y2="13"></line><line x1="8" y1="17" x2="13" y2="17"></line></svg>' +
+        '<span>Ghi chú</span>' +
+      '</button>' +
+      '<button type="button" data-dvs-nav="pdfword" class="dvs-mnav-item">' +
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 22h14a2 2 0 0 0 2-2V7l-5-5H6a2 2 0 0 0-2 2v4"></path><path d="M14 2v4a2 2 0 0 0 2 2h4"></path><path d="M2 15h10"></path><path d="m9 18 3-3-3-3"></path></svg>' +
+        '<span>PDF Word</span>' +
+      '</button>' +
+      '<button type="button" data-dvs-nav="drawer" class="dvs-mnav-item">' +
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"></rect><rect x="14" y="3" width="7" height="7" rx="1.5"></rect><rect x="3" y="14" width="7" height="7" rx="1.5"></rect><rect x="14" y="14" width="7" height="7" rx="1.5"></rect></svg>' +
+        '<span>Tiện ích</span>' +
+      '</button>';
+
     document.body.appendChild(bar);
     document.body.appendChild(backdrop);
+    document.body.appendChild(bottomNav);
 
     document.getElementById("dvsMobileMenuBtn").onclick = () => {
       document.body.classList.toggle("dvs-mobile-menu-open");
     };
+
+    bottomNav.querySelectorAll("button[data-dvs-nav]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const target = btn.getAttribute("data-dvs-nav");
+        if (target === "drawer") {
+          document.body.classList.toggle("dvs-mobile-menu-open");
+        } else {
+          navigateStudyPage(target);
+        }
+      });
+    });
 
     document.addEventListener("click", (ev) => {
       if (window.innerWidth <= 768 && ev.target && ev.target.closest && ev.target.closest("aside.sidebar button, aside.sidebar a, aside.sidebar [role='button']")) {
@@ -863,10 +935,24 @@ window.folderUrlWithAuth = function (rawUrl, emailStr) {
         const backBtn = document.createElement("a");
         backBtn.id = "dvsDesktopBackToWebBtn";
         backBtn.href = "../";
-        backBtn.textContent = "← Trở lại";
-        backBtn.style.cssText = "display:block;margin:8px 14px 12px;padding:9px 12px;border-radius:11px;background:#0D1677;color:#fff;font-weight:800;font-size:12px;text-align:center;text-decoration:none;box-shadow:0 4px 12px rgba(13,22,119,0.2);";
+        backBtn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:6px;"><polyline points="15 18 9 12 15 6"></polyline></svg>Về Trang Chủ Web';
+        backBtn.style.cssText = "display:flex;align-items:center;justify-content:center;margin:8px 14px 12px;padding:9px 12px;border-radius:11px;background:#0D1677;color:#fff;font-weight:800;font-size:12px;text-align:center;text-decoration:none;box-shadow:0 4px 12px rgba(13,22,119,0.2);";
         side.appendChild(backBtn);
       }
+      // Đồng bộ trạng thái active cho thanh Bottom Navigation & ẩn thanh dưới khi đang mở Phòng Học Video
+      const inClassroom = Boolean(document.querySelector(".dvs-course-player-wrap"));
+      document.body.classList.toggle("dvs-in-classroom", inClassroom);
+      const activeSideBtn = document.querySelector("aside.sidebar .nav-item.active");
+      const activeTxt = (activeSideBtn ? activeSideBtn.textContent : "").trim().toLowerCase();
+      let activeKey = "drawer";
+      if (activeTxt.includes("trang chủ")) activeKey = "home";
+      else if (activeTxt.includes("khóa học")) activeKey = "watch";
+      else if (activeTxt.includes("ghi chú")) activeKey = "notes";
+      else if (activeTxt.includes("pdf")) activeKey = "pdfword";
+      document.querySelectorAll("#dvsMobileBottomNav .dvs-mnav-item").forEach((b) => {
+        const k = b.getAttribute("data-dvs-nav");
+        b.classList.toggle("active", k === activeKey);
+      });
       document.querySelectorAll(".main-stage div").forEach(el => {
         if (el.children.length === 3) {
           const t = el.textContent || "";

@@ -7153,8 +7153,8 @@ function fue({model:t, setPage:e}) {
                   /* 1. TRÌNH PHÁT VIDEO KẾT NỐI TRỰC TIẾP GOOGLE DRIVE CẤP QUYỀN */
                   g.jsxs("section", {
                     ref: playerCardRef,
-                    className: "glass-card strong dvs-clean-video-card",
-                    style: { padding: "14px 16px", display: "flex", flexDirection: "column", gap: "10px" },
+                    className: `glass-card strong dvs-clean-video-card ${(activeDriveFile && getDriveItemKind(activeDriveFile) === "video") ? "has-active-video" : "is-idle-prompt"}`,
+                    style: { padding: "12px 14px", display: "flex", flexDirection: "column", gap: "8px" },
                     children: [
                       g.jsxs("div", {
                         style: { display: "flex", alignItems: "center", justifyContent: "space-between", gap: "10px", flexWrap: "wrap" },
@@ -7206,14 +7206,14 @@ function fue({model:t, setPage:e}) {
                                   color: activeDriveFile ? "#166534" : "#1E40AF",
                                   flexShrink: 0
                                 },
-                                children: activeDriveFile ? (isVideoPlaying ? "Đang phát từ Drive" : "Đang tạm dừng") : "Chọn bài giảng bên dưới"
+                                children: (activeDriveFile && getDriveItemKind(activeDriveFile) === "video") ? (isVideoPlaying ? "Đang phát Drive" : "Sẵn sàng phát") : "Chọn bài bên dưới"
                               })
                             ]
                           })
                         ]
                       }),
 
-                      g.jsx("div", {
+                      (activeDriveFile && getDriveItemKind(activeDriveFile) === "video") && g.jsx("div", {
                         className: "dvs-direct-video-frame",
                         style: {
                           width: "100%",
@@ -7544,38 +7544,10 @@ function fue({model:t, setPage:e}) {
                         });
                       })(),
 
-                      /* Thanh đường dẫn thư mục (chỉ hiện khi đi sâu vào chuyên đề con) */
+                      /* Thanh đường dẫn thư mục gọn 1 dòng: Nút Quay lại bên trái + Tên mục đang mở bên phải */
                       driveFolderStack.length > 1 && g.jsxs("div", {
-                        className: "dvs-drive-breadcrumbs",
+                        className: "dvs-drive-breadcrumbs dvs-compact-crumb-row",
                         children: [
-                          g.jsxs("div", {
-                            className: "dvs-crumb-path-list",
-                            children: [
-                              g.jsx("span", {
-                                className: "dvs-crumb-root-ico",
-                                children: g.jsx("svg", { width: 14, height: 14, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 2.2, children: g.jsx("path", { d: "M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" }) })
-                              }),
-                              driveFolderStack.map((crumb, cIdx) => {
-                                const isLast = cIdx === driveFolderStack.length - 1;
-                                return g.jsxs(E.Fragment, {
-                                  children: [
-                                    cIdx > 0 && g.jsx("svg", { width: 12, height: 12, viewBox: "0 0 24 24", fill: "none", stroke: "#94A3B8", strokeWidth: 2.4, children: g.jsx("polyline", { points: "9 18 15 12 9 6" }) }),
-                                    g.jsx("button", {
-                                      type: "button",
-                                      disabled: isLast,
-                                      className: `dvs-crumb-chip ${isLast ? "current" : ""}`,
-                                      onClick: () => {
-                                        const nextStack = driveFolderStack.slice(0, cIdx + 1);
-                                        setChaptersExpanded(false);
-                                        loadDriveFolderLevel(activeSubUnit?.id || activeCourse.id, crumb.id, userEmail, nextStack);
-                                      },
-                                      children: crumb.name
-                                    })
-                                  ]
-                                }, `${crumb.id}-${cIdx}`);
-                              })
-                            ]
-                          }),
                           g.jsxs("button", {
                             type: "button",
                             className: "dvs-crumb-up-btn",
@@ -7586,8 +7558,16 @@ function fue({model:t, setPage:e}) {
                               loadDriveFolderLevel(activeSubUnit?.id || activeCourse.id, parentCrumb.id, userEmail, prevStack);
                             },
                             children: [
-                              g.jsxs("svg", { width: 13, height: 13, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 2.3, strokeLinecap: "round", strokeLinejoin: "round", children: [g.jsx("polyline", { points: "9 14 4 9 9 4" }), g.jsx("path", { d: "M20 20v-7a4 4 0 0 0-4-4H4" })] }),
+                              g.jsx("svg", { width: 14, height: 14, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 2.5, strokeLinecap: "round", strokeLinejoin: "round", children: g.jsx("polyline", { points: "15 18 9 12 15 6" }) }),
                               g.jsx("span", { children: "Quay lại" })
+                            ]
+                          }),
+                          g.jsxs("div", {
+                            className: "dvs-crumb-current-label",
+                            title: driveFolderStack.map(x => x.name).join(" › "),
+                            children: [
+                              g.jsx("svg", { width: 14, height: 14, viewBox: "0 0 24 24", fill: "none", stroke: "#0D1677", strokeWidth: 2.2, style: { flexShrink: 0 }, children: g.jsx("path", { d: "M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" }) }),
+                              g.jsx("span", { children: driveFolderStack[driveFolderStack.length - 1]?.name || "" })
                             ]
                           })
                         ]
@@ -7758,75 +7738,87 @@ function fue({model:t, setPage:e}) {
                                 });
                               }
 
+                              const onlyFoldersHere = videoItems.length === 0 && folderItems.length > 0;
+                              const showChaptersList = onlyFoldersHere || chaptersExpanded;
+
                               return g.jsxs("div", {
                                 className: "dvs-lessons-tab-stack",
                                 children: [
-                                  /* 1. Thanh Chuyên đề rút gọn */
-                                  folderItems.length > 0 && g.jsxs("div", {
-                                    className: "dvs-collapsible-box",
+                                  /* 1. Khi đã có video trong mục -> thu gọn Chuyên đề thành 1 thanh gọn; khi mục gốc chỉ có Chuyên đề -> mở sẵn danh sách để học viên bấm chọn luôn không mất thêm 1 bước */
+                                  folderItems.length > 0 && (
+                                    onlyFoldersHere
+                                      ? g.jsxs("div", {
+                                          className: "dvs-curriculum-group dvs-group-folder",
+                                          children: [
+                                            g.jsxs("div", {
+                                              className: "dvs-curriculum-group-header",
+                                              children: [
+                                                g.jsx("span", { className: "dvs-curriculum-group-title", children: "CHỌN CHUYÊN ĐỀ / LỘ TRÌNH HỌC" }),
+                                                g.jsx("span", { className: "dvs-curriculum-group-count", children: `${folderItems.length} mục` })
+                                              ]
+                                            }),
+                                            g.jsx("div", {
+                                              className: "dvs-curriculum-group-list",
+                                              children: folderItems.map((it, idx) => renderItemRow(it, "folder", idx))
+                                            })
+                                          ]
+                                        })
+                                      : g.jsxs("div", {
+                                          className: "dvs-collapsible-box",
+                                          children: [
+                                            g.jsxs("button", {
+                                              type: "button",
+                                              className: `dvs-collapsible-trigger chapters-toggle ${showChaptersList ? "open" : ""}`,
+                                              onClick: () => setChaptersExpanded(v => !v),
+                                              children: [
+                                                g.jsxs("span", {
+                                                  className: "dvs-collapsible-left",
+                                                  children: [
+                                                    g.jsx("svg", { width: 16, height: 16, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 2.2, children: g.jsx("path", { d: "M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" }) }),
+                                                    g.jsxs("span", {
+                                                      className: "dvs-collapsible-title",
+                                                      children: [
+                                                        "Chuyên đề con khác ",
+                                                        g.jsx("strong", { children: `(${folderItems.length} mục)` })
+                                                      ]
+                                                    })
+                                                  ]
+                                                }),
+                                                g.jsxs("span", {
+                                                  className: "dvs-collapsible-right-pill",
+                                                  children: [
+                                                    g.jsx("span", { children: showChaptersList ? "Thu gọn" : "Mở xem" }),
+                                                    g.jsx("svg", { width: 13, height: 13, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 2.5, style: { transform: showChaptersList ? "rotate(180deg)" : "none", transition: "transform 0.16s ease" }, children: g.jsx("polyline", { points: "6 9 12 15 18 9" }) })
+                                                  ]
+                                                })
+                                              ]
+                                            }),
+                                            showChaptersList && g.jsx("div", {
+                                              className: "dvs-curriculum-group-list",
+                                              style: { marginTop: "8px" },
+                                              children: folderItems.map((it, idx) => renderItemRow(it, "folder", idx))
+                                            })
+                                          ]
+                                        })
+                                  ),
+
+                                  /* 2. Danh sách Bài giảng Video hiện trực diện ngay khi mở vào chuyên đề có video */
+                                  videoItems.length > 0 && g.jsxs("div", {
+                                    className: "dvs-curriculum-group dvs-group-video",
                                     children: [
-                                      g.jsxs("button", {
-                                        type: "button",
-                                        className: `dvs-collapsible-trigger chapters-toggle ${chaptersExpanded ? "open" : ""}`,
-                                        onClick: () => setChaptersExpanded(v => !v),
+                                      g.jsxs("div", {
+                                        className: "dvs-curriculum-group-header",
                                         children: [
-                                          g.jsxs("span", {
-                                            className: "dvs-collapsible-left",
-                                            children: [
-                                              g.jsx("svg", { width: 16, height: 16, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 2.2, children: g.jsx("path", { d: "M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" }) }),
-                                              g.jsxs("span", {
-                                                className: "dvs-collapsible-title",
-                                                children: [
-                                                  "Chuyên đề & Chương học ",
-                                                  g.jsx("strong", { children: `(${folderItems.length} chuyên đề)` })
-                                                ]
-                                              })
-                                            ]
-                                          }),
-                                          g.jsxs("span", {
-                                            className: "dvs-collapsible-right-pill",
-                                            children: [
-                                              g.jsx("span", { children: chaptersExpanded ? "Thu gọn" : "Chọn chuyên đề" }),
-                                              g.jsx("svg", { width: 13, height: 13, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 2.5, style: { transform: chaptersExpanded ? "rotate(180deg)" : "none", transition: "transform 0.16s ease" }, children: g.jsx("polyline", { points: "6 9 12 15 18 9" }) })
-                                            ]
-                                          })
+                                          g.jsx("span", { className: "dvs-curriculum-group-title", children: "DANH SÁCH BÀI GIẢNG VIDEO" }),
+                                          g.jsx("span", { className: "dvs-curriculum-group-count", children: `${videoItems.length} bài` })
                                         ]
                                       }),
-                                      chaptersExpanded && g.jsx("div", {
+                                      g.jsx("div", {
                                         className: "dvs-curriculum-group-list",
-                                        style: { marginTop: "8px" },
-                                        children: folderItems.map((it, idx) => renderItemRow(it, "folder", idx))
+                                        children: videoItems.map((it, idx) => renderItemRow(it, "video", idx))
                                       })
                                     ]
-                                  }),
-
-                                  /* 2. Danh sách Bài giảng Video hiện trực diện */
-                                  videoItems.length > 0
-                                    ? g.jsxs("div", {
-                                        className: "dvs-curriculum-group dvs-group-video",
-                                        children: [
-                                          g.jsxs("div", {
-                                            className: "dvs-curriculum-group-header",
-                                            children: [
-                                              g.jsx("span", { className: "dvs-curriculum-group-title", children: "DANH SÁCH BÀI GIẢNG VIDEO" }),
-                                              g.jsx("span", { className: "dvs-curriculum-group-count", children: `${videoItems.length} bài` })
-                                            ]
-                                          }),
-                                          g.jsx("div", {
-                                            className: "dvs-curriculum-group-list",
-                                            children: videoItems.map((it, idx) => renderItemRow(it, "video", idx))
-                                          })
-                                        ]
-                                      })
-                                    : (!chaptersExpanded && g.jsxs("div", {
-                                        className: "dvs-lessons-empty-state",
-                                        style: { cursor: "pointer" },
-                                        onClick: () => setChaptersExpanded(true),
-                                        children: [
-                                          "Bài giảng của môn này được chia theo từng chuyên đề. ",
-                                          g.jsx("strong", { style: { color: "#0D1677", textDecoration: "underline" }, children: "Bấm vào đây để mở danh sách chuyên đề" })
-                                        ]
-                                      }))
+                                  })
                                 ]
                               });
                             })()

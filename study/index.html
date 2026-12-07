@@ -22,9 +22,9 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800;900&family=Plus+Jakarta+Sans:wght@600;700;800;900&display=swap" rel="stylesheet">
-    <script src="./tauri-shim.js?v=17.4"></script>
-    <script type="module" crossorigin src="./assets/index-SSdWYvRZ.js?v=17.4"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-si95EOa3.css?v=17.4">
+    <script src="./tauri-shim.js?v=17.5"></script>
+    <script type="module" crossorigin src="./assets/index-SSdWYvRZ.js?v=17.5"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-si95EOa3.css?v=17.5">
     <style id="dvs-mobile-responsive">
       /* =========================================================================
          1. UNIFIED BRAND PALETTE (ĐỒNG BỘ 100% VỚI WEBSITE ĐIỆP VIÊN TÀI LIỆU)
@@ -1455,6 +1455,156 @@
         .dvs-3subj-top-row strong { font-size: 11.5px; }
         .dvs-3subj-ico { width: 20px; height: 20px; }
         .dvs-3subj-ico svg { width: 13px; height: 13px; }
+      }
+
+
+      /* =========================================================================
+         5. V17.5 AUDIT POLISH: ALIGNED FILTERS, COMPACT IDLE VIDEO BAR,
+            SHADOWING STACK, HOME ORB HIDE, MODAL Z-INDEX & SIDEBAR WIDTH
+         ========================================================================= */
+      /* Desktop Sidebar: mở rộng nhẹ lên 254px để nút Đăng nhập tài khoản hiển thị trọn vẹn chữ */
+      @media (min-width: 769px) {
+        aside.sidebar:not(.sidebar-collapsed),
+        aside.glass-sidebar:not(.sidebar-collapsed) {
+          width: 254px !important;
+        }
+      }
+
+      /* Modals luôn nổi trên cả TopBar (9990) và BottomNav (9988) trên điện thoại */
+      .dvs-unlock-modal-backdrop,
+      .modal-backdrop,
+      .dvs-pricing-modal-backdrop,
+      .dialog-backdrop {
+        z-index: 10050 !important;
+      }
+
+      /* Khung Video khi chưa chọn bài (is-idle-prompt): thu gọn thành thanh 1 dòng thanh lịch, không chiếm nửa màn hình, không sticky che danh sách */
+      .glass-card.strong.dvs-clean-video-card.is-idle-prompt,
+      .dvs-clean-video-card.is-idle-prompt {
+        position: relative !important;
+        top: auto !important;
+        padding: 10px 14px !important;
+        border-radius: 12px !important;
+        box-shadow: 0 4px 12px rgba(3, 8, 30, 0.14) !important;
+      }
+
+      /* Thanh Breadcrumb 1 dòng gọn gàng */
+      .dvs-drive-breadcrumbs.dvs-compact-crumb-row {
+        display: flex !important;
+        flex-direction: row !important;
+        align-items: center !important;
+        justify-content: flex-start !important;
+        flex-wrap: nowrap !important;
+        gap: 10px !important;
+        padding: 7px 10px !important;
+        border-radius: 11px !important;
+        background: #F8FAFC !important;
+        border: 1px solid #E2E8F0 !important;
+      }
+      .dvs-compact-crumb-row .dvs-crumb-up-btn {
+        height: 30px !important;
+        padding: 0 10px !important;
+        border-radius: 8px !important;
+        background: #0D1677 !important;
+        border: none !important;
+        color: #FFFFFF !important;
+        font-size: 11.5px !important;
+        font-weight: 800 !important;
+        flex-shrink: 0 !important;
+      }
+      .dvs-compact-crumb-row .dvs-crumb-current-label {
+        display: flex !important;
+        align-items: center !important;
+        gap: 6px !important;
+        min-width: 0 !important;
+        flex: 1 !important;
+        font-size: 12.5px !important;
+        font-weight: 800 !important;
+        color: #0F172A !important;
+      }
+      .dvs-compact-crumb-row .dvs-crumb-current-label span {
+        overflow: hidden !important;
+        text-overflow: ellipsis !important;
+        white-space: nowrap !important;
+      }
+
+      @media (max-width: 768px) {
+        /* 1. Fix lệch 3 ô lọc Khóa Học (ghi đè align-items: end !important của CSS gốc) */
+        .dvs-decuong-filters-grid {
+          display: flex !important;
+          flex-direction: column !important;
+          align-items: stretch !important;
+          gap: 10px !important;
+          width: 100% !important;
+        }
+        .dvs-decuong-filters-grid > * {
+          width: 100% !important;
+          max-width: 100% !important;
+          min-width: 0 !important;
+          margin: 0 !important;
+        }
+
+        /* 2. Trang chủ Mobile: ẩn vòng tròn lớn .dvs-web-orb-visual chiếm chỗ + chấm xanh trạng thái nổi bật */
+        .home-wrap .start-visual,
+        .home-wrap .dvs-web-orb-visual {
+          display: none !important;
+        }
+        .home-wrap .page-header .status-dot.ready {
+          background: #10B981 !important;
+          box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.28) !important;
+        }
+
+        /* 3. Luyện đọc Shadowing Mobile: xếp dọc ô dán link YouTube + các nút bấm + 3 bước hướng dẫn 1 cột thoáng đãng */
+        form:has(> .dvs-sh-url-box) {
+          display: flex !important;
+          flex-direction: column !important;
+          align-items: stretch !important;
+          flex-wrap: nowrap !important;
+          gap: 8px !important;
+          width: 100% !important;
+        }
+        form:has(> .dvs-sh-url-box) > .dvs-sh-url-box {
+          width: 100% !important;
+          min-width: 0 !important;
+          flex: none !important;
+        }
+        form:has(> .dvs-sh-url-box) > button {
+          width: 100% !important;
+          min-height: 44px !important;
+          justify-content: center !important;
+        }
+        form:has(> .dvs-sh-url-box) + div {
+          display: flex !important;
+          flex-direction: column !important;
+          grid-template-columns: 1fr !important;
+          gap: 10px !important;
+          width: 100% !important;
+        }
+
+        /* 4. Ghi chú Mobile: cho phép thanh công cụ trong trình xem ghi chú xuống dòng gọn, không tràn nút sang phải */
+        .note-content-heading {
+          flex-wrap: wrap !important;
+          gap: 8px !important;
+        }
+        .note-content-actions {
+          flex-wrap: wrap !important;
+        }
+
+        /* 5. Modal VietQR Mobile: khoảng đệm thoáng, chữ placeholder không bị cắt */
+        .dvs-qr-instant-modal {
+          max-height: 90dvh !important;
+          overflow-y: auto !important;
+          padding: 16px 14px 20px !important;
+        }
+        .dvs-qr-mini-field input::placeholder {
+          font-size: 13.5px !important;
+        }
+        .dvs-clean-video-card.is-idle-prompt {
+          margin: 8px 8px 0 !important;
+          width: calc(100% - 16px) !important;
+          max-width: calc(100% - 16px) !important;
+          border-radius: 12px !important;
+        }
       }
 
     </style>

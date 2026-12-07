@@ -6389,9 +6389,6 @@ function fue({model:t, setPage:e}) {
   const [isGeneratingSummary, setIsGeneratingSummary] = E.useState(false);
   const [videoFallbackIframe, setVideoFallbackIframe] = E.useState(false);
   const [mobileClassroomTab, setMobileClassroomTab] = E.useState("lessons");
-  const [isDemoPreview, setIsDemoPreview] = E.useState(() => {
-    try { return new URLSearchParams(window.location.search).get("demo") === "1"; } catch { return false; }
-  });
   const [chaptersExpanded, setChaptersExpanded] = E.useState(false);
   const [subUnitsExpanded, setSubUnitsExpanded] = E.useState(false);
   const [inlineAiInput, setInlineAiInput] = E.useState("");
@@ -6529,9 +6526,7 @@ function fue({model:t, setPage:e}) {
     } else {
       setAccountEmailInput("");
       setUnlockedMap({});
-      if (!isDemoPreview) {
-        setViewMode(prev => (prev === "player" ? "catalog" : prev));
-      }
+      setViewMode(prev => (prev === "player" ? "catalog" : prev));
     }
   }, [verifiedGoogleAccount?.email, syncAccountAndDeviceLock]);
 
@@ -6543,84 +6538,6 @@ function fue({model:t, setPage:e}) {
     if (unlockedMap.ALL || unlockedMap["ALL-COURSES-399K"] || unlockedMap[courseId]) return true;
     return false;
   };
-
-  const DEMO_CLASSROOM_DATA = E.useMemo(() => ({
-    "K69-TOAN-DUC": [
-      { id: "fd-demo-toan-c1", name: "Chương 01 — Hàm Số & Đồ Thị Vận Dụng Cao", itemKind: "folder", isFolder: true },
-      { id: "fd-demo-toan-c2", name: "Chương 02 — Nguyên Hàm, Tích Phân & Ứng Dụng", itemKind: "folder", isFolder: true },
-      { id: "fd-demo-toan-c3", name: "Chương 03 — Hình Học Không Gian Oxyz Thực Chiến", itemKind: "folder", isFolder: true },
-      { id: "vid-demo-toan-01", name: "Bài 01: Xét tính đơn điệu & Cực trị hàm hợp giải nhanh 30s", itemKind: "video", mimeType: "video/mp4", localSrc: "./sample_lecture.mp4" },
-      { id: "vid-demo-toan-02", name: "Bài 02: Kỹ thuật ghép trục & Biện luận tương giao đồ thị", itemKind: "video", mimeType: "video/mp4", localSrc: "./sample_lecture.mp4" },
-      { id: "vid-demo-toan-03", name: "Bài 03: Tối ưu hóa thực tế ứng dụng đạo hàm chương trình mới", itemKind: "video", mimeType: "video/mp4", localSrc: "./sample_lecture.mp4" },
-      { id: "doc-demo-toan-pdf1", name: "Sổ tay Công thức Giải nhanh Toán 12 — Thầy Đỗ Văn Đức.pdf", itemKind: "document", mimeType: "application/pdf", url: "./Huong_Dan_Cai_Dat_App_Diep_Vien_Study.pdf" },
-      { id: "doc-demo-toan-pdf2", name: "Bộ 20 Đề Thực Chiến Môn Toán Chuẩn Cấu Trúc Mới.pdf", itemKind: "document", mimeType: "application/pdf", url: "./Huong_Dan_Cai_Dat_App_Diep_Vien_Study.pdf" }
-    ],
-    "K69-LY-BIEN": [
-      { id: "fd-demo-ly-c1", name: "Chuyên đề 01 — Vật Lý Nhiệt & Khí Lý Tưởng 12", itemKind: "folder", isFolder: true },
-      { id: "fd-demo-ly-c2", name: "Chuyên đề 02 — Từ Trường & Cảm Ứng Điện Từ", itemKind: "folder", isFolder: true },
-      { id: "vid-demo-ly-01", name: "Bài 01: Nội năng & Định luật I Nhiệt động lực học trọng tâm", itemKind: "video", mimeType: "video/mp4", localSrc: "./sample_lecture.mp4" },
-      { id: "vid-demo-ly-02", name: "Bài 02: Phương trình trạng thái khí lý tưởng & Đồ thị đẳng quá trình", itemKind: "video", mimeType: "video/mp4", localSrc: "./sample_lecture.mp4" },
-      { id: "doc-demo-ly-pdf1", name: "Tuyển tập Bài toán Đúng/Sai & Trả lời ngắn Vật Lý 12 — Thầy Chu Văn Biên.pdf", itemKind: "document", mimeType: "application/pdf", url: "./Huong_Dan_Cai_Dat_App_Diep_Vien_Study.pdf" }
-    ],
-    "K69-SINH-NGHE": [
-      { id: "fd-demo-sinh-c1", name: "Chuyên đề 01 — Cơ Chế Di Truyền & Biến Dị Cấp Phân Tử", itemKind: "folder", isFolder: true },
-      { id: "fd-demo-sinh-c2", name: "Chuyên đề 02 — Quy Luật Di Truyền & Di Truyền Học Quần Thể", itemKind: "folder", isFolder: true },
-      { id: "vid-demo-sinh-01", name: "Bài 01: Tái bản DNA, Phiên mã & Dịch mã giải nhanh sơ đồ", itemKind: "video", mimeType: "video/mp4", localSrc: "./sample_lecture.mp4" },
-      { id: "vid-demo-sinh-02", name: "Bài 02: Điều hòa biểu hiện gen Operon Lac & Đột biến gen", itemKind: "video", mimeType: "video/mp4", localSrc: "./sample_lecture.mp4" },
-      { id: "doc-demo-sinh-pdf1", name: "Phác đồ Tư duy Sinh Học 12 Toàn diện — Thầy Phan Khắc Nghệ.pdf", itemKind: "document", mimeType: "application/pdf", url: "./Huong_Dan_Cai_Dat_App_Diep_Vien_Study.pdf" }
-    ],
-    "fd-demo-toan-c1": [
-      { id: "vid-demo-c1-1", name: "Bài 1.1: Xét tính đơn điệu hàm ẩn & Đạo hàm cấp cao", itemKind: "video", mimeType: "video/mp4", localSrc: "./sample_lecture.mp4" },
-      { id: "vid-demo-c1-2", name: "Bài 1.2: Cực trị hàm trị tuyệt đối & phép biến đổi đồ thị", itemKind: "video", mimeType: "video/mp4", localSrc: "./sample_lecture.mp4" },
-      { id: "doc-demo-c1-pdf", name: "Bài tập rèn luyện Chương 01 — 60 Câu Chọn Lọc Có Giải.pdf", itemKind: "document", mimeType: "application/pdf", url: "./Huong_Dan_Cai_Dat_App_Diep_Vien_Study.pdf" }
-    ],
-    "fd-demo-toan-c2": [
-      { id: "vid-demo-c2-1", name: "Bài 2.1: Vi phân & Đổi biến số tích phân hàm lượng giác", itemKind: "video", mimeType: "video/mp4", localSrc: "./sample_lecture.mp4" },
-      { id: "doc-demo-c2-pdf", name: "Phiếu bài tập Chương 02 — Ứng dụng tích phân diện tích & thể tích.pdf", itemKind: "document", mimeType: "application/pdf", url: "./Huong_Dan_Cai_Dat_App_Diep_Vien_Study.pdf" }
-    ],
-    "fd-demo-toan-c3": [
-      { id: "vid-demo-c3-1", name: "Bài 3.1: Phương trình mặt phẳng, đường thẳng & mặt cầu Oxyz", itemKind: "video", mimeType: "video/mp4", localSrc: "./sample_lecture.mp4" }
-    ],
-    "fd-demo-ly-c1": [
-      { id: "vid-demo-ly-c1-1", name: "Bài 1.1: Nhiệt dung riêng & Nhiệt nóng chảy riêng thực nghiệm", itemKind: "video", mimeType: "video/mp4", localSrc: "./sample_lecture.mp4" }
-    ],
-    "fd-demo-ly-c2": [
-      { id: "vid-demo-ly-c2-1", name: "Bài 2.1: Lực từ, Cảm ứng từ & Định luật Faraday - Lenz", itemKind: "video", mimeType: "video/mp4", localSrc: "./sample_lecture.mp4" }
-    ],
-    "fd-demo-sinh-c1": [
-      { id: "vid-demo-sinh-c1-1", name: "Bài 1.1: Phân tích câu hỏi vận dụng cao Cơ chế phân tử", itemKind: "video", mimeType: "video/mp4", localSrc: "./sample_lecture.mp4" }
-    ],
-    "fd-demo-sinh-c2": [
-      { id: "vid-demo-sinh-c2-1", name: "Bài 2.1: Quy luật Mendel, Liên kết gen & Hoán vị gen", itemKind: "video", mimeType: "video/mp4", localSrc: "./sample_lecture.mp4" }
-    ]
-  }), []);
-
-  const enterDemoClassroom = E.useCallback(() => {
-    const sampleCourse = DVS_COURSES_DB.find(c => c.id === "C199-KHTN1") || DVS_COURSES_DB[1] || DVS_COURSES_DB[0];
-    setIsDemoPreview(true);
-    setActiveCourseId(sampleCourse.id);
-    setSelectedSubUnitId("K69-TOAN-DUC");
-    const firstLesson = sampleCourse.modules?.[0]?.lessons?.[0];
-    setActiveLessonId(firstLesson ? firstLesson.id : null);
-    setVideoFallbackIframe(false);
-    setMobileClassroomTab("lessons");
-    setChaptersExpanded(false);
-    const rootItems = DEMO_CLASSROOM_DATA["K69-TOAN-DUC"];
-    setLiveUnitDriveFiles(rootItems);
-    setDriveFolderStack([{ id: "K69-TOAN-DUC", name: "Môn Toán" }]);
-    const firstVid = rootItems.find(x => x.itemKind === "video");
-    setActiveDriveFile(firstVid || null);
-    setLoadingUnitDrive(false);
-    setViewMode("player");
-  }, [DEMO_CLASSROOM_DATA]);
-
-  const demoBootedRef = E.useRef(false);
-  E.useEffect(() => {
-    if (isDemoPreview && !demoBootedRef.current) {
-      demoBootedRef.current = true;
-      enterDemoClassroom();
-    }
-  }, [isDemoPreview, enterDemoClassroom]);
 
   const autoOpenedUrlCourseRef = E.useRef(false);
   E.useEffect(() => {
@@ -6952,19 +6869,6 @@ function fue({model:t, setPage:e}) {
   };
 
   const loadDriveFolderLevel = E.useCallback((courseId, folderId, emailStr, stackNext) => {
-    if (isDemoPreview || String(folderId || "").startsWith("fd-demo-")) {
-      const items = DEMO_CLASSROOM_DATA[folderId] || DEMO_CLASSROOM_DATA[courseId] || DEMO_CLASSROOM_DATA["K69-TOAN-DUC"] || [];
-      setLiveUnitDriveFiles(items);
-      if (stackNext) setDriveFolderStack(stackNext);
-      const firstV = items.find(it => getDriveItemKind(it) === "video");
-      if (firstV) {
-        setVideoFallbackIframe(false);
-        manualRecPausedRef.current = false;
-        setActiveDriveFile(firstV);
-      }
-      setLoadingUnitDrive(false);
-      return;
-    }
     const cacheKey = `dvs_drv_folder_v3_${courseId || ""}_${folderId || "root"}`;
     let usedCache = false;
     try {
@@ -7006,19 +6910,10 @@ function fue({model:t, setPage:e}) {
         if (!usedCache) setLiveUnitDriveFiles([]);
         setLoadingUnitDrive(false);
       });
-  }, [filterCleanDriveItems, getDriveItemKind, isDemoPreview, DEMO_CLASSROOM_DATA]);
+  }, [filterCleanDriveItems, getDriveItemKind]);
 
   E.useEffect(() => {
     if (viewMode !== "player" || !activeSubUnit) return;
-    if (isDemoPreview) {
-      const demoItems = DEMO_CLASSROOM_DATA[activeSubUnit.id] || DEMO_CLASSROOM_DATA["K69-TOAN-DUC"] || [];
-      setLiveUnitDriveFiles(demoItems);
-      setDriveFolderStack([{ id: activeSubUnit.id, name: activeSubUnit.title.split("—")[0].trim() }]);
-      const fv = demoItems.find(it => getDriveItemKind(it) === "video");
-      if (fv) setActiveDriveFile(fv);
-      setLoadingUnitDrive(false);
-      return;
-    }
     const gEm = String(verifiedGoogleAccount?.email || accountEmailInput || "").trim().toLowerCase();
     const rootFid = activeSubUnit.driveFolderId || activeCourse?.driveFolderId || "";
     const rootLabel = (activeSubUnit.title || activeCourse?.title || "Kho bài giảng").split("—")[0].trim();
@@ -7181,7 +7076,7 @@ function fue({model:t, setPage:e}) {
     }));
 
     const streamVideoUrl = activeDriveFile
-      ? (activeDriveFile.localSrc || `/api/drive/stream/${encodeURIComponent(activeDriveFile.id)}?email=${encodeURIComponent(userEmail)}&courseId=${encodeURIComponent(activeCourse.id)}`)
+      ? `/api/drive/stream/${encodeURIComponent(activeDriveFile.id)}?email=${encodeURIComponent(userEmail)}&courseId=${encodeURIComponent(activeCourse.id)}`
       : "";
 
     const folderCount = liveUnitDriveFiles.filter(x => getDriveItemKind(x) === "folder").length;
@@ -7205,7 +7100,6 @@ function fue({model:t, setPage:e}) {
                     className: "pill-btn dvs-back-catalog-btn",
                     onClick: () => {
                       flushAndSaveActiveVideoSession("exit");
-                      setIsDemoPreview(false);
                       setViewMode("catalog");
                     },
                     children: [
@@ -7216,8 +7110,7 @@ function fue({model:t, setPage:e}) {
                   g.jsxs("div", {
                     className: "dvs-student-course-meta",
                     children: [
-                      g.jsx("strong", { className: "dvs-student-course-heading", children: activeCourse.title }),
-                      isDemoPreview && g.jsx("span", { className: "dvs-demo-mode-pill", children: "PHÒNG HỌC MẪU" })
+                      g.jsx("strong", { className: "dvs-student-course-heading", children: activeCourse.title })
                     ]
                   })
                 ]
@@ -7230,9 +7123,7 @@ function fue({model:t, setPage:e}) {
                     className: "pill-btn primary dvs-open-drive-btn",
                     onClick: () => {
                       const curFid = driveFolderStack.length > 0 ? driveFolderStack[driveFolderStack.length - 1].id : "";
-                      const rawTarget = (curFid && !String(curFid).startsWith("fd-demo") && curFid !== "demo-root")
-                        ? `https://drive.google.com/drive/folders/${curFid}`
-                        : folderUrl;
+                      const rawTarget = curFid ? `https://drive.google.com/drive/folders/${curFid}` : folderUrl;
                       const _u = folderUrlWithAuth(rawTarget, userEmail);
                       oe("open_link", { url: _u }).catch(() => window.open(_u, "_blank"));
                     },
@@ -7334,14 +7225,13 @@ function fue({model:t, setPage:e}) {
                           position: "relative"
                         },
                         children: activeDriveFile && getDriveItemKind(activeDriveFile) === "video"
-                          ? ((!videoFallbackIframe && (Boolean(activeDriveFile.localSrc) || !window.__DVS_IS_WEB_PWA__))
+                          ? ((!videoFallbackIframe && !window.__DVS_IS_WEB_PWA__)
                               ? g.jsx("video", {
                                   key: activeDriveFile.id,
                                   ref: videoRef,
                                   src: streamVideoUrl,
                                   controls: true,
-                                  autoPlay: !isDemoPreview,
-                                  loop: Boolean(isDemoPreview),
+                                  autoPlay: true,
                                   playsInline: true,
                                   preload: "metadata",
                                   onPlay: () => { setIsVideoPlaying(true); startAutoRecordingForVideo(); },

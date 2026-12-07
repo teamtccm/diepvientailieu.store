@@ -1,4 +1,4 @@
-const CACHE_NAME = 'dvs-pwa-v17.3';
+const CACHE_NAME = 'dvs-pwa-v17.4';
 self.addEventListener('install', (e) => { self.skipWaiting(); });
 self.addEventListener('activate', (e) => {
   e.waitUntil(

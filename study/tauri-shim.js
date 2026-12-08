@@ -610,8 +610,21 @@ window.folderUrlWithAuth = function (rawUrl, emailStr) {
         return data;
     }
       if (cmd === "dvtl_list_drive_folder") {
-        const res = await fetch(`${WEBHOOK_URL}?action=listCourseDrive&folderId=${encodeURIComponent(args.folderId || "")}&courseId=${encodeURIComponent(args.courseId || "")}`);
-        return await res.json();
+        const targetUrl = `${WEBHOOK_URL}?action=listCourseDrive&folderId=${encodeURIComponent(args.folderId || "")}&courseId=${encodeURIComponent(args.courseId || "")}`;
+        let lastErr = null;
+        for (let attempt = 0; attempt < 2; attempt++) {
+          const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+          const timer = ctrl ? setTimeout(() => ctrl.abort(), 11000) : null;
+          try {
+            const res = await fetch(targetUrl, ctrl ? { signal: ctrl.signal } : undefined);
+            if (timer) clearTimeout(timer);
+            return await res.json();
+          } catch (err) {
+            if (timer) clearTimeout(timer);
+            lastErr = err;
+          }
+        }
+        throw lastErr || new Error("Drive folder timeout");
     }
       // Worker & Live Mic Controls
       if (cmd === "start_worker") {
@@ -852,7 +865,7 @@ window.folderUrlWithAuth = function (rawUrl, emailStr) {
     bar.innerHTML =
       '<a href="../" class="dvs-mtop-back" aria-label="Về trang chủ Web">' +
         '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>' +
-        '<span>Web</span>' +
+        '<span>Về Store</span>' +
       '</a>' +
       '<div class="dvs-mtop-brand">' +
         '<img src="./icon-192.png" alt="Điệp Viên Study" onerror="this.style.display=\'none\'">' +
@@ -929,15 +942,40 @@ window.folderUrlWithAuth = function (rawUrl, emailStr) {
           el.setAttribute("data-dvs-hidden-app-mode", "1");
     }
     });
-      // Thêm nút quay lại Web Store ở cuối sidebar Desktop nếu chưa có
+      // Bộ chọn 3 Giao diện (Sáng / Tối / Trung tính) & nút Trở về Website Store trong Sidebar (Desktop + Mobile Drawer)
       const side = document.querySelector("aside.sidebar");
-      if (side && !document.getElementById("dvsDesktopBackToWebBtn")) {
-        const backBtn = document.createElement("a");
-        backBtn.id = "dvsDesktopBackToWebBtn";
-        backBtn.href = "../";
-        backBtn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:6px;"><polyline points="15 18 9 12 15 6"></polyline></svg>Về Trang Chủ Web';
-        backBtn.style.cssText = "display:flex;align-items:center;justify-content:center;margin:8px 14px 12px;padding:9px 12px;border-radius:11px;background:#0D1677;color:#fff;font-weight:800;font-size:12px;text-align:center;text-decoration:none;box-shadow:0 4px 12px rgba(13,22,119,0.2);";
-        side.appendChild(backBtn);
+      if (side) {
+        if (!document.getElementById("dvsSidebarThemeBar")) {
+          const themeBar = document.createElement("div");
+          themeBar.id = "dvsSidebarThemeBar";
+          themeBar.innerHTML =
+            '<button type="button" data-dvs-theme="light">Sáng</button>' +
+            '<button type="button" data-dvs-theme="dark-gradient">Tối</button>' +
+            '<button type="button" data-dvs-theme="paper">Trung tính</button>';
+          themeBar.querySelectorAll("button[data-dvs-theme]").forEach(btn => {
+            btn.addEventListener("click", () => {
+              const targetTh = btn.getAttribute("data-dvs-theme") || "light";
+              document.documentElement.dataset.theme = targetTh;
+              try { localStorage.setItem("theme", targetTh); } catch (_) {}
+              if (typeof window.__dvsSetTheme === "function") {
+                window.__dvsSetTheme(targetTh);
+              }
+              themeBar.querySelectorAll("button").forEach(b => b.classList.toggle("active", b.getAttribute("data-dvs-theme") === targetTh));
+            });
+          });
+          side.appendChild(themeBar);
+        }
+        const curTh = document.documentElement.dataset.theme || "light";
+        document.querySelectorAll("#dvsSidebarThemeBar button[data-dvs-theme]").forEach(b => {
+          b.classList.toggle("active", b.getAttribute("data-dvs-theme") === curTh);
+        });
+        if (!document.getElementById("dvsDesktopBackToWebBtn")) {
+          const backBtn = document.createElement("a");
+          backBtn.id = "dvsDesktopBackToWebBtn";
+          backBtn.href = "../";
+          backBtn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:6px;"><polyline points="15 18 9 12 15 6"></polyline></svg>Về Website Store';
+          side.appendChild(backBtn);
+        }
       }
       // Đồng bộ trạng thái active cho thanh Bottom Navigation & ẩn thanh dưới khi đang mở Phòng Học Video
       const inClassroom = Boolean(document.querySelector(".dvs-course-player-wrap"));
@@ -1006,6 +1044,13 @@ window.folderUrlWithAuth = function (rawUrl, emailStr) {
     stripDocsAndBtlInAppMode();
     const obs = new MutationObserver(stripDocsAndBtlInAppMode);
     obs.observe(document.body, { childList: true, subtree: true });
+    const themeObs = new MutationObserver(() => {
+      const curTh = document.documentElement.dataset.theme || "light";
+      document.querySelectorAll("#dvsSidebarThemeBar button[data-dvs-theme]").forEach(b => {
+        b.classList.toggle("active", b.getAttribute("data-dvs-theme") === curTh);
+      });
+    });
+    themeObs.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
   }
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", initMobileDrawerUI);

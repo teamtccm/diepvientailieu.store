@@ -3786,7 +3786,7 @@ function DvsShadowingStudyPage({ model: t }) {
   });
 }
 /* === DVS_SHADOWING_END === */
-const DeCuongIcon=Ue("BookMarked",[["path",{d:"M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20",key:"dc1"}],["polyline",{points:"10 2 10 10 13 7 16 10 16 2",key:"dc2"}]]);const BtlIcon=Ue("PenTool",[["path",{d:"M12 20h9",key:"btl1"}],["path",{d:"M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z",key:"btl2"}]]);const WatchCourseIcon=Ue("GraduationCap",[["path",{d:"M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z",key:"wc1"}],["path",{d:"M22 10v6",key:"wc2"}],["path",{d:"M6 12.5V16a6 3 0 0 0 12 0v-3.5",key:"wc3"}]]);const EB=[{key:"home",title:"Trang chủ",Icon:KL},{key:"decuong",title:"Đề cương môn học",Icon:DeCuongIcon},{key:"btl",title:"Đặt làm BTL",Icon:BtlIcon},{key:"watch",title:"Khóa học",Icon:WatchCourseIcon},{key:"notes",title:"Ghi chú",Icon:P1},{key:"translate",title:"Phiên dịch",Icon:Px},{key:"file",title:"Dịch file · link",Icon:Sf},{key:"pdfword",title:"Chuyển PDF Sang Word",Icon:PdfWordIcon},{key:"typing",title:"Luyện gõ từ",Icon:KbIcon},{key:"shadowing",title:"Luyện đọc Shadowing",Icon:ShadowingIcon},{key:"settings",title:"Cài đặt",Icon:uB}];function MB({page:t,setPage:e,theme:n,toggleTheme:r,model:i,noteScope:s,setNoteScope:a}){const c=n==="light"?"Tối":n==="dark-gradient"?"Giấy":"Sáng",[u,d]=E.useState(()=>{try{return localStorage.getItem("sidebarCollapsed")==="true"}catch{return!1}}),f=()=>{const m=!u;d(m);try{localStorage.setItem("sidebarCollapsed",String(m))}catch{}};return g.jsxs("aside",{className:`sidebar glass-sidebar ${u?"sidebar-collapsed":""}`,"aria-label":"Thanh điều hướng",children:[g.jsxs("div",{className:"brand-row",children:[g.jsx("div",{className:"brand-icon",children:g.jsx(t4,{size:38})}),!u&&g.jsxs("div",{className:"brand-copy",children:[g.jsx("strong",{children:"Điệp Viên Study"}),g.jsx("small",{children:"Học Cùng AI"})]}),!u&&g.jsx("button",{className:"theme-toggle",onClick:r,"aria-label":`Chuyển sang giao diện ${c}`,title:`Chuyển sang giao diện ${c}`,children:n==="light"?g.jsx(rB,{size:17}):n==="night"?g.jsx(wn,{size:17}):n==="dark-gradient"?g.jsx(Gx,{size:17}):n==="paper"?g.jsx(UL,{size:17}):g.jsx(wn,{size:17})})]}),g.jsx("button",{className:"sidebar-collapse-toggle",onClick:f,"aria-label":u?"Mở rộng thanh điều hướng":"Thu gọn thanh điều hướng",title:u?"Mở rộng thanh điều hướng":"Thu gọn thanh điều hướng","aria-expanded":!u,"aria-controls":"workspace-navigation",children:g.jsx(DE,{size:15,strokeWidth:2.4})}),g.jsx("div",{className:"sidebar-caption",children:"KHÔNG GIAN HỌC TẬP"}),g.jsx("nav",{className:"sidebar-nav",id:"workspace-navigation",children:EB.map(({key:m,title:y,Icon:v})=>g.jsxs("button",{className:`nav-item ${t===m?"active":""}`,"aria-label":y,"aria-current":t===m?"page":void 0,title:u&&m==="notes"?`${y} (${i.notes.length})`:y,onClick:()=>e(m),children:[g.jsx(v,{size:18}),g.jsx("span",{children:y}),m==="notes"&&g.jsx("small",{children:i.notes.length}),m==="file"&&["fetching","uploading","processing","summarizing","writing"].includes(i.fileJob.phase)&&g.jsx("i",{className:"nav-busy","aria-label":"Đang dịch file"})]},m))}),g.jsx(CB,{model:i,scope:s,active:t==="notes",collapsed:u,onOpen:m=>{a(m),e("notes")}}),g.jsx(TB,{model:i,compact:u})]})}const n4="#t=",AB=/\s*\[[^\]\n]*\]\(#t=[^)\s]*\)/g,NB=t=>`${n4}${t.map(encodeURIComponent).join(",")}`;function DB(t){return t?.startsWith(n4)?t.slice(n4.length).split(",").filter(Boolean).map(decodeURIComponent):[]}const RB=t=>/\]\(#t=/.test(t),qE=t=>t.replace(AB,""),Dd=t=>t.replace(/\s+/g," ").trim();function Lp(t,e){if(!t.length)return"";const n=e(t[0])??"nguồn";return` [${t.length>1?`${n} +${t.length-1}`:n}](${NB(t)})`}function OB(t,e=()=>{}){const n=[],r=(s,a)=>{a.length&&n.push(`## ${s}
+const DeCuongIcon=Ue("BookMarked",[["path",{d:"M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20",key:"dc1"}],["polyline",{points:"10 2 10 10 13 7 16 10 16 2",key:"dc2"}]]);const BtlIcon=Ue("PenTool",[["path",{d:"M12 20h9",key:"btl1"}],["path",{d:"M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z",key:"btl2"}]]);const WatchCourseIcon=Ue("GraduationCap",[["path",{d:"M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z",key:"wc1"}],["path",{d:"M22 10v6",key:"wc2"}],["path",{d:"M6 12.5V16a6 3 0 0 0 12 0v-3.5",key:"wc3"}]]);const EB=[{key:"home",title:"Trang chủ",Icon:KL},{key:"decuong",title:"Đề cương môn học",Icon:DeCuongIcon},{key:"btl",title:"Đặt làm BTL",Icon:BtlIcon},{key:"watch",title:"Khóa học",Icon:WatchCourseIcon},{key:"notes",title:"Ghi chú",Icon:P1},{key:"translate",title:"Phiên dịch",Icon:Px},{key:"file",title:"Dịch file · link",Icon:Sf},{key:"pdfword",title:"Chuyển PDF Sang Word",Icon:PdfWordIcon},{key:"typing",title:"Luyện gõ từ",Icon:KbIcon},{key:"shadowing",title:"Luyện đọc Shadowing",Icon:ShadowingIcon},{key:"settings",title:"Cài đặt",Icon:uB}];function MB({page:t,setPage:e,theme:n,toggleTheme:r,model:i,noteScope:s,setNoteScope:a}){const c=n==="light"?"Tối":n==="dark-gradient"?"Trung tính":"Sáng",[u,d]=E.useState(()=>{try{return localStorage.getItem("sidebarCollapsed")==="true"}catch{return!1}}),f=()=>{const m=!u;d(m);try{localStorage.setItem("sidebarCollapsed",String(m))}catch{}};return g.jsxs("aside",{className:`sidebar glass-sidebar ${u?"sidebar-collapsed":""}`,"aria-label":"Thanh điều hướng",children:[g.jsxs("div",{className:"brand-row",children:[g.jsx("div",{className:"brand-icon",children:g.jsx(t4,{size:38})}),!u&&g.jsxs("div",{className:"brand-copy",children:[g.jsx("strong",{children:"Điệp Viên Study"}),g.jsx("small",{children:"Học Cùng AI"})]}),!u&&g.jsx("button",{className:"theme-toggle",onClick:r,"aria-label":`Chuyển sang giao diện ${c}`,title:`Chuyển sang giao diện ${c}`,children:n==="light"?g.jsx(rB,{size:17}):n==="night"?g.jsx(wn,{size:17}):n==="dark-gradient"?g.jsx(Gx,{size:17}):n==="paper"?g.jsx(UL,{size:17}):g.jsx(wn,{size:17})})]}),g.jsx("button",{className:"sidebar-collapse-toggle",onClick:f,"aria-label":u?"Mở rộng thanh điều hướng":"Thu gọn thanh điều hướng",title:u?"Mở rộng thanh điều hướng":"Thu gọn thanh điều hướng","aria-expanded":!u,"aria-controls":"workspace-navigation",children:g.jsx(DE,{size:15,strokeWidth:2.4})}),g.jsx("div",{className:"sidebar-caption",children:"KHÔNG GIAN HỌC TẬP"}),g.jsx("nav",{className:"sidebar-nav",id:"workspace-navigation",children:EB.map(({key:m,title:y,Icon:v})=>g.jsxs("button",{className:`nav-item ${t===m?"active":""}`,"aria-label":y,"aria-current":t===m?"page":void 0,title:u&&m==="notes"?`${y} (${i.notes.length})`:y,onClick:()=>e(m),children:[g.jsx(v,{size:18}),g.jsx("span",{children:y}),m==="notes"&&g.jsx("small",{children:i.notes.length}),m==="file"&&["fetching","uploading","processing","summarizing","writing"].includes(i.fileJob.phase)&&g.jsx("i",{className:"nav-busy","aria-label":"Đang dịch file"})]},m))}),g.jsx(CB,{model:i,scope:s,active:t==="notes",collapsed:u,onOpen:m=>{a(m),e("notes")}}),g.jsx(TB,{model:i,compact:u})]})}const n4="#t=",AB=/\s*\[[^\]\n]*\]\(#t=[^)\s]*\)/g,NB=t=>`${n4}${t.map(encodeURIComponent).join(",")}`;function DB(t){return t?.startsWith(n4)?t.slice(n4.length).split(",").filter(Boolean).map(decodeURIComponent):[]}const RB=t=>/\]\(#t=/.test(t),qE=t=>t.replace(AB,""),Dd=t=>t.replace(/\s+/g," ").trim();function Lp(t,e){if(!t.length)return"";const n=e(t[0])??"nguồn";return` [${t.length>1?`${n} +${t.length-1}`:n}](${NB(t)})`}function OB(t,e=()=>{}){const n=[],r=(s,a)=>{a.length&&n.push(`## ${s}
 
 ${a.join(`
 `)}`)},i=(s,a=c=>c.text)=>s.filter(c=>a(c).trim()).map(c=>`- ${Dd(a(c))}${Lp(c.evidenceIds,e)}`);return t.tldr.trim()&&n.push(`## Tóm tắt nhanh
@@ -4492,9 +4492,10 @@ function wQ({model:t,setPage:e}){
           g.jsx("div",{className:"outer-ring"}),
           g.jsx("div",{className:"middle-ring"}),
           g.jsx("div",{className:"inner-ring"}),
-          g.jsxs("button",{type:"button",className:"start-button dvs-watermark-btn dvs-web-orb-btn",onClick:()=>{const u="https://diepvientailieu.store";fetch("/__tauri_invoke__",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({cmd:"open_link",args:{url:u},window:"main"})}).catch(()=>window.open(u,"_blank"))},"aria-label":"Mở website diepvientailieu.store",children:[
+          g.jsxs("button",{type:"button",className:"start-button dvs-watermark-btn dvs-web-orb-btn",onClick:()=>{const u="https://diepvientailieu.store";if(window.__DVS_IS_WEB_PWA__){window.location.href="../";return;}fetch("/__tauri_invoke__",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({cmd:"open_link",args:{url:u},window:"main"})}).then(r=>{if(!r.ok)window.open(u,"_blank");}).catch(()=>window.open(u,"_blank"))},"aria-label":"Trở về website diepvientailieu.store",children:[
             g.jsx("span",{className:"dvs-start-emblem","aria-hidden":"true"}),
-            g.jsx("strong",{className:"dvs-orb-domain",children:"diepvientailieu.store"})
+            g.jsx("strong",{className:"dvs-orb-domain",children:"diepvientailieu.store"}),
+            g.jsx("span",{className:"dvs-orb-cta",children:"Về Website Store"})
           ]})
         ]}),
         g.jsxs("div",{className:"idle-copy",children:[
@@ -4760,7 +4761,7 @@ Please report this to https://github.com/markedjs/marked.`,t){let r="<p>An error
 
 `).trim();J!==c.current&&(c.current=J,d.current(J))},O=Iie({extensions:[voe.configure({heading:{levels:[2,3]},link:{openOnClick:!1,autolink:!1}}),vz,yz.configure({nested:!0}),hoe.configure({placeholder:"Ghi gì cũng được… Gõ ## để tạo tiêu đề, - để liệt kê, [ ] để thêm việc cần làm."}),bce],content:e,contentType:"markdown",editable:n,autofocus:i?"end":!1,editorProps:{attributes:{class:"summary-editor-body","aria-label":"Nội dung tóm tắt",spellcheck:"false"},handleClick:(ce,J,De)=>{const U=De.target.closest?.("a");if(!U)return!1;De.preventDefault();const Fe=DB(U.getAttribute("href"));return Fe.length?f.current(Fe):we.isDesktop&&/^https?:\/\//.test(U.getAttribute("href")??"")&&we.openLink(U.getAttribute("href")).catch(()=>{}),!0}},onUpdate:({editor:ce})=>{clearTimeout(u.current),u.current=setTimeout(()=>R(ce),xce)},onBlur:({editor:ce})=>{u.current&&R(ce)}});E.useEffect(()=>()=>{O&&u.current&&R(O)},[O]);const[B,D]=E.useState(void 0),j=ce=>{if(!ce)return;let J=ce.parentElement;for(;J&&!/(auto|scroll)/.test(getComputedStyle(J).overflowY);)J=J.parentElement;D(J)};E.useEffect(()=>{O?.setEditable(n&&!m.running)},[O,n,m.running]),E.useEffect(()=>{!O||e===c.current||(c.current=e,O.commands.setContent(e,{contentType:"markdown",emitUpdate:!1}))},[O,e]);const $=sf(t).length>0,Y=async ce=>{if(!O||m.running)return;S(!1),u.current&&R(O);const J=c.current;y({running:!0});try{if(!we.isDesktop)throw new Error("Hãy mở ứng dụng Điệp Viên Study để dùng AI.");const De=await we.writeDocument({title:t.title,lines:sf(t),digest:t.digest?.parts??[],current:J,kind:"summary",length:"medium",instruction:ce},U=>{U.stage==="writing"&&U.text&&O.commands.setContent(U.text,{contentType:"markdown",emitUpdate:!1})});O.commands.setContent(De.markdown,{contentType:"markdown",emitUpdate:!1}),R(O),y({running:!1,before:J})}catch(De){O.commands.setContent(J,{contentType:"markdown",emitUpdate:!1}),y({running:!1,error:De instanceof Error?De.message:String(De)})}},P=async(ce,J=!1)=>{if(!O||m.running)return;const De=Sce(O);if(!De?.markdown)return;u.current&&R(O);const U=c.current;y({running:!0,selection:!0});try{if(!we.isDesktop)throw new Error("Hãy mở ứng dụng Điệp Viên Study để dùng AI.");const Fe=await we.writeDocument({title:t.title,lines:J?sf(t):[],digest:J?t.digest?.parts??[]:[],current:De.markdown,kind:"selection",length:"medium",instruction:De.context?`${ce}
 
-Đoạn được chọn nằm trong câu sau (chỉ để hiểu ngữ cảnh, không viết lại phần ngoài đoạn được chọn): "${De.context}"`:ce},()=>{}),ye=O.markdown.parse(Fe.markdown).content??[],H=De.inline&&ye.length===1&&ye[0].type==="paragraph"?ye[0].content??[]:ye;O.setEditable(!0),O.chain().focus().insertContentAt({from:De.from,to:De.to},H).run(),R(O),y({running:!1,before:U})}catch(Fe){y({running:!1,error:Fe instanceof Error?Fe.message:String(Fe)})}},[te,ne]=E.useState(""),xe=E.useRef(!1);xe.current=m.running;const be=()=>{!O||m.before===void 0||(O.commands.setContent(m.before,{contentType:"markdown",emitUpdate:!1}),R(O),y({running:!1}))},he=()=>{const ce=v.trim();ce&&(Y(ce),w(""))},re=!e.trim()&&(O?.isEmpty??!0);return g.jsxs("div",{ref:j,className:`summary-editor ${r?"":"hide-evidence"} ${m.running?"ai-running":""}`,children:[n&&O&&g.jsxs("div",{className:"summary-bar",children:[g.jsx(Tce,{editor:O}),g.jsxs("div",{className:"summary-ai",ref:A,onMouseEnter:()=>{clearTimeout(C.current),m.running||S(ce=>ce||"hover")},onMouseLeave:()=>{clearTimeout(C.current),C.current=setTimeout(()=>S(ce=>ce==="hover"?!1:ce),220)},children:[g.jsxs("button",{type:"button",className:`summary-ai-button ${k?"selected":""}`,"aria-expanded":!!k,"aria-haspopup":"dialog",disabled:m.running,onMouseDown:ce=>ce.preventDefault(),onClick:()=>S(ce=>ce==="click"?!1:"click"),title:"Nhờ AI chỉnh bản tóm tắt",children:[m.running?g.jsx(ei,{size:14,className:"spin"}):g.jsx(wn,{size:14}),"AI"]}),k&&g.jsxs("div",{className:"summary-ai-menu",role:"dialog","aria-label":"Nhờ AI chỉnh bản tóm tắt",children:[wce.filter(ce=>!ce.needsTranscript||$).map(ce=>g.jsxs("button",{type:"button",className:"summary-ai-option",disabled:re&&!ce.needsTranscript,onClick:()=>void Y(ce.instruction),children:[g.jsx(wn,{size:13}),ce.label]},ce.label)),g.jsxs("form",{className:"document-revise",onSubmit:ce=>{ce.preventDefault(),he()},children:[g.jsx("input",{autoFocus:k==="click",value:v,maxLength:2e3,onFocus:()=>S("click"),onChange:ce=>w(ce.target.value),placeholder:"Hoặc gõ yêu cầu: thêm phần rủi ro, dịch sang tiếng Anh…","aria-label":"Yêu cầu AI chỉnh bản tóm tắt"}),g.jsx("button",{type:"submit",className:"document-send",disabled:!v.trim()||re&&!$,"aria-label":"Gửi yêu cầu",children:g.jsx(Qb,{size:15})})]})]})]})]}),n&&O&&B!==void 0&&g.jsx(nle,{editor:O,className:"summary-bubble",appendTo:()=>document.body,options:{placement:"bottom-start",offset:8,strategy:"fixed",scrollTarget:B??window},shouldShow:({editor:ce,state:J})=>!J.selection.empty&&(xe.current||ce.isEditable)&&!!J.doc.textBetween(J.selection.from,J.selection.to).trim(),children:m.running&&m.selection?g.jsxs("p",{className:"summary-bubble-status",children:[g.jsx(ei,{size:13,className:"spin"}),"AI đang viết lại đoạn này…"]}):g.jsxs(g.Fragment,{children:[g.jsxs("div",{className:"summary-bubble-actions",children:[g.jsx(wn,{size:14,className:"summary-bubble-icon","aria-hidden":"true"}),kce.filter(ce=>!ce.transcript||$).map(ce=>g.jsx("button",{type:"button",onMouseDown:J=>J.preventDefault(),onClick:()=>void P(ce.instruction,ce.transcript),children:ce.label},ce.label))]}),g.jsxs("form",{onSubmit:ce=>{ce.preventDefault();const J=te.trim();J&&(ne(""),P(J))},children:[g.jsx("input",{value:te,maxLength:2e3,onChange:ce=>ne(ce.target.value),placeholder:"Yêu cầu khác cho đoạn này…","aria-label":"Yêu cầu AI viết lại đoạn đã chọn"}),g.jsx("button",{type:"submit",className:"document-send",disabled:!te.trim(),"aria-label":"Gửi",children:g.jsx(Qb,{size:13})})]})]})}),n&&(m.running?g.jsxs("p",{className:"summary-ai-status",children:[g.jsx(ei,{size:14,className:"spin"}),m.selection?"AI đang viết lại đoạn đã chọn…":"AI đang chỉnh bản tóm tắt…"]}):m.before!==void 0?g.jsxs("p",{className:"summary-ai-status",children:["AI đã chỉnh xong.",g.jsx("button",{type:"button",onClick:be,children:"Hoàn tác thay đổi của AI"}),g.jsx("button",{type:"button",onClick:()=>y({running:!1}),children:"Giữ"})]}):m.error?g.jsxs("p",{className:"file-error",role:"alert",children:[g.jsx(po,{size:14}),m.error]}):null),g.jsx(iO,{editor:O})]})}const Ece={meeting:{icon:Tf,label:"Ghi âm bài giảng"},translate:{icon:gl,label:"Phiên dịch"},file:{icon:Sf,label:"Từ file"},link:{icon:rf,label:"Từ link"},manual:{icon:$E,label:"Tự viết"}},Mce=t=>new Date(t).toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"}),Ace=t=>t>=60?`${Math.round(t/60)} phút`:"",cE="summaryEvidenceShown";function Nce(t){const e=[];for(const n of t){const r=jc(n.createdAt);e.at(-1)?.key===r?e.at(-1).notes.push(n):e.push({key:r,notes:[n]})}return e}function Dce({model:t,scope:e}){const[n,r]=E.useState(""),[i,s]=E.useState(null),[a,c]=E.useState(!1),[u,d]=E.useState("summary"),[f,m]=E.useState(null),[y,v]=E.useState([]),[w,k]=E.useState(()=>{try{return localStorage.getItem(cE)==="1"}catch{return!1}}),[S,C]=E.useState(!1),[A,R]=E.useState(!1),O=E.useRef(null),B=E.useRef(!1),D=()=>{B.current=S,C(!0),d("summary"),R(!0)},j=()=>{R(!1),C(B.current)},[$,Y]=E.useState(null),P=E.useRef(void 0),te=E.useRef(null),[ne,xe]=E.useState(null),be=E.useMemo(()=>t.notes.filter(_=>_B(_,e,t.noteGroups)&&qB(_,n)).sort((_,se)=>new Date(se.createdAt).getTime()-new Date(_.createdAt).getTime()),[t.notes,t.noteGroups,e,n]),he=E.useMemo(()=>{const _=new Map;for(const se of be){const Ne=jc(se.createdAt);_.set(Ne,(_.get(Ne)??0)+1)}return _},[be]),re=E.useMemo(()=>ne?be.filter(_=>jc(_.createdAt)===ne):be,[be,ne]),ce=E.useMemo(()=>Nce(re),[re]),J=re.find(_=>_.id===i)??re[0],De=J?IB(J):"",[U,Fe]=E.useState(null);E.useEffect(()=>{if(c(!!(J&&J.id===U)),v([]),Y(null),m(null),!U||J?.id===U)return;const _=t.notes.find(se=>se.id===U);_&&!(_.summaryMarkdown??_.summary).trim()&&_.title==="Ghi chú mới"&&t.deleteNote(_.id),Fe(null)},[J?.id]);const ye=u==="documents"&&!J?.isDemo,H=!ye||f==="new"?null:J?.documents?.find(_=>_.id===f)??J?.documents?.[0]??null,F=!!(J&&t.noteDocuments.statuses[J.id]&&!t.noteDocuments.statuses[J.id].error);E.useEffect(()=>{if(!S)return;const _=se=>{se.key==="Escape"&&se!==O.current&&C(!1)};return window.addEventListener("keydown",_),()=>window.removeEventListener("keydown",_)},[S]),E.useEffect(()=>()=>clearTimeout(P.current),[]),E.useEffect(()=>{if(!A)return;const _=se=>{se.key==="Escape"&&!document.querySelector(".summary-focus .summary-ai-menu")&&(O.current=se,j())};return window.addEventListener("keydown",_,!0),()=>window.removeEventListener("keydown",_,!0)},[A]),E.useEffect(()=>R(!1),[i,e]);const q=E.useRef(e);E.useEffect(()=>{q.current!==e&&(q.current=e,s(null),xe(null))},[e]);const ee=async(_,se)=>{clearTimeout(P.current);try{await navigator.clipboard.writeText(se),Y(_)}catch{Y("failed")}P.current=setTimeout(()=>Y(null),1800)},fe=_=>{C(!1),v(_),te.current&&(te.current.open=!0),requestAnimationFrame(()=>document.getElementById(`transcript-${_[0]}`)?.scrollIntoView({behavior:"smooth",block:"center"}))},ge=()=>k(_=>{const se=!_;try{localStorage.setItem(cE,se?"1":"0")}catch{}return se}),[X,Me]=E.useState(!1),[ue,Se]=E.useState(new Set),Xe=E.useRef(null),Qe=_=>!_.isDemo&&!_.saving,ke=re.filter(Qe).map(_=>_.id),Be=ke.filter(_=>ue.has(_)),at=re.filter(VB).map(_=>_.id),nt=()=>{Me(!1),Se(new Set),Xe.current=null},ft=(_,se)=>{const Ne=new Set(ue),Ge=se&&Xe.current?ke.indexOf(Xe.current):-1,bt=ke.indexOf(_),ot=Ge>=0&&bt>=0?ke.slice(Math.min(Ge,bt),Math.max(Ge,bt)+1):[_],Yt=!ue.has(_);ot.forEach(kn=>Yt?Ne.add(kn):Ne.delete(kn)),Se(Ne),Xe.current=_},Ae=_=>{const se=new Set(ue),Ne=_.every(Ge=>ue.has(Ge));_.forEach(Ge=>Ne?se.delete(Ge):se.add(Ge)),Se(se)},[Oe,ht]=E.useState(null),Nt=E.useRef(void 0);E.useEffect(()=>()=>clearTimeout(Nt.current),[]),E.useEffect(()=>{if(!X)return;const _=se=>{se.key==="Escape"&&nt()};return window.addEventListener("keydown",_),()=>window.removeEventListener("keydown",_)},[X]);const Bt=_=>{const se=t.deleteNotes(_);se.length&&(clearTimeout(Nt.current),ht(se),Nt.current=setTimeout(()=>ht(null),6e3),J&&_.includes(J.id)&&s(null))},Ft=()=>{clearTimeout(Nt.current),Oe&&t.restoreNotes(Oe),ht(null)},qe=()=>{const _=t.newNote(e!=="all"?e:null);r(""),xe(null),d("summary"),Fe(_),s(_)};return g.jsxs("main",{className:`notes-page animate-in ${S?"note-expanded":""} ${A?"summary-focus":""}`,children:[g.jsx("div",{className:"eyebrow",children:"KHÔNG GIAN GHI CHÚ"}),g.jsx("h1",{children:"Ghi chú học tập"}),g.jsxs("div",{className:"notes-columns",children:[g.jsxs("section",{className:"glass-card notes-list-panel",children:[g.jsxs("div",{className:"notes-list-heading",children:[g.jsx("h3",{children:t.noteGroups.find(_=>_.id===e)?.name??"Ghi chú"}),X?g.jsx("button",{className:"note-select-done",onClick:nt,children:"Xong"}):g.jsxs(g.Fragment,{children:[g.jsx("button",{"aria-label":"Chọn nhiều ghi chú",title:"Chọn nhiều để xoá",onClick:()=>Me(!0),children:g.jsx(JL,{size:18})}),g.jsx("button",{"aria-label":"Tạo ghi chú",title:"Tạo ghi chú",onClick:qe,children:g.jsx($E,{size:18})})]})]}),g.jsx(SQ,{counts:he,selected:ne,onSelect:_=>{xe(_),s(null)}}),X&&g.jsxs("div",{className:"note-select-bar",children:[g.jsxs("div",{children:[g.jsx("span",{children:Be.length?`Đã chọn ${Be.length}`:"Chọn ghi chú để xoá"}),g.jsxs("button",{className:"danger",disabled:!Be.length,onClick:()=>{Bt(Be),nt()},children:[g.jsx(Cf,{size:14}),"Xoá"]})]}),g.jsxs("div",{children:[g.jsx("button",{disabled:!ke.length,onClick:()=>Ae(ke),children:ke.length&&Be.length===ke.length?"Bỏ chọn":"Chọn tất cả"}),g.jsxs("button",{disabled:!at.length,title:"Ghi âm dưới 2 phút hoặc gần như không có lời, chưa đổi tên, chưa xếp nhóm, chưa hỏi AI hay viết bài",onClick:()=>Se(new Set(at)),children:["Ghi chú ngắn (",at.length,")"]})]})]}),g.jsx("input",{className:"note-search",placeholder:"Tìm ghi chú…",title:"Tìm trong tiêu đề, tóm tắt và bản ghi, gõ không dấu cũng được",value:n,onChange:_=>r(_.target.value)}),ne&&g.jsxs("button",{className:"note-day-filter",onClick:()=>xe(null),children:[g8(ne)," · ",re.length," ghi chú",g.jsx(fs,{size:13})]}),g.jsxs("div",{className:"notes-list-scroll",children:[ce.map(_=>g.jsxs("div",{className:"note-day",children:[g.jsxs("h4",{children:[g8(_.key),X&&_.notes.some(Qe)&&g.jsx("button",{onClick:()=>Ae(_.notes.filter(Qe).map(se=>se.id)),children:_.notes.filter(Qe).every(se=>ue.has(se.id))?"Bỏ chọn ngày":"Chọn cả ngày"})]}),_.notes.map(se=>{const Ne=Ece[Yx(se)],Ge=Ne.icon,bt=X&&ue.has(se.id);return g.jsxs("div",{className:"note-row",children:[g.jsxs("button",{className:`note-list-item ${!X&&J?.id===se.id?"selected":""} ${se.saving?"saving":""} ${bt?"picked":""}`,"aria-pressed":X?bt:void 0,disabled:X&&!Qe(se),onClick:ot=>X?ft(se.id,ot.shiftKey):s(se.id),children:[g.jsxs("div",{children:[X?g.jsx("span",{className:"note-check","aria-hidden":!0,children:bt&&g.jsx(fh,{size:12})}):g.jsx("span",{className:"note-source",title:Ne.label,"aria-label":Ne.label,children:g.jsx(Ge,{size:13})}),g.jsx("strong",{children:se.title||"Chưa có tiêu đề"}),se.isDemo&&g.jsx("small",{children:"MẪU"}),se.saving&&g.jsx("small",{className:"note-saving-label",children:"ĐANG LƯU"})]}),g.jsx("time",{dateTime:se.createdAt,children:[Mce(se.createdAt),Ace(se.duration)].filter(Boolean).join(" · ")})]}),!X&&Qe(se)&&g.jsx("button",{className:"note-quick-delete","aria-label":`Xoá “${se.title}”`,title:"Xoá",onClick:()=>Bt([se.id]),children:g.jsx(Cf,{size:14})})]},se.id)})]},_.key)),re.length===0&&g.jsx("p",{className:"muted empty-list",children:n?"Không tìm thấy ghi chú khớp.":ne?"Ngày này không có ghi chú.":"Chưa có ghi chú. Tạo ghi chú mới hoặc chọn nhóm khác."})]}),Oe&&g.jsxs("div",{className:"note-undo",role:"status",children:[g.jsxs("span",{children:["Đã xoá ",Oe.length===1?`“${Oe[0].title||"Chưa có tiêu đề"}”`:`${Oe.length} ghi chú`]}),g.jsx("button",{onClick:Ft,children:"Hoàn tác"})]})]}),J?g.jsxs("section",{className:"glass-card strong note-editor",onMouseDown:_=>{A&&_.target instanceof Element&&!_.target.closest(".summary-editor, .note-focus-btn")&&j()},children:[g.jsxs("div",{className:"note-editor-scroll",children:[J.isDemo?g.jsxs(g.Fragment,{children:[g.jsx("small",{className:"accent-text",children:"Ghi chú mẫu · chỉ đọc"}),g.jsx("h2",{children:J.title})]}):g.jsxs(g.Fragment,{children:[g.jsxs("div",{className:"note-title-row",children:[g.jsx(Rce,{title:J.title,fresh:J.id===U,onRename:_=>t.updateNote(J.id,{title:_})}),g.jsxs("button",{className:`note-focus-btn ${A?"selected":""}`,"aria-pressed":A,onClick:()=>A?j():D(),title:A?"Thoát Focus (Esc)":"Làm tối xung quanh, chỉ để sáng bản tóm tắt",children:[g.jsx(FL,{size:14}),"Focus"]})]}),g.jsxs("div",{className:"note-group-row",children:[g.jsx("span",{children:"Thư mục"}),g.jsx(Ds,{className:"note-group-choice",icon:g.jsx(Fx,{size:15}),chevron:16,label:"Thư mục",value:J.groupID??"",onChange:_=>t.updateNote(J.id,{groupID:_||null}),options:[{value:"",label:"Tất cả"},...t.noteGroups.map(_=>({value:_.id,label:_.name}))]}),g.jsxs("small",{className:"note-date",title:"Tự động lưu",children:[$i(J.createdAt),J.duration>0&&` · ${Math.floor(J.duration/60)} phút`]})]})]}),J.isDemo&&g.jsxs("div",{className:"note-date",children:[$i(J.createdAt),J.duration>0&&` · ${Math.floor(J.duration/60)} phút`]}),g.jsx("div",{className:"divider"}),g.jsxs("div",{className:"note-content-heading",children:[g.jsxs("div",{className:"segmented note-view-tabs",role:"tablist","aria-label":"Nội dung",children:[g.jsx("button",{role:"tab","aria-selected":u==="summary",className:u==="summary"?"selected":"",onClick:()=>{d("summary"),c(!1)},children:"Tóm tắt"}),!J.isDemo&&g.jsxs("button",{role:"tab","aria-selected":ye,className:ye?"selected":"",onClick:()=>{d("documents"),c(!1)},children:[g.jsx(wn,{size:13}),"AI viết",J.documents?.length?g.jsx("small",{children:J.documents.length}):null,F&&g.jsx("span",{className:"nav-busy","aria-label":"Đang viết"})]})]}),g.jsxs("div",{className:"note-content-actions",children:[$==="failed"&&g.jsx("small",{className:"accent-text",children:"Không copy được"}),(!ye||H&&!F)&&g.jsx(qQ,{note:J,document:H??void 0,groupName:t.noteGroups.find(_=>_.id===J.groupID)?.name})," ",ye&&H&&!F&&g.jsxs("div",{className:"segmented",children:[g.jsx("button",{className:a?"":"selected",onClick:()=>c(!1),children:"Xem"}),g.jsx("button",{className:a?"selected":"",onClick:()=>c(!0),children:"Chỉnh sửa"})]}),!ye&&RB(De)&&g.jsx("button",{className:`icon-btn evidence-toolbar ${w?"selected":""}`,onClick:ge,"aria-pressed":w,"aria-label":w?"Ẩn mốc thời gian":"Hiện mốc thời gian",title:w?"Ẩn mốc thời gian":"Hiện mốc thời gian",children:g.jsx(kf,{size:16})}),g.jsx("button",{className:"icon-btn panel-expand",onClick:()=>C(_=>!_),"aria-pressed":S,"aria-label":S?"Thu nhỏ ghi chú":"Mở rộng ghi chú",title:S?"Thu nhỏ (Esc)":"Mở rộng: chỉ xem tiêu đề, thời gian và nội dung",children:S?g.jsx(U1,{size:16}):g.jsx(q1,{size:16})})]})]}),ye?g.jsx(UQ,{note:J,model:t,selected:H,onSelect:_=>{m(_??"new"),c(!1)},editing:a}):g.jsx(Cce,{note:J,autoFocus:J.id===U,markdown:De,editable:!J.isDemo,showEvidence:w,onChange:_=>t.updateNote(J.id,{summaryMarkdown:_}),onEvidence:_=>{A&&R(!1),fe(_)}},J.id),g.jsx("div",{className:"divider"}),g.jsxs("details",{className:"transcript-disclosure",ref:te,children:[g.jsxs("summary",{children:[g.jsx("span",{children:"Transcript gốc · chỉ đọc"}),(J.transcriptSegments?.length||J.transcript.trim())&&g.jsxs("button",{type:"button",className:"copy-btn",onClick:_=>{_.preventDefault(),ee("transcript",HB(J))},title:"Copy transcript",children:[$==="transcript"?g.jsx(fh,{size:14}):g.jsx(RE,{size:14}),$==="transcript"?"Đã copy":"Copy"]})]}),J.transcriptSegments?.length?g.jsx("div",{className:"saved-transcript",children:J.transcriptSegments.map(_=>g.jsxs("article",{id:`transcript-${_.id}`,className:y.includes(_.id)?"evidence-highlight":"",children:[g.jsxs("small",{children:[$i(_.timestamp,!1)," · ",_.audioSource==="microphone"?"Microphone":_.audioSource==="file"?"File ghi âm":"System audio",_.speaker?` · ${_.speaker}${_.speakerProvisional?" (tạm)":""}`:""]}),g.jsx("p",{children:_.cleanText}),_.rawText!==_.cleanText&&g.jsxs("small",{className:"raw-transcript",children:["Bản nhận diện gốc: ",_.rawText]})]},_.id))}):g.jsx("p",{children:J.transcript||"Ghi chú này không có transcript."})]})]}),g.jsx(TQ,{note:J,chat:t.noteChat,onEvidence:fe},J.id)]},J.id):g.jsx("section",{className:"glass-card strong note-empty",children:"Chọn hoặc tạo ghi chú để bắt đầu."})]})]})}function Rce({title:t,fresh:e,onRename:n}){const[r,i]=E.useState(t);E.useEffect(()=>i(t),[t]);const s=()=>{const a=r.trim();a&&a!==t?n(a):i(t)};return g.jsx("input",{className:"note-title-input","aria-label":"Tên bài giảng",title:"Nhấn để đổi tên",value:r,placeholder:"Chưa có tiêu đề",spellCheck:!1,autoFocus:e,onFocus:a=>{e&&a.currentTarget.select()},onChange:a=>i(a.target.value),onBlur:s,onKeyDown:a=>{a.key==="Enter"&&(a.currentTarget.blur(),e&&document.querySelector(".note-textarea")?.focus()),a.key==="Escape"&&(a.stopPropagation(),i(t),requestAnimationFrame(()=>a.currentTarget?.blur()))}})}const Iz="",Gf=!!Iz;function Oce(){const[t,e]=E.useState(null),[n,r]=E.useState(!1),[i,s]=E.useState("");E.useEffect(()=>{let c=!0;const u=()=>void oe("browser_bridge_status").then(f=>{c&&e(f)}).catch(()=>{c&&s("Kết nối trình duyệt cần chạy trong ứng dụng Điệp Viên Study.")});u();const d=Nn("browser-bridge-changed",u);return()=>{c=!1,d.then(f=>f())}},[]);const a=async(c,u)=>{r(!0),s("");try{e(await oe(c,u))}catch(d){s(String(d))}finally{r(!1)}};return!Gf&&!t?.enabled?g.jsxs("section",{className:"glass-card settings-card",children:[g.jsxs("div",{className:"settings-heading",children:[g.jsx("h3",{children:"Tiện ích trình duyệt"}),g.jsx("span",{className:"soon-badge",children:"Sắp ra mắt"})]}),g.jsx("p",{children:"Dịch và lồng tiếng video YouTube, Facebook, Douyin, Bilibili, Coursera, Udemy ngay trên Chrome hoặc Edge. Tiện ích đang được Chrome Web Store duyệt; bản cập nhật tới của Điệp Viên Study sẽ có nút cài."})]}):g.jsxs("section",{className:"glass-card settings-card",children:[g.jsxs("div",{className:"settings-heading",children:[g.jsx("h3",{children:"Tiện ích trình duyệt"}),!Gf&&g.jsx("span",{className:"soon-badge",children:"Sắp ra mắt"})]}),g.jsxs("p",{children:["Dịch và lồng tiếng video YouTube, Facebook, Douyin, Bilibili, Coursera, Udemy ngay trên Chrome hoặc Edge. Cài tiện ích, mở nó một lần, rồi bấm ",g.jsx("b",{children:"Cho phép"})," khi Điệp Viên Study hỏi."]}),Iz,g.jsxs("label",{className:"translation-mode-note",children:[g.jsx("strong",{children:"Cho phép tiện ích kết nối"}),g.jsx("span",{children:t?.enabled?"Tiện ích đã được phép gửi video cho Điệp Viên Study dịch.":"Đang tắt: tiện ích chưa dùng được Điệp Viên Study."}),g.jsxs("span",{className:"translate-switch",children:[g.jsx("input",{type:"checkbox",role:"switch","aria-label":"Cho phép tiện ích kết nối với Điệp Viên Study",checked:t?.enabled??!1,disabled:!t||n,onChange:c=>void a("browser_bridge_set_enabled",{enabled:c.target.checked})}),g.jsx("span",{"aria-hidden":"true"})]})]}),t?.enabled&&!t.listening&&g.jsx("p",{role:"alert",children:"Chưa mở được kết nối. Có thể Điệp Viên Study đang mở ở cửa sổ khác; hãy tắt rồi bật lại ô trên."}),t?.extensions.map(c=>g.jsxs("div",{className:"bridge-extension",children:[g.jsxs("span",{className:"bridge-extension-name",children:[g.jsx("i",{"aria-hidden":"true"}),c.official?"Tiện ích Điệp Viên Study":`Tiện ích tự cài (${c.id.slice(0,8)}…)`,g.jsx("small",{children:"Đã kết nối"})]}),g.jsx("button",{className:"pill-btn",disabled:n,onClick:()=>void a("browser_bridge_forget",{extensionId:c.id}),children:"Gỡ kết nối"})]},c.id)),t?.enabled&&!t.extensions.length&&g.jsx("small",{className:"muted",children:"Chưa có tiện ích nào được kết nối."}),g.jsx("small",{className:"muted",children:"Giữ Điệp Viên Study mở khi xem. Kết nối chỉ trong máy này và vẫn giữ khi mở lại app hay trình duyệt."}),i&&g.jsx("p",{role:"status",children:i})]})}const uE=[{key:"light",label:"Sáng",hint:"Giao diện sáng thanh lịch, rõ nét cho ban ngày."},{key:"dark-gradient",label:"Tối",hint:"Không gian tối dịu mắt, tập trung cao độ khi học tập."},{key:"paper",label:"Giấy",hint:"Giấy ngà chấm lưới dịu mắt, chữ màu mực truyền thống."}];function zce({model:t,theme:e,setTheme:n}){E.useEffect(()=>{try{Q$(!1);Yf("island",!1,!1).catch(()=>{})}catch{}},[]);return g.jsx("main",{className:"page-scroll",children:g.jsxs("div",{className:"page-wrap settings-wrap animate-in",children:[g.jsx("div",{className:"eyebrow",children:"HỆ THỐNG & TUỲ CHỈNH"}),g.jsx("h1",{children:"Cài đặt & trạng thái"}),g.jsx("p",{className:"page-subtitle",children:"Thiết lập nguồn âm thanh, ngôn ngữ nhận diện và giao diện học tập."}),g.jsx(dH,{model:t}),g.jsxs("section",{className:"glass-card settings-card",children:[g.jsxs("div",{className:"settings-heading",children:[g.jsx(iB,{size:19}),g.jsx("h3",{children:"Giao diện"})]}),g.jsx("div",{className:"segmented appearance-picker",children:uE.map(a=>g.jsx("button",{className:e===a.key?"selected":"",onClick:()=>n(a.key),children:a.label},a.key))}),g.jsx("small",{className:"muted",children:(uE.find(a=>a.key===e)||uE[0]).hint})]})]})})}const qb=t=>`${Math.round(t/1e6)} MB`,jce=t=>{const{speech:e}=t;return e.progress?e.progress.unpacking?"Đang cài giọng đọc…":`Đang tải giọng đọc · ${qb(e.progress.downloaded)} / ${qb(e.progress.total)}`:e.packError?e.packError:e.installed?e.message?e.message:e.enabled?e.state==="loading"?"Đang tải giọng đọc…":t.microphoneOn?"Đang bật mic: nên dùng tai nghe để mic không thu lại giọng đọc":"Giọng đọc sẵn sàng · đọc từng câu ngay khi dịch xong":"Đọc bản dịch tiếng Việt bằng giọng đọc chạy ngay trên máy":`Bật để tải giọng đọc tiếng Việt (${qb(e.sizeBytes)}, chỉ tải một lần) · chạy ngay trên máy`};function Ice({model:t}){const{speech:e}=t;return g.jsx("div",{className:`translator-speech-panel ${e.enabled?"enabled":""}`,children:g.jsxs("div",{className:"translator-speech-header",children:[g.jsxs("label",{className:"speech-master-toggle",children:[g.jsx("input",{type:"checkbox",checked:e.enabled,onChange:n=>e.setEnabled(n.target.checked)}),g.jsx("span",{className:"speech-toggle-icon",children:e.state==="loading"||e.progress?g.jsx(ei,{size:19,className:"speech-loading"}):g.jsx(Wf,{size:19})}),g.jsxs("span",{className:"speech-toggle-copy",children:[g.jsx("strong",{children:"Nghe bản dịch"}),g.jsx("small",{children:jce(t)})]})]}),e.progress&&!e.progress.unpacking&&g.jsx("button",{className:"pill-btn",onClick:e.cancelDownload,children:"Hủy tải"}),e.enabled&&g.jsxs("label",{className:"speed-select wide",children:[g.jsx("span",{children:"CHẾ ĐỘ ĐỌC"}),g.jsx(Ds,{icon:g.jsx(vB,{size:16}),label:"Chế độ đọc",value:e.mode,onChange:e.setMode,options:l$})]}),e.enabled&&g.jsxs("label",{className:"speed-select wide",children:[g.jsx("span",{children:"GIỌNG ĐỌC"}),g.jsx(Ds,{icon:g.jsx(HE,{size:16}),label:"Giọng đọc",value:e.voice,onChange:e.setVoice,options:QE})]}),e.enabled&&g.jsxs("label",{className:"speed-select",children:[g.jsx("span",{children:"TỐC ĐỘ ĐỌC"}),g.jsx(Ds,{icon:g.jsx(VL,{size:16}),label:"Tốc độ đọc",value:e.rate,onChange:e.setRate,options:WE.map(n=>({value:n,label:`${n}×`}))})]})]})})}function Lce({model:t}){const[e,n]=E.useState(!1),r=V3([t.entries,t.interimTranscripts,t.translationBlocks],e);return g.jsx("main",{className:"page-scroll",children:g.jsxs("div",{className:"page-wrap narrow animate-in",children:[g.jsx("div",{className:"eyebrow",children:"PHIÊN DỊCH TRỰC TIẾP"}),g.jsx("h1",{children:"Phiên dịch trực tiếp"}),g.jsx("p",{className:"page-subtitle",children:"Phiên dịch song ngữ Anh - Việt, Trung - Việt thời gian thực cho bài giảng và hội thảo."}),g.jsxs("section",{className:"glass-card translator-controls",children:[g.jsxs("div",{className:"select-row",children:[g.jsxs("label",{className:"field",children:[g.jsx("span",{children:"NGÔN NGỮ"}),g.jsx(Ds,{icon:g.jsx(gl,{size:17}),label:"Ngôn ngữ",value:t.sourceLanguage,onChange:i=>t.setSourceLanguage(i),disabled:t.capturing||t.busy,options:K1})]}),g.jsxs("label",{className:"field",children:[g.jsx("span",{children:"ÂM THANH"}),g.jsx(Ds,{icon:g.jsx(Wf,{size:17}),label:"Nguồn âm thanh",value:t.audioInput,onChange:i=>t.setAudioInput(i),disabled:t.capturing||t.busy,options:Jx})]})]}),t.sourceLanguage!=="vi"&&t.speech.available&&g.jsx(Ice,{model:t}),g.jsxs("div",{className:"action-row",children:[g.jsx("small",{children:t.status}),g.jsx("div",{className:"row-spacer"}),t.capturing&&g.jsx(dM,{model:t})," ",t.capturing?g.jsxs("button",{className:"pill-btn primary",onClick:()=>void t.stop(),children:[g.jsx(V1,{size:14,fill:"currentColor"}),"Dừng"]}):g.jsxs("button",{className:"pill-btn primary",onClick:()=>void t.start(),disabled:!t.ready||t.busy,children:[g.jsx(Px,{size:16}),"Bắt đầu"]})]})]}),g.jsx(uM,{model:t}),g.jsx(hM,{model:t}),g.jsxs("section",{className:"glass-card strong transcript-list",children:[g.jsx("h3",{children:"Bản ghi"}),g.jsxs("div",{className:"translator-transcript-scroll",ref:r.ref,onScroll:r.onScroll,children:[t.entries.map(i=>{const s=[Xx(t.translationBlocks,i.id)].filter(a=>a!==void 0);return g.jsxs("article",{className:"translation-entry","data-entry-id":i.id,children:[g.jsxs("small",{children:[$i(i.timestamp,!1)," · ",i.audioSource==="microphone"?"Mic":"System"," · ",i.speaker??"Chưa xác định người nói",i.speaker&&i.speakerProvisional?" (tạm)":""]}),g.jsx("p",{children:i.sourceText}),s.map(a=>g.jsxs("div",{className:`translation-result ${a.pending?"pending":""}`,children:[g.jsxs("small",{children:["TIẾNG VIỆT · ",a.kind==="live"?a.pending?"ĐANG DỊCH TRỰC TIẾP":"DỊCH TRỰC TIẾP":a.pending?"ĐANG DỊCH CẢ ĐOẠN":"BẢN DỊCH THEO ĐOẠN"]}),g.jsx("p",{children:a.translatedText})]},a.id))]},i.id)}),t.interimTranscripts.map(i=>{const s=t.translationBlocks.find(a=>a.kind==="live"&&a.id===i.id);return g.jsxs("article",{className:"translation-entry interim",children:[g.jsxs("small",{children:[s?"ĐANG DỊCH":"ĐANG NHẬN DIỆN"," · ",i.source==="microphone"?"Mic":"System",i.speaker?` · ${i.speaker} (tạm)`:""]}),g.jsx("p",{children:i.text}),s&&g.jsxs("div",{className:"translation-result pending",children:[g.jsx("small",{children:"TIẾNG VIỆT · ĐANG DỊCH TRỰC TIẾP"}),g.jsx("p",{children:s.translatedText})]})]},i.id)}),!t.entries.length&&!t.interimTranscripts.length&&g.jsx("p",{className:"muted",children:"Chưa có lời nói được nhận diện."})]}),!r.following&&g.jsxs("button",{className:"pill-btn jump-latest",onClick:r.resume,children:[g.jsx(Hx,{size:14}),"Mới nhất"]})]}),g.jsx(zN,{chat:t.liveChat,entries:t.entries,transcript:r.ref,onHold:n})]})})}function Bce(t){return[t.keyPoints,t.decisions,t.tentativeDecisions,t.unresolvedTopics,t.actionItems,t.openQuestions,t.deferred].some(e=>e.some(n=>n.evidenceIds.length))}function W5({ids:t,onEvidence:e,evidenceLabel:n}){if(!t.length||!e)return null;const r=n?.(t[0])??"Xem timestamp";return g.jsxs("button",{className:"evidence-link",onClick:()=>e(t),title:"Mở đoạn transcript làm bằng chứng",children:[g.jsx(kf,{size:12}),t.length===1?r:`${r} +${t.length-1}`]})}function $g({onClick:t,label:e}){return g.jsx("button",{type:"button",className:"section-edit-button",onClick:t,"aria-label":e,title:e,children:g.jsx(sB,{size:13})})}function Hg({value:t,...e}){const n=E.useRef(null);return E.useLayoutEffect(()=>{const r=n.current;r&&(r.style.height="0px",r.style.height=`${r.scrollHeight}px`)},[t]),g.jsx("textarea",{...e,ref:n,value:t,rows:1})}function Pg(t,e){const n=E.useRef(null),r=E.useRef(e);return r.current=e,E.useEffect(()=>{if(!t)return;const i=s=>{n.current&&!n.current.contains(s.target)&&r.current()};return document.addEventListener("pointerdown",i),()=>document.removeEventListener("pointerdown",i)},[t]),n}function _ce({text:t,editable:e,onChange:n}){const[r,i]=E.useState(!1),[s,a]=E.useState(t);E.useEffect(()=>{r||a(t)},[t,r]);const u=Pg(r,()=>{n?.(s.trim()),i(!1)}),d=()=>{a(t),i(!0)};return g.jsxs("section",{className:`structured-tldr tone-summary ${r?"editing":""}`,children:[g.jsxs("h4",{children:[g.jsx(wn,{size:15}),"Tóm tắt nhanh",e&&!r&&g.jsx($g,{onClick:d,label:"Chỉnh sửa tóm tắt nhanh"})]}),r?g.jsx("div",{className:"inline-section-editor",ref:u,children:g.jsx(Hg,{autoFocus:!0,value:s,onChange:f=>a(f.target.value),"aria-label":"Nội dung tóm tắt nhanh"})}):g.jsx("p",{children:t})]})}function Gd({title:t,tone:e,icon:n,items:r,editable:i,displayText:s=d=>d.text,onChange:a,onEvidence:c,evidenceLabel:u}){const[d,f]=E.useState(!1),[m,y]=E.useState([]),v=()=>{y(r.map(S=>({original:S,text:S.text}))),f(!0)},k=Pg(d,()=>{a?.(m.map(({original:S,text:C})=>({...S??{id:crypto.randomUUID(),evidenceIds:[]},text:C.trim()})).filter(S=>S.text)),f(!1)});return!r.length&&!d?null:g.jsxs("section",{className:`structured-section tone-${e} ${d?"editing":""}`,children:[g.jsxs("h4",{children:[g.jsx(n,{size:15}),t,i&&!d&&g.jsx($g,{onClick:v,label:`Chỉnh sửa ${t.toLocaleLowerCase("vi-VN")}`})]}),d?g.jsx("div",{className:"inline-section-editor",ref:k,children:m.map((S,C)=>g.jsx("div",{className:"inline-editor-row",children:g.jsx(Hg,{autoFocus:C===0,value:S.text,onChange:A=>y(R=>R.map((O,B)=>B===C?{...O,text:A.target.value}:O)),"aria-label":`${t} ${C+1}`})},S.original?.id??`new-${C}`))}):r.length?g.jsx("ul",{children:r.map((S,C)=>g.jsxs("li",{children:[g.jsx("span",{children:s(S)}),g.jsx(W5,{ids:S.evidenceIds,onEvidence:c,evidenceLabel:u})]},S.id||`${t}-${C}`))}):g.jsx("p",{className:"inline-empty",children:"Chưa có nội dung."})]})}function $ce({items:t,editable:e,onChange:n,onEvidence:r,evidenceLabel:i}){const[s,a]=E.useState(!1),[c,u]=E.useState([]),d=()=>{u(t.map(y=>({original:y,owner:y.owner??"",task:y.task,deadline:y.deadline??""}))),a(!0)},m=Pg(s,()=>{n?.(c.map(({original:y,owner:v,task:w,deadline:k})=>({...y??{id:crypto.randomUUID(),evidenceIds:[]},owner:v.trim()||null,task:w.trim(),deadline:k.trim()||null})).filter(y=>y.task)),a(!1)});return!t.length&&!s?null:g.jsxs("section",{className:`structured-section tone-action ${s?"editing":""}`,children:[g.jsxs("h4",{children:[g.jsx(zE,{size:15}),"Việc cần làm",e&&!s&&g.jsx($g,{onClick:d,label:"Chỉnh sửa việc cần làm"})]}),s?g.jsx("div",{className:"inline-section-editor",ref:m,children:c.map((y,v)=>g.jsxs("div",{className:"inline-editor-row action",children:[g.jsx("input",{value:y.owner,onChange:w=>u(k=>k.map((S,C)=>C===v?{...S,owner:w.target.value}:S)),placeholder:"Người phụ trách","aria-label":`Người phụ trách ${v+1}`}),g.jsx(Hg,{autoFocus:v===0,value:y.task,onChange:w=>u(k=>k.map((S,C)=>C===v?{...S,task:w.target.value}:S)),"aria-label":`Việc cần làm ${v+1}`}),g.jsx("input",{value:y.deadline,onChange:w=>u(k=>k.map((S,C)=>C===v?{...S,deadline:w.target.value}:S)),placeholder:"Hạn hoàn thành","aria-label":`Hạn hoàn thành ${v+1}`})]},y.original?.id??`new-${v}`))}):t.length?g.jsx("ul",{children:t.map((y,v)=>g.jsxs("li",{children:[g.jsx("span",{children:[y.owner,y.task,y.deadline].filter(Boolean).join(" → ")}),g.jsx(W5,{ids:y.evidenceIds,onEvidence:r,evidenceLabel:i})]},y.id||`action-${v}`))}):g.jsx("p",{className:"inline-empty",children:"Chưa có nội dung."})]})}function Hce({items:t,editable:e,onChange:n,onEvidence:r,evidenceLabel:i}){const[s,a]=E.useState(!1),[c,u]=E.useState([]),d=()=>{u(t.map(y=>({original:y,topic:y.topic,options:y.options.join(", ")}))),a(!0)},m=Pg(s,()=>{n?.(c.map(({original:y,topic:v,options:w})=>({...y,topic:v.trim(),text:v.trim(),options:w.split(",").map(k=>k.trim()).filter(Boolean)})).filter(y=>y.topic)),a(!1)});return t.length?g.jsxs("section",{className:`structured-section tone-unresolved ${s?"editing":""}`,children:[g.jsxs("h4",{children:[g.jsx(GL,{size:15}),"Vấn đề chưa chốt",e&&!s&&g.jsx($g,{onClick:d,label:"Chỉnh sửa vấn đề chưa chốt"})]}),s?g.jsx("div",{className:"inline-section-editor",ref:m,children:c.map((y,v)=>g.jsxs("div",{className:"inline-editor-row topic",children:[g.jsx(Hg,{autoFocus:v===0,value:y.topic,onChange:w=>u(k=>k.map((S,C)=>C===v?{...S,topic:w.target.value}:S)),"aria-label":`Vấn đề chưa chốt ${v+1}`}),g.jsx("input",{value:y.options,onChange:w=>u(k=>k.map((S,C)=>C===v?{...S,options:w.target.value}:S)),placeholder:"Các lựa chọn, cách nhau bằng dấu phẩy","aria-label":`Các lựa chọn ${v+1}`})]},y.original.id))}):g.jsx("ul",{children:t.map((y,v)=>g.jsxs("li",{children:[g.jsx("strong",{children:y.topic}),y.options.length>0&&g.jsxs("small",{children:["Lựa chọn: ",y.options.join(", ")]}),g.jsx("small",{children:y.status==="No final decision"?"Chưa có quyết định cuối cùng":y.status}),g.jsx(W5,{ids:y.evidenceIds,onEvidence:r,evidenceLabel:i})]},y.id||`unresolved-${v}`))})]}):null}function Pce({summary:t,showEvidence:e=!1,editable:n=!1,onChange:r,onEvidence:i,evidenceLabel:s}){const a=!!i&&Bce(t);return g.jsx("div",{className:`structured-summary ${a&&!e?"hide-evidence":""}`,children:g.jsxs("div",{className:"structured-sheet",children:[t.tldr&&g.jsx(_ce,{text:t.tldr,editable:n,onChange:c=>r?.({...t,tldr:c})}),g.jsx(Gd,{title:"Ý chính",tone:"summary",icon:fB,items:t.keyPoints,editable:n,onChange:c=>r?.({...t,keyPoints:c}),onEvidence:i,evidenceLabel:s}),g.jsx(Gd,{title:"Quyết định",tone:"decision",icon:IL,items:t.decisions,editable:n,onChange:c=>r?.({...t,decisions:c}),onEvidence:i,evidenceLabel:s}),g.jsx(Gd,{title:"Quyết định dự kiến",tone:"unresolved",icon:kf,items:t.tentativeDecisions,editable:n,onChange:c=>r?.({...t,tentativeDecisions:c}),onEvidence:i,evidenceLabel:s}),g.jsx(Hce,{items:t.unresolvedTopics,editable:n,onChange:c=>r?.({...t,unresolvedTopics:c}),onEvidence:i,evidenceLabel:s}),g.jsx($ce,{items:t.actionItems,editable:n,onChange:c=>r?.({...t,actionItems:c}),onEvidence:i,evidenceLabel:s}),g.jsx(Gd,{title:"Câu hỏi mở",tone:"unresolved",icon:_L,items:t.openQuestions,editable:n,onChange:c=>r?.({...t,openQuestions:c}),onEvidence:i,evidenceLabel:s}),g.jsx(Gd,{title:"Tạm hoãn",tone:"muted",icon:$L,items:t.deferred,editable:n,displayText:c=>[c.text,c.target].filter(Boolean).join(" → "),onChange:c=>r?.({...t,deferred:c.map(u=>({...u,target:t.deferred.find(d=>d.id===u.id)?.target}))}),onEvidence:i,evidenceLabel:s})]})})}const qce=300*60,Ub=t=>Math.max(1,Math.ceil(t/60)),Uce=t=>t>=1024*1024?`${(t/1024/1024).toFixed(1)} MB`:`${Math.ceil(t/1024)} KB`,Fce=t=>{const e=Math.round(t),n=Math.floor(e/3600),r=Math.floor(e%3600/60),i=e%60;return n?`${n} giờ ${r} phút`:r?`${r} phút ${i} giây`:`${i} giây`},hE=t=>/^https?:\/\/\S+\.\S+$/i.test(t.trim()),dE=t=>{try{return new URL(t).hostname.replace(/^www\./,"")}catch{return t}},Q5=[{kind:null,scriptOnly:!0,label:"Chỉ lấy phụ đề (SRT)",Icon:Xf},{kind:null,label:"Tóm tắt",Icon:Ux},{kind:"meeting",label:"Biên bản họp",Icon:PE},{kind:"lecture",label:"Bài học",Icon:P1},{kind:"article",label:"Bài viết",Icon:Gx},{kind:"post",label:"Bài đăng MXH",Icon:IE},{kind:"custom",label:"Theo yêu cầu",Icon:OE}],J5=(t,e)=>t.kind===e.kind&&!!t.scriptOnly==!!e.scriptOnly,Vce=t=>Q5.find(e=>J5(t,e))?.label??"Tóm tắt",Fb=t=>t.kind!=="custom"||!!t.instruction.trim();function fE({value:t,onChange:e}){const n=!!t.kind;return g.jsxs(g.Fragment,{children:[g.jsxs("div",{className:"purpose-chips",role:"radiogroup","aria-label":"Mục đích",children:[g.jsx("span",{children:"Mục đích"}),Q5.map(r=>{const i=J5(t,r);return g.jsxs("button",{type:"button",role:"radio","aria-checked":i,className:i?"selected":"",onClick:()=>e({kind:r.kind,scriptOnly:r.scriptOnly,instruction:t.instruction}),children:[g.jsx(r.Icon,{size:13}),r.label]},r.label)})]}),n&&g.jsx("textarea",{className:"purpose-prompt",rows:2,maxLength:2e3,value:t.instruction,onChange:r=>e({...t,instruction:r.target.value}),"aria-label":"Yêu cầu cho AI",placeholder:t.kind==="custom"?"Bạn muốn AI làm gì với nội dung này? Ví dụ: liệt kê 10 bài học rút ra kèm ví dụ, viết thành kịch bản video 1 phút…":"Yêu cầu thêm cho AI (không bắt buộc): giọng văn, độ dài, người đọc, phần cần tập trung…"}),t.scriptOnly&&g.jsx("small",{className:"purpose-note",children:"Chỉ chép lời và dịch, không tóm tắt. Xong là tải được phụ đề gốc, tiếng Việt hoặc song ngữ."})]})}function Gce({note:t}){const e=G3(t);return g.jsx("div",{className:"subtitle-buttons",children:fg.map(n=>{const r=n.mode!=="source"&&!e;return g.jsxs("button",{type:"button",className:"pill-btn",disabled:r,title:r?"Cần bật dịch sang tiếng Việt":n.hint,onClick:()=>void Lz(Y3(t,n.mode),K3(t,n.mode)).catch(()=>{}),children:[g.jsx(Xf,{size:15}),n.label.replace("Phụ đề ","SRT ")]},n.mode)})})}const Kce=t=>{const e=Math.max(0,Math.round(t)),n=Math.floor(e/3600),r=Math.floor(e%3600/60),i=String(e%60).padStart(2,"0");return n?`${n}:${String(r).padStart(2,"0")}:${i}`:`${r}:${i}`};function Yce({job:t,note:e,writing:n}){const r=t.preview,[i,s]=E.useState(null),a=t.written?e?.documents?.[0]:void 0,c=t.phase==="writing"?n?.progress?.stage==="writing"?n.progress.text:"":void 0,u=a?.kind??(t.phase==="writing"?n?.options.kind??t.followUp.kind:null),d=["transcript",...e?.summary.trim()?["summary"]:[],...u?["document"]:[]],f=i&&d.includes(i)?i:d[d.length-1],m=Math.min(Date.parse(r.createdAt)/1e3,r.segments[0]?.startedAt??1/0),y=IN({transcriptSegments:r.segments,translations:r.translations}),v=w=>w==="transcript"?`Bản ghi · ${r.segments.length} câu`:w==="summary"?"Tóm tắt":mo(u);return g.jsxs("section",{className:"glass-card file-preview",children:[g.jsx("div",{className:"segmented file-preview-tabs",role:"tablist","aria-label":"Xem trước",children:d.map(w=>g.jsxs("button",{role:"tab","aria-selected":f===w,className:f===w?"selected":"",onClick:()=>s(w),children:[v(w),w==="document"&&t.phase==="writing"&&g.jsx("span",{className:"nav-busy","aria-label":"Đang viết"})]},w))}),g.jsxs("div",{className:"file-preview-body",children:[f==="transcript"&&g.jsx("ol",{className:"preview-lines",children:r.segments.map(w=>g.jsxs("li",{children:[g.jsx("time",{children:Kce(w.startedAt-m)}),g.jsxs("div",{children:[w.speaker&&g.jsx("strong",{children:w.speaker}),g.jsx("p",{children:w.cleanText}),y.get(w.id)&&g.jsx("p",{className:"preview-vi",children:y.get(w.id)})]})]},w.id))}),f==="summary"&&e&&(e.structuredSummary?g.jsx(Pce,{summary:e.structuredSummary}):g.jsx("p",{className:"preview-plain",children:e.summary})),f==="document"&&(a?g.jsx(Bs,{content:a.markdown}):c?g.jsx(Bs,{content:c,streaming:!0}):g.jsxs("div",{className:"file-working",children:[g.jsx(Wl,{}),g.jsxs("div",{children:[g.jsxs("strong",{children:["AI đang ",n?.progress?.stage==="reading"?`đọc bản ghi ${n.progress.done}/${n.progress.total} phần`:"chuẩn bị viết","…"]}),g.jsx("small",{children:"Bài viết sẽ hiện ở đây ngay khi AI bắt đầu viết."})]})]}))]})]})}async function Lz(t,e){const n=new TextEncoder().encode(e);let r="";for(let s=0;s<n.length;s+=32768)r+=String.fromCharCode(...n.subarray(s,s+32768));const i=await we.saveExport(t,btoa(r));i&&we.revealFile(i).catch(()=>{})}function Xce({note:t}){const[e,n]=E.useState(!1),r=E.useRef(null);E.useEffect(()=>{if(!e)return;const c=u=>{u.target instanceof Node&&r.current?.contains(u.target)||n(!1)};return window.addEventListener("pointerdown",c),()=>window.removeEventListener("pointerdown",c)},[e]);const i=G3(t),s=t.title.replace(/[\\/:*?"<>|]+/g," ").trim().slice(0,80)||"Ban ghi",a=(c,u)=>{n(!1),Lz(c,u).catch(()=>{})};return g.jsxs("div",{className:"download-menu",ref:r,children:[g.jsxs("button",{type:"button",className:"pill-btn","aria-haspopup":"menu","aria-expanded":e,onClick:()=>n(c=>!c),children:[g.jsx(qx,{size:15}),"Tải về",g.jsx(Co,{size:13})]}),e&&g.jsxs("div",{className:"note-export-menu",role:"menu",children:[g.jsxs("button",{role:"menuitem",onClick:()=>a(`${s} - bản ghi.txt`,t.transcript),children:[g.jsx(Ux,{size:17}),g.jsxs("span",{children:[g.jsx("strong",{children:"Bản ghi (.txt)"}),g.jsx("small",{children:"Toàn bộ lời thoại và bản dịch"})]})]}),g.jsx("div",{className:"note-export-section",children:"PHỤ ĐỀ (.SRT)"}),fg.map(c=>{const u=c.mode!=="source"&&!i;return g.jsxs("button",{role:"menuitem",disabled:u,onClick:()=>a(Y3(t,c.mode),K3(t,c.mode)),children:[g.jsx(Xf,{size:17}),g.jsxs("span",{children:[g.jsx("strong",{children:c.label}),g.jsx("small",{children:u?"Cần bật dịch sang tiếng Việt":c.hint})]})]},c.mode)})]})]})}function Wce({model:t,setPage:e}){const n=t.fileJob,{file:r,phase:i}=n,s=i==="uploading"||i==="processing"||i==="summarizing",a=(r?.durationSeconds??0)>qce,c=t.account?.balanceSeconds??null,u=r?.durationSeconds?GE(r.durationSeconds):null,d=u!==null&&c!==null&&c<u,[f,m]=E.useState(""),y=n.noteId?t.notes.find(S=>S.id===n.noteId):void 0,v=n.noteId?t.noteDocuments.statuses[n.noteId]:void 0,w=i==="fetching",k=()=>{hE(f)&&Fb(n.followUp)&&n.fetchLink(f.trim())};return E.useEffect(()=>{Q5.some(S=>J5(n.followUp,S))||n.setFollowUp({kind:null,instruction:""})},[]),g.jsx("main",{className:"page-scroll",children:g.jsxs("div",{className:"page-wrap narrow animate-in",children:[g.jsx("div",{className:"eyebrow",children:"CHÉP LỜI & DỊCH TÀI LIỆU"}),g.jsx("h1",{children:"Dịch file hoặc link"}),g.jsx("p",{className:"page-subtitle",children:"Chép lời, dịch song ngữ và tóm tắt nội dung từ file âm thanh, video hoặc đường dẫn."}),!r&&!w&&g.jsxs(g.Fragment,{children:[g.jsxs("button",{type:"button",className:"glass-card file-drop",onClick:()=>void n.pick(),children:[g.jsx("span",{className:"file-drop-icon",children:g.jsx(gB,{size:22})}),g.jsx("strong",{children:"Chọn file ghi âm hoặc video"}),g.jsx("small",{children:"MP3, M4A, WAV, MP4, MOV… · tự động chép lời, dịch & tóm tắt"})]}),g.jsx("div",{className:"file-or",children:g.jsx("span",{children:"hoặc dán link"})}),g.jsxs("form",{className:"glass-card link-form",onSubmit:S=>{S.preventDefault(),k()},children:[g.jsxs("div",{className:"link-form-row",children:[g.jsxs("label",{className:"link-input-frame",children:[g.jsx(rf,{size:18,className:"link-form-icon"}),g.jsx("input",{value:f,onChange:S=>m(S.target.value),placeholder:"Link YouTube, bài giảng, podcast hoặc file âm thanh…","aria-label":"Link video hoặc âm thanh",spellCheck:!1,autoComplete:"off"})]}),g.jsx("button",{type:"submit",className:"pill-btn primary",disabled:!hE(f)||!Fb(n.followUp),children:"Bắt đầu"})]}),g.jsx(fE,{value:n.followUp,onChange:n.setFollowUp})]})]}),w&&g.jsxs("section",{className:"glass-card strong file-card",children:[g.jsxs("div",{className:"file-row",children:[g.jsx("span",{className:"file-icon",children:g.jsx(rf,{size:20})}),g.jsxs("div",{className:"file-meta",children:[g.jsx("strong",{title:f,children:dE(f)}),g.jsxs("small",{title:f,children:[Vce(n.followUp)," · ",f]})]})]}),g.jsx("div",{className:"file-progress",role:"status",children:n.linkProgress?.stage==="downloading"&&n.linkProgress.percent>0?g.jsxs(g.Fragment,{children:[g.jsxs("div",{className:"file-progress-label",children:[g.jsx("span",{children:"Đang lấy âm thanh…"}),g.jsxs("span",{children:[n.linkProgress.percent,"%"]})]}),g.jsx("div",{className:"file-progress-bar",children:g.jsx("span",{style:{width:`${n.linkProgress.percent}%`}})})]}):g.jsxs("div",{className:"file-working",children:[g.jsx(Wl,{}),g.jsxs("div",{children:[g.jsx("strong",{children:n.linkProgress?.stage==="preparing"?"Đang chuẩn bị cho lần đầu dùng link…":"Đang đọc link…"}),g.jsx("small",{children:n.linkProgress?.stage==="preparing"?`Chỉ một lần, khoảng 35 MB${n.linkProgress.percent?` · ${n.linkProgress.percent}%`:""}.`:"Chỉ lấy phần âm thanh, không tải video."})]})]})}),g.jsxs("div",{className:"action-row",children:[g.jsx("div",{className:"row-spacer"}),g.jsxs("button",{type:"button",className:"pill-btn",onClick:n.cancelLink,children:[g.jsx(fs,{size:15}),"Hủy"]})]})]}),r&&g.jsxs("section",{className:"glass-card strong file-card",children:[g.jsxs("div",{className:"file-row",children:[g.jsx("span",{className:"file-icon",children:r.sourceUrl?g.jsx(rf,{size:20}):g.jsx(Sf,{size:20})}),g.jsxs("div",{className:"file-meta",children:[g.jsx("strong",{title:r.sourceUrl??r.path,children:r.sourceUrl?r.name.replace(/\.[^.]+$/,""):r.name}),g.jsxs("small",{children:[r.sourceUrl?`${dE(r.sourceUrl)} · `:"",Uce(r.size),r.durationSeconds?` · ${Fce(r.durationSeconds)}`:" · chưa đọc được thời lượng"]})]}),!s&&i!=="done"&&i!=="writing"&&g.jsx("button",{type:"button",className:"pill-btn",onClick:r.sourceUrl?n.reset:()=>void n.pick(),children:r.sourceUrl?"Đổi link":"Đổi file"})]}),(i==="picked"||i==="error")&&g.jsxs(g.Fragment,{children:[g.jsx("div",{className:"divider"}),g.jsxs("label",{className:"field",children:[g.jsx("span",{children:"NGÔN NGỮ TRONG FILE"}),g.jsx(Ds,{icon:g.jsx(gl,{size:17}),label:"Ngôn ngữ",value:n.language,onChange:n.setLanguage,options:K1})]}),n.language!=="vi"&&g.jsxs("label",{className:"translation-mode-note",children:[g.jsx("strong",{children:"Dịch sang tiếng Việt"}),g.jsx("span",{children:n.translate?"Tiếng nước ngoài được dịch theo từng đoạn trong ghi chú.":"Chỉ chép lời gốc, không dịch."}),g.jsxs("span",{className:"translate-switch",children:[g.jsx("input",{type:"checkbox",role:"switch","aria-label":"Dịch sang tiếng Việt",checked:n.translate,onChange:S=>n.setTranslate(S.target.checked)}),g.jsx("span",{"aria-hidden":"true"})]})]}),g.jsx(fE,{value:n.followUp,onChange:n.setFollowUp}),g.jsxs("div",{className:"file-cost",children:[g.jsxs("div",{children:[g.jsx("small",{children:"CHI PHÍ ƯỚC TÍNH"}),g.jsx("strong",{children:u===null?"Tính theo thời lượng thực":`~${Ub(u)} phút`}),r.durationSeconds?g.jsxs("span",{children:["Bằng ",Ub(r.durationSeconds)," phút ghi âm"]}):g.jsx("span",{children:"Trừ đúng thời lượng sau khi xử lý"})]}),c!==null&&g.jsxs("div",{children:[g.jsx("small",{children:"SỐ DƯ"}),g.jsxs("strong",{children:[Math.floor(c/60)," phút"]})]})]}),a&&g.jsx("p",{className:"file-error",children:"File dài hơn 5 giờ. Hãy cắt nhỏ rồi thử lại."}),d&&!a&&g.jsx("p",{className:"file-error",children:"Số dư chưa đủ cho file này."}),i==="error"&&g.jsx("p",{className:"file-error",role:"alert",children:n.error}),g.jsxs("div",{className:"action-row",children:[g.jsx("div",{className:"row-spacer"}),g.jsxs("button",{type:"button",className:"pill-btn primary",disabled:a||!Fb(n.followUp),onClick:()=>void n.start(),children:[i==="error"?g.jsx(LE,{size:15}):g.jsx(Sf,{size:15}),i==="error"?"Thử lại":"Bắt đầu dịch"]})]})]}),s&&g.jsxs(g.Fragment,{children:[g.jsx("div",{className:"divider"}),g.jsx("div",{className:"file-progress",role:"status",children:i==="uploading"?g.jsxs(g.Fragment,{children:[g.jsxs("div",{className:"file-progress-label",children:[g.jsx("span",{children:"Đang gửi file…"}),g.jsxs("span",{children:[n.progress,"%"]})]}),g.jsx("div",{className:"file-progress-bar",children:g.jsx("span",{style:{width:`${n.progress}%`}})})]}):g.jsxs("div",{className:"file-working",children:[g.jsx(Wl,{}),g.jsxs("div",{children:[g.jsx("strong",{children:i==="processing"?"Đang chép lời và dịch…":n.followUp.scriptOnly?"Đã có bản ghi · đang lưu…":"Đã có bản ghi · đang tóm tắt…"}),g.jsx("small",{children:"Thường xong nhanh hơn nhiều so với thời lượng file. Bạn có thể chuyển sang tab khác."})]})]})}),i!=="summarizing"&&g.jsxs("div",{className:"action-row",children:[g.jsx("div",{className:"row-spacer"}),g.jsxs("button",{type:"button",className:"pill-btn",onClick:n.cancel,children:[g.jsx(fs,{size:15}),"Hủy"]})]})]}),i==="writing"&&g.jsxs(g.Fragment,{children:[g.jsx("div",{className:"divider"}),g.jsxs("div",{className:"file-working",role:"status",children:[g.jsx(Wl,{}),g.jsxs("div",{children:[g.jsxs("strong",{children:["Đã lưu bản ghi · AI đang viết ",mo(v?.options.kind??n.followUp.kind??"custom").toLocaleLowerCase("vi-VN"),"…"]}),g.jsx("small",{children:"Xem bản ghi và tóm tắt ngay bên dưới trong lúc chờ."})]})]})]}),i==="done"&&g.jsxs(g.Fragment,{children:[g.jsx("div",{className:"divider"}),g.jsxs("div",{className:"file-done",children:[g.jsx(BL,{size:22}),g.jsxs("div",{children:[g.jsx("strong",{children:n.written?`Đã lưu ghi chú và ${mo(y?.documents?.[0]?.kind??"custom").toLocaleLowerCase("vi-VN")}`:y&&!y.summary.trim()?"Đã có bản ghi · tải phụ đề bên dưới":"Đã lưu thành ghi chú"}),n.charged!==null&&g.jsxs("small",{children:["Đã trừ ",Ub(n.charged)," phút"]}),v?.error&&g.jsxs("small",{className:"file-error",children:["AI chưa viết xong tài liệu: ",v.error," Mở ghi chú để thử lại."]})]})]}),y&&!y.summary.trim()&&g.jsx(Gce,{note:y}),g.jsxs("div",{className:"action-row",children:[g.jsx("button",{type:"button",className:"pill-btn",onClick:()=>{m(""),n.reset()},children:"Dịch file khác"}),g.jsx("div",{className:"row-spacer"}),y&&g.jsx(Xce,{note:y}),g.jsx("button",{type:"button",className:"pill-btn primary",onClick:()=>e("notes"),children:"Mở ghi chú"})]})]})]}),n.preview&&g.jsx(Yce,{job:n,note:y,writing:v}),!r&&i==="error"&&g.jsx("p",{className:"file-error",role:"alert",children:n.error}),(i==="processing"||i==="summarizing")&&g.jsxs("p",{className:"file-hint",children:[g.jsx(ei,{size:13}),"Nếu đóng app, Điệp Viên Study sẽ tiếp tục khi mở lại."]})]})})}function Bz(){return new _z(H1(),window.__TAURI_INTERNALS__.metadata.currentWebview.label,{skip:!0})}async function pE(){return oe("plugin:webview|get_all_webviews").then(t=>t.map(e=>new _z(new $x(e.windowLabel,{skip:!0}),e.label,{skip:!0})))}const Vb=["tauri://created","tauri://error"];class _z{constructor(e,n,r){this.window=e,this.label=n,this.listeners=Object.create(null),r?.skip||oe("plugin:webview|create_webview",{windowLabel:e.label,options:{...r,label:n}}).then(async()=>this.emit("tauri://created")).catch(async i=>this.emit("tauri://error",i))}static async getByLabel(e){var n;return(n=(await pE()).find(r=>r.label===e))!==null&&n!==void 0?n:null}static getCurrent(){return Bz()}static async getAll(){return pE()}async listen(e,n){return this._handleTauriEvent(e,n)?()=>{const r=this.listeners[e];r.splice(r.indexOf(n),1)}:Nn(e,n,{target:{kind:"Webview",label:this.label}})}async once(e,n){return this._handleTauriEvent(e,n)?()=>{const r=this.listeners[e];r.splice(r.indexOf(n),1)}:ME(e,n,{target:{kind:"Webview",label:this.label}})}async emit(e,n){if(Vb.includes(e)){for(const r of this.listeners[e]||[])r({event:e,id:-1,payload:n});return}return AE(e,n)}async emitTo(e,n,r){if(Vb.includes(n)){for(const i of this.listeners[n]||[])i({event:n,id:-1,payload:r});return}return Yf(e,n,r)}_handleTauriEvent(e,n){return Vb.includes(e)?(e in this.listeners?this.listeners[e].push(n):this.listeners[e]=[n],!0):!1}async position(){return oe("plugin:webview|webview_position",{label:this.label}).then(e=>new cs(e))}async size(){return oe("plugin:webview|webview_size",{label:this.label}).then(e=>new ih(e))}async close(){return oe("plugin:webview|webview_close",{label:this.label})}async setSize(e){return oe("plugin:webview|set_webview_size",{label:this.label,value:e instanceof Qa?e:new Qa(e)})}async setPosition(e){return oe("plugin:webview|set_webview_position",{label:this.label,value:e instanceof rh?e:new rh(e)})}async setFocus(){return oe("plugin:webview|set_webview_focus",{label:this.label})}async setAutoResize(e){return oe("plugin:webview|set_webview_auto_resize",{label:this.label,value:e})}async hide(){return oe("plugin:webview|webview_hide",{label:this.label})}async show(){return oe("plugin:webview|webview_show",{label:this.label})}async setZoom(e){return oe("plugin:webview|set_webview_zoom",{label:this.label,value:e})}async reparent(e){return oe("plugin:webview|reparent",{label:this.label,window:typeof e=="string"?e:e.label})}async clearAllBrowsingData(){return oe("plugin:webview|clear_all_browsing_data")}async setBackgroundColor(e){return oe("plugin:webview|set_webview_background_color",{label:this.label,value:e})}async onDragDropEvent(e){const n=await this.listen(Nr.DRAG_ENTER,a=>{e({...a,payload:{type:"enter",paths:a.payload.paths,position:new cs(a.payload.position)}})}),r=await this.listen(Nr.DRAG_OVER,a=>{e({...a,payload:{type:"over",position:new cs(a.payload.position)}})}),i=await this.listen(Nr.DRAG_DROP,a=>{e({...a,payload:{type:"drop",paths:a.payload.paths,position:new cs(a.payload.position)}})}),s=await this.listen(Nr.DRAG_LEAVE,a=>{e({...a,payload:{type:"leave"}})});return()=>{n(),i(),r(),s()}}}function Uc({name:t,value:e,options:n,icon:r,title:i,on:s=!1,disabled:a=!1,open:c,onOpen:u,onChange:d,onClick:f,below:m=!1,caption:y=!1,children:v}){const w=E.useRef(void 0),k=E.useRef(null);E.useLayoutEffect(()=>{const A=k.current;if(!c||!A)return;A.style.setProperty("--menu-shift","0px");const R=A.getBoundingClientRect(),O=A.closest(".island-shape, .subtitle-box")?.getBoundingClientRect()??{left:0,right:window.innerWidth},B=6,D=R.left<O.left+B?O.left+B-R.left:R.right>O.right-B?O.right-B-R.right:0;A.style.setProperty("--menu-shift",`${D}px`)});const S=()=>{clearTimeout(w.current),u(!0)},C=()=>{clearTimeout(w.current),w.current=setTimeout(()=>u(!1),300)};return g.jsxs("span",{className:"hover-menu","data-menu":t,onMouseEnter:S,onMouseLeave:C,children:[g.jsx("button",{className:`island-icon ${s?"on":""}`,disabled:a,onClick:()=>{f?(u(!1),f()):u(!c)},"aria-haspopup":"true","aria-expanded":c,"aria-label":i,children:r}),c&&g.jsxs("span",{ref:k,className:`menu-options ${m?"below":""}`,role:"menu","aria-label":i,children:[y&&g.jsx("span",{className:"menu-caption",children:i}),g.jsx("span",{className:"menu-choices",children:n.map(A=>g.jsx("button",{role:"menuitemradio","aria-checked":e===A.value,className:e===A.value?"selected":"",disabled:A.disabled,title:A.title,onClick:()=>d(A.value),children:A.label},A.value))}),v]})]})}const Qce=t=>t===100?"Không tìm thấy video: có thể đã bị xoá hoặc để riêng tư.":t===101||t===150?"Chủ video không cho phát ở ngoài YouTube. Hãy mở video trong trình duyệt rồi dùng Phiên dịch.":t===153?"YouTube chưa cho phát video trong app. Hãy thử lại sau ít phút.":"Trình phát gặp lỗi khi mở video này.";function Jce({videoId:t,start:e,onTime:n,onError:r,onReady:i,control:s}){const a=E.useRef(null),c=E.useRef({onTime:n,onError:r,onReady:i});c.current={onTime:n,onError:r,onReady:i};const u=E.useRef(`${v8}?v=${t}&t=${Math.floor(e)}`);u.current.includes(`v=${t}`)||(u.current=`${v8}?v=${t}&t=${Math.floor(e)}`),E.useEffect(()=>{const f=m=>{if(m.source!==a.current?.contentWindow||!m.data?.vietnotePlayer)return;const{type:y,time:v,playing:w,code:k}=m.data;y==="time"&&Number.isFinite(v)?c.current.onTime(v,!!w):y==="error"?c.current.onError(Number(k)):y==="ready"&&c.current.onReady()};return window.addEventListener("message",f),()=>window.removeEventListener("message",f)},[]);const d=f=>a.current?.contentWindow?.postMessage(f,"*");return E.useImperativeHandle(s,()=>({seek:f=>d({command:"seek",time:f}),play:()=>d({command:"play"}),pause:()=>d({command:"pause"}),toggle:()=>d({command:"toggle"}),volume:f=>d({command:"volume",value:f})}),[]),g.jsx("iframe",{ref:a,className:"watch-frame",src:u.current,title:"Trình phát video",allow:"autoplay; encrypted-media; picture-in-picture",referrerPolicy:"strict-origin-when-cross-origin"})}function Zce(t){return t.filter(e=>e.source.trim()).map((e,n)=>({id:`video-${n}`,timestamp:lh(e.start),startedAt:e.start,audioSource:"video",rawText:e.source,cleanText:e.translation&&e.translation!==e.source?`Lời gốc: ${e.source}
+Đoạn được chọn nằm trong câu sau (chỉ để hiểu ngữ cảnh, không viết lại phần ngoài đoạn được chọn): "${De.context}"`:ce},()=>{}),ye=O.markdown.parse(Fe.markdown).content??[],H=De.inline&&ye.length===1&&ye[0].type==="paragraph"?ye[0].content??[]:ye;O.setEditable(!0),O.chain().focus().insertContentAt({from:De.from,to:De.to},H).run(),R(O),y({running:!1,before:U})}catch(Fe){y({running:!1,error:Fe instanceof Error?Fe.message:String(Fe)})}},[te,ne]=E.useState(""),xe=E.useRef(!1);xe.current=m.running;const be=()=>{!O||m.before===void 0||(O.commands.setContent(m.before,{contentType:"markdown",emitUpdate:!1}),R(O),y({running:!1}))},he=()=>{const ce=v.trim();ce&&(Y(ce),w(""))},re=!e.trim()&&(O?.isEmpty??!0);return g.jsxs("div",{ref:j,className:`summary-editor ${r?"":"hide-evidence"} ${m.running?"ai-running":""}`,children:[n&&O&&g.jsxs("div",{className:"summary-bar",children:[g.jsx(Tce,{editor:O}),g.jsxs("div",{className:"summary-ai",ref:A,onMouseEnter:()=>{clearTimeout(C.current),m.running||S(ce=>ce||"hover")},onMouseLeave:()=>{clearTimeout(C.current),C.current=setTimeout(()=>S(ce=>ce==="hover"?!1:ce),220)},children:[g.jsxs("button",{type:"button",className:`summary-ai-button ${k?"selected":""}`,"aria-expanded":!!k,"aria-haspopup":"dialog",disabled:m.running,onMouseDown:ce=>ce.preventDefault(),onClick:()=>S(ce=>ce==="click"?!1:"click"),title:"Nhờ AI chỉnh bản tóm tắt",children:[m.running?g.jsx(ei,{size:14,className:"spin"}):g.jsx(wn,{size:14}),"AI"]}),k&&g.jsxs("div",{className:"summary-ai-menu",role:"dialog","aria-label":"Nhờ AI chỉnh bản tóm tắt",children:[wce.filter(ce=>!ce.needsTranscript||$).map(ce=>g.jsxs("button",{type:"button",className:"summary-ai-option",disabled:re&&!ce.needsTranscript,onClick:()=>void Y(ce.instruction),children:[g.jsx(wn,{size:13}),ce.label]},ce.label)),g.jsxs("form",{className:"document-revise",onSubmit:ce=>{ce.preventDefault(),he()},children:[g.jsx("input",{autoFocus:k==="click",value:v,maxLength:2e3,onFocus:()=>S("click"),onChange:ce=>w(ce.target.value),placeholder:"Hoặc gõ yêu cầu: thêm phần rủi ro, dịch sang tiếng Anh…","aria-label":"Yêu cầu AI chỉnh bản tóm tắt"}),g.jsx("button",{type:"submit",className:"document-send",disabled:!v.trim()||re&&!$,"aria-label":"Gửi yêu cầu",children:g.jsx(Qb,{size:15})})]})]})]})]}),n&&O&&B!==void 0&&g.jsx(nle,{editor:O,className:"summary-bubble",appendTo:()=>document.body,options:{placement:"bottom-start",offset:8,strategy:"fixed",scrollTarget:B??window},shouldShow:({editor:ce,state:J})=>!J.selection.empty&&(xe.current||ce.isEditable)&&!!J.doc.textBetween(J.selection.from,J.selection.to).trim(),children:m.running&&m.selection?g.jsxs("p",{className:"summary-bubble-status",children:[g.jsx(ei,{size:13,className:"spin"}),"AI đang viết lại đoạn này…"]}):g.jsxs(g.Fragment,{children:[g.jsxs("div",{className:"summary-bubble-actions",children:[g.jsx(wn,{size:14,className:"summary-bubble-icon","aria-hidden":"true"}),kce.filter(ce=>!ce.transcript||$).map(ce=>g.jsx("button",{type:"button",onMouseDown:J=>J.preventDefault(),onClick:()=>void P(ce.instruction,ce.transcript),children:ce.label},ce.label))]}),g.jsxs("form",{onSubmit:ce=>{ce.preventDefault();const J=te.trim();J&&(ne(""),P(J))},children:[g.jsx("input",{value:te,maxLength:2e3,onChange:ce=>ne(ce.target.value),placeholder:"Yêu cầu khác cho đoạn này…","aria-label":"Yêu cầu AI viết lại đoạn đã chọn"}),g.jsx("button",{type:"submit",className:"document-send",disabled:!te.trim(),"aria-label":"Gửi",children:g.jsx(Qb,{size:13})})]})]})}),n&&(m.running?g.jsxs("p",{className:"summary-ai-status",children:[g.jsx(ei,{size:14,className:"spin"}),m.selection?"AI đang viết lại đoạn đã chọn…":"AI đang chỉnh bản tóm tắt…"]}):m.before!==void 0?g.jsxs("p",{className:"summary-ai-status",children:["AI đã chỉnh xong.",g.jsx("button",{type:"button",onClick:be,children:"Hoàn tác thay đổi của AI"}),g.jsx("button",{type:"button",onClick:()=>y({running:!1}),children:"Giữ"})]}):m.error?g.jsxs("p",{className:"file-error",role:"alert",children:[g.jsx(po,{size:14}),m.error]}):null),g.jsx(iO,{editor:O})]})}const Ece={meeting:{icon:Tf,label:"Ghi âm bài giảng"},translate:{icon:gl,label:"Phiên dịch"},file:{icon:Sf,label:"Từ file"},link:{icon:rf,label:"Từ link"},manual:{icon:$E,label:"Tự viết"}},Mce=t=>new Date(t).toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"}),Ace=t=>t>=60?`${Math.round(t/60)} phút`:"",cE="summaryEvidenceShown";function Nce(t){const e=[];for(const n of t){const r=jc(n.createdAt);e.at(-1)?.key===r?e.at(-1).notes.push(n):e.push({key:r,notes:[n]})}return e}function Dce({model:t,scope:e}){const[n,r]=E.useState(""),[i,s]=E.useState(null),[a,c]=E.useState(!1),[u,d]=E.useState("summary"),[f,m]=E.useState(null),[y,v]=E.useState([]),[w,k]=E.useState(()=>{try{return localStorage.getItem(cE)==="1"}catch{return!1}}),[S,C]=E.useState(!1),[A,R]=E.useState(!1),O=E.useRef(null),B=E.useRef(!1),D=()=>{B.current=S,C(!0),d("summary"),R(!0)},j=()=>{R(!1),C(B.current)},[$,Y]=E.useState(null),P=E.useRef(void 0),te=E.useRef(null),[ne,xe]=E.useState(null),be=E.useMemo(()=>t.notes.filter(_=>_B(_,e,t.noteGroups)&&qB(_,n)).sort((_,se)=>new Date(se.createdAt).getTime()-new Date(_.createdAt).getTime()),[t.notes,t.noteGroups,e,n]),he=E.useMemo(()=>{const _=new Map;for(const se of be){const Ne=jc(se.createdAt);_.set(Ne,(_.get(Ne)??0)+1)}return _},[be]),re=E.useMemo(()=>ne?be.filter(_=>jc(_.createdAt)===ne):be,[be,ne]),ce=E.useMemo(()=>Nce(re),[re]),J=re.find(_=>_.id===i)??re[0],De=J?IB(J):"",[U,Fe]=E.useState(null);E.useEffect(()=>{if(c(!!(J&&J.id===U)),v([]),Y(null),m(null),!U||J?.id===U)return;const _=t.notes.find(se=>se.id===U);_&&!(_.summaryMarkdown??_.summary).trim()&&_.title==="Ghi chú mới"&&t.deleteNote(_.id),Fe(null)},[J?.id]);const ye=u==="documents"&&!J?.isDemo,H=!ye||f==="new"?null:J?.documents?.find(_=>_.id===f)??J?.documents?.[0]??null,F=!!(J&&t.noteDocuments.statuses[J.id]&&!t.noteDocuments.statuses[J.id].error);E.useEffect(()=>{if(!S)return;const _=se=>{se.key==="Escape"&&se!==O.current&&C(!1)};return window.addEventListener("keydown",_),()=>window.removeEventListener("keydown",_)},[S]),E.useEffect(()=>()=>clearTimeout(P.current),[]),E.useEffect(()=>{if(!A)return;const _=se=>{se.key==="Escape"&&!document.querySelector(".summary-focus .summary-ai-menu")&&(O.current=se,j())};return window.addEventListener("keydown",_,!0),()=>window.removeEventListener("keydown",_,!0)},[A]),E.useEffect(()=>R(!1),[i,e]);const q=E.useRef(e);E.useEffect(()=>{q.current!==e&&(q.current=e,s(null),xe(null))},[e]);const ee=async(_,se)=>{clearTimeout(P.current);try{await navigator.clipboard.writeText(se),Y(_)}catch{Y("failed")}P.current=setTimeout(()=>Y(null),1800)},fe=_=>{C(!1),v(_),te.current&&(te.current.open=!0),requestAnimationFrame(()=>document.getElementById(`transcript-${_[0]}`)?.scrollIntoView({behavior:"smooth",block:"center"}))},ge=()=>k(_=>{const se=!_;try{localStorage.setItem(cE,se?"1":"0")}catch{}return se}),[X,Me]=E.useState(!1),[ue,Se]=E.useState(new Set),Xe=E.useRef(null),Qe=_=>!_.isDemo&&!_.saving,ke=re.filter(Qe).map(_=>_.id),Be=ke.filter(_=>ue.has(_)),at=re.filter(VB).map(_=>_.id),nt=()=>{Me(!1),Se(new Set),Xe.current=null},ft=(_,se)=>{const Ne=new Set(ue),Ge=se&&Xe.current?ke.indexOf(Xe.current):-1,bt=ke.indexOf(_),ot=Ge>=0&&bt>=0?ke.slice(Math.min(Ge,bt),Math.max(Ge,bt)+1):[_],Yt=!ue.has(_);ot.forEach(kn=>Yt?Ne.add(kn):Ne.delete(kn)),Se(Ne),Xe.current=_},Ae=_=>{const se=new Set(ue),Ne=_.every(Ge=>ue.has(Ge));_.forEach(Ge=>Ne?se.delete(Ge):se.add(Ge)),Se(se)},[Oe,ht]=E.useState(null),Nt=E.useRef(void 0);E.useEffect(()=>()=>clearTimeout(Nt.current),[]),E.useEffect(()=>{if(!X)return;const _=se=>{se.key==="Escape"&&nt()};return window.addEventListener("keydown",_),()=>window.removeEventListener("keydown",_)},[X]);const Bt=_=>{const se=t.deleteNotes(_);se.length&&(clearTimeout(Nt.current),ht(se),Nt.current=setTimeout(()=>ht(null),6e3),J&&_.includes(J.id)&&s(null))},Ft=()=>{clearTimeout(Nt.current),Oe&&t.restoreNotes(Oe),ht(null)},qe=()=>{const _=t.newNote(e!=="all"?e:null);r(""),xe(null),d("summary"),Fe(_),s(_)};return g.jsxs("main",{className:`notes-page animate-in ${S?"note-expanded":""} ${A?"summary-focus":""}`,children:[g.jsx("div",{className:"eyebrow",children:"KHÔNG GIAN GHI CHÚ"}),g.jsx("h1",{children:"Ghi chú học tập"}),g.jsxs("div",{className:"notes-columns",children:[g.jsxs("section",{className:"glass-card notes-list-panel",children:[g.jsxs("div",{className:"notes-list-heading",children:[g.jsx("h3",{children:t.noteGroups.find(_=>_.id===e)?.name??"Ghi chú"}),X?g.jsx("button",{className:"note-select-done",onClick:nt,children:"Xong"}):g.jsxs(g.Fragment,{children:[g.jsx("button",{"aria-label":"Chọn nhiều ghi chú",title:"Chọn nhiều để xoá",onClick:()=>Me(!0),children:g.jsx(JL,{size:18})}),g.jsx("button",{"aria-label":"Tạo ghi chú",title:"Tạo ghi chú",onClick:qe,children:g.jsx($E,{size:18})})]})]}),g.jsx(SQ,{counts:he,selected:ne,onSelect:_=>{xe(_),s(null)}}),X&&g.jsxs("div",{className:"note-select-bar",children:[g.jsxs("div",{children:[g.jsx("span",{children:Be.length?`Đã chọn ${Be.length}`:"Chọn ghi chú để xoá"}),g.jsxs("button",{className:"danger",disabled:!Be.length,onClick:()=>{Bt(Be),nt()},children:[g.jsx(Cf,{size:14}),"Xoá"]})]}),g.jsxs("div",{children:[g.jsx("button",{disabled:!ke.length,onClick:()=>Ae(ke),children:ke.length&&Be.length===ke.length?"Bỏ chọn":"Chọn tất cả"}),g.jsxs("button",{disabled:!at.length,title:"Ghi âm dưới 2 phút hoặc gần như không có lời, chưa đổi tên, chưa xếp nhóm, chưa hỏi AI hay viết bài",onClick:()=>Se(new Set(at)),children:["Ghi chú ngắn (",at.length,")"]})]})]}),g.jsx("input",{className:"note-search",placeholder:"Tìm ghi chú…",title:"Tìm trong tiêu đề, tóm tắt và bản ghi, gõ không dấu cũng được",value:n,onChange:_=>r(_.target.value)}),ne&&g.jsxs("button",{className:"note-day-filter",onClick:()=>xe(null),children:[g8(ne)," · ",re.length," ghi chú",g.jsx(fs,{size:13})]}),g.jsxs("div",{className:"notes-list-scroll",children:[ce.map(_=>g.jsxs("div",{className:"note-day",children:[g.jsxs("h4",{children:[g8(_.key),X&&_.notes.some(Qe)&&g.jsx("button",{onClick:()=>Ae(_.notes.filter(Qe).map(se=>se.id)),children:_.notes.filter(Qe).every(se=>ue.has(se.id))?"Bỏ chọn ngày":"Chọn cả ngày"})]}),_.notes.map(se=>{const Ne=Ece[Yx(se)],Ge=Ne.icon,bt=X&&ue.has(se.id);return g.jsxs("div",{className:"note-row",children:[g.jsxs("button",{className:`note-list-item ${!X&&J?.id===se.id?"selected":""} ${se.saving?"saving":""} ${bt?"picked":""}`,"aria-pressed":X?bt:void 0,disabled:X&&!Qe(se),onClick:ot=>X?ft(se.id,ot.shiftKey):s(se.id),children:[g.jsxs("div",{children:[X?g.jsx("span",{className:"note-check","aria-hidden":!0,children:bt&&g.jsx(fh,{size:12})}):g.jsx("span",{className:"note-source",title:Ne.label,"aria-label":Ne.label,children:g.jsx(Ge,{size:13})}),g.jsx("strong",{children:se.title||"Chưa có tiêu đề"}),se.isDemo&&g.jsx("small",{children:"MẪU"}),se.saving&&g.jsx("small",{className:"note-saving-label",children:"ĐANG LƯU"})]}),g.jsx("time",{dateTime:se.createdAt,children:[Mce(se.createdAt),Ace(se.duration)].filter(Boolean).join(" · ")})]}),!X&&Qe(se)&&g.jsx("button",{className:"note-quick-delete","aria-label":`Xoá “${se.title}”`,title:"Xoá",onClick:()=>Bt([se.id]),children:g.jsx(Cf,{size:14})})]},se.id)})]},_.key)),re.length===0&&g.jsx("p",{className:"muted empty-list",children:n?"Không tìm thấy ghi chú khớp.":ne?"Ngày này không có ghi chú.":"Chưa có ghi chú. Tạo ghi chú mới hoặc chọn nhóm khác."})]}),Oe&&g.jsxs("div",{className:"note-undo",role:"status",children:[g.jsxs("span",{children:["Đã xoá ",Oe.length===1?`“${Oe[0].title||"Chưa có tiêu đề"}”`:`${Oe.length} ghi chú`]}),g.jsx("button",{onClick:Ft,children:"Hoàn tác"})]})]}),J?g.jsxs("section",{className:"glass-card strong note-editor",onMouseDown:_=>{A&&_.target instanceof Element&&!_.target.closest(".summary-editor, .note-focus-btn")&&j()},children:[g.jsxs("div",{className:"note-editor-scroll",children:[J.isDemo?g.jsxs(g.Fragment,{children:[g.jsx("small",{className:"accent-text",children:"Ghi chú mẫu · chỉ đọc"}),g.jsx("h2",{children:J.title})]}):g.jsxs(g.Fragment,{children:[g.jsxs("div",{className:"note-title-row",children:[g.jsx(Rce,{title:J.title,fresh:J.id===U,onRename:_=>t.updateNote(J.id,{title:_})}),g.jsxs("button",{className:`note-focus-btn ${A?"selected":""}`,"aria-pressed":A,onClick:()=>A?j():D(),title:A?"Thoát Focus (Esc)":"Làm tối xung quanh, chỉ để sáng bản tóm tắt",children:[g.jsx(FL,{size:14}),"Focus"]})]}),g.jsxs("div",{className:"note-group-row",children:[g.jsx("span",{children:"Thư mục"}),g.jsx(Ds,{className:"note-group-choice",icon:g.jsx(Fx,{size:15}),chevron:16,label:"Thư mục",value:J.groupID??"",onChange:_=>t.updateNote(J.id,{groupID:_||null}),options:[{value:"",label:"Tất cả"},...t.noteGroups.map(_=>({value:_.id,label:_.name}))]}),g.jsxs("small",{className:"note-date",title:"Tự động lưu",children:[$i(J.createdAt),J.duration>0&&` · ${Math.floor(J.duration/60)} phút`]})]})]}),J.isDemo&&g.jsxs("div",{className:"note-date",children:[$i(J.createdAt),J.duration>0&&` · ${Math.floor(J.duration/60)} phút`]}),g.jsx("div",{className:"divider"}),g.jsxs("div",{className:"note-content-heading",children:[g.jsxs("div",{className:"segmented note-view-tabs",role:"tablist","aria-label":"Nội dung",children:[g.jsx("button",{role:"tab","aria-selected":u==="summary",className:u==="summary"?"selected":"",onClick:()=>{d("summary"),c(!1)},children:"Tóm tắt"}),!J.isDemo&&g.jsxs("button",{role:"tab","aria-selected":ye,className:ye?"selected":"",onClick:()=>{d("documents"),c(!1)},children:[g.jsx(wn,{size:13}),"AI viết",J.documents?.length?g.jsx("small",{children:J.documents.length}):null,F&&g.jsx("span",{className:"nav-busy","aria-label":"Đang viết"})]})]}),g.jsxs("div",{className:"note-content-actions",children:[$==="failed"&&g.jsx("small",{className:"accent-text",children:"Không copy được"}),(!ye||H&&!F)&&g.jsx(qQ,{note:J,document:H??void 0,groupName:t.noteGroups.find(_=>_.id===J.groupID)?.name})," ",ye&&H&&!F&&g.jsxs("div",{className:"segmented",children:[g.jsx("button",{className:a?"":"selected",onClick:()=>c(!1),children:"Xem"}),g.jsx("button",{className:a?"selected":"",onClick:()=>c(!0),children:"Chỉnh sửa"})]}),!ye&&RB(De)&&g.jsx("button",{className:`icon-btn evidence-toolbar ${w?"selected":""}`,onClick:ge,"aria-pressed":w,"aria-label":w?"Ẩn mốc thời gian":"Hiện mốc thời gian",title:w?"Ẩn mốc thời gian":"Hiện mốc thời gian",children:g.jsx(kf,{size:16})}),g.jsx("button",{className:"icon-btn panel-expand",onClick:()=>C(_=>!_),"aria-pressed":S,"aria-label":S?"Thu nhỏ ghi chú":"Mở rộng ghi chú",title:S?"Thu nhỏ (Esc)":"Mở rộng: chỉ xem tiêu đề, thời gian và nội dung",children:S?g.jsx(U1,{size:16}):g.jsx(q1,{size:16})})]})]}),ye?g.jsx(UQ,{note:J,model:t,selected:H,onSelect:_=>{m(_??"new"),c(!1)},editing:a}):g.jsx(Cce,{note:J,autoFocus:J.id===U,markdown:De,editable:!J.isDemo,showEvidence:w,onChange:_=>t.updateNote(J.id,{summaryMarkdown:_}),onEvidence:_=>{A&&R(!1),fe(_)}},J.id),g.jsx("div",{className:"divider"}),g.jsxs("details",{className:"transcript-disclosure",ref:te,children:[g.jsxs("summary",{children:[g.jsx("span",{children:"Transcript gốc · chỉ đọc"}),(J.transcriptSegments?.length||J.transcript.trim())&&g.jsxs("button",{type:"button",className:"copy-btn",onClick:_=>{_.preventDefault(),ee("transcript",HB(J))},title:"Copy transcript",children:[$==="transcript"?g.jsx(fh,{size:14}):g.jsx(RE,{size:14}),$==="transcript"?"Đã copy":"Copy"]})]}),J.transcriptSegments?.length?g.jsx("div",{className:"saved-transcript",children:J.transcriptSegments.map(_=>g.jsxs("article",{id:`transcript-${_.id}`,className:y.includes(_.id)?"evidence-highlight":"",children:[g.jsxs("small",{children:[$i(_.timestamp,!1)," · ",_.audioSource==="microphone"?"Microphone":_.audioSource==="file"?"File ghi âm":"System audio",_.speaker?` · ${_.speaker}${_.speakerProvisional?" (tạm)":""}`:""]}),g.jsx("p",{children:_.cleanText}),_.rawText!==_.cleanText&&g.jsxs("small",{className:"raw-transcript",children:["Bản nhận diện gốc: ",_.rawText]})]},_.id))}):g.jsx("p",{children:J.transcript||"Ghi chú này không có transcript."})]})]}),g.jsx(TQ,{note:J,chat:t.noteChat,onEvidence:fe},J.id)]},J.id):g.jsx("section",{className:"glass-card strong note-empty",children:"Chọn hoặc tạo ghi chú để bắt đầu."})]})]})}function Rce({title:t,fresh:e,onRename:n}){const[r,i]=E.useState(t);E.useEffect(()=>i(t),[t]);const s=()=>{const a=r.trim();a&&a!==t?n(a):i(t)};return g.jsx("input",{className:"note-title-input","aria-label":"Tên bài giảng",title:"Nhấn để đổi tên",value:r,placeholder:"Chưa có tiêu đề",spellCheck:!1,autoFocus:e,onFocus:a=>{e&&a.currentTarget.select()},onChange:a=>i(a.target.value),onBlur:s,onKeyDown:a=>{a.key==="Enter"&&(a.currentTarget.blur(),e&&document.querySelector(".note-textarea")?.focus()),a.key==="Escape"&&(a.stopPropagation(),i(t),requestAnimationFrame(()=>a.currentTarget?.blur()))}})}const Iz="",Gf=!!Iz;function Oce(){const[t,e]=E.useState(null),[n,r]=E.useState(!1),[i,s]=E.useState("");E.useEffect(()=>{let c=!0;const u=()=>void oe("browser_bridge_status").then(f=>{c&&e(f)}).catch(()=>{c&&s("Kết nối trình duyệt cần chạy trong ứng dụng Điệp Viên Study.")});u();const d=Nn("browser-bridge-changed",u);return()=>{c=!1,d.then(f=>f())}},[]);const a=async(c,u)=>{r(!0),s("");try{e(await oe(c,u))}catch(d){s(String(d))}finally{r(!1)}};return!Gf&&!t?.enabled?g.jsxs("section",{className:"glass-card settings-card",children:[g.jsxs("div",{className:"settings-heading",children:[g.jsx("h3",{children:"Tiện ích trình duyệt"}),g.jsx("span",{className:"soon-badge",children:"Sắp ra mắt"})]}),g.jsx("p",{children:"Dịch và lồng tiếng video YouTube, Facebook, Douyin, Bilibili, Coursera, Udemy ngay trên Chrome hoặc Edge. Tiện ích đang được Chrome Web Store duyệt; bản cập nhật tới của Điệp Viên Study sẽ có nút cài."})]}):g.jsxs("section",{className:"glass-card settings-card",children:[g.jsxs("div",{className:"settings-heading",children:[g.jsx("h3",{children:"Tiện ích trình duyệt"}),!Gf&&g.jsx("span",{className:"soon-badge",children:"Sắp ra mắt"})]}),g.jsxs("p",{children:["Dịch và lồng tiếng video YouTube, Facebook, Douyin, Bilibili, Coursera, Udemy ngay trên Chrome hoặc Edge. Cài tiện ích, mở nó một lần, rồi bấm ",g.jsx("b",{children:"Cho phép"})," khi Điệp Viên Study hỏi."]}),Iz,g.jsxs("label",{className:"translation-mode-note",children:[g.jsx("strong",{children:"Cho phép tiện ích kết nối"}),g.jsx("span",{children:t?.enabled?"Tiện ích đã được phép gửi video cho Điệp Viên Study dịch.":"Đang tắt: tiện ích chưa dùng được Điệp Viên Study."}),g.jsxs("span",{className:"translate-switch",children:[g.jsx("input",{type:"checkbox",role:"switch","aria-label":"Cho phép tiện ích kết nối với Điệp Viên Study",checked:t?.enabled??!1,disabled:!t||n,onChange:c=>void a("browser_bridge_set_enabled",{enabled:c.target.checked})}),g.jsx("span",{"aria-hidden":"true"})]})]}),t?.enabled&&!t.listening&&g.jsx("p",{role:"alert",children:"Chưa mở được kết nối. Có thể Điệp Viên Study đang mở ở cửa sổ khác; hãy tắt rồi bật lại ô trên."}),t?.extensions.map(c=>g.jsxs("div",{className:"bridge-extension",children:[g.jsxs("span",{className:"bridge-extension-name",children:[g.jsx("i",{"aria-hidden":"true"}),c.official?"Tiện ích Điệp Viên Study":`Tiện ích tự cài (${c.id.slice(0,8)}…)`,g.jsx("small",{children:"Đã kết nối"})]}),g.jsx("button",{className:"pill-btn",disabled:n,onClick:()=>void a("browser_bridge_forget",{extensionId:c.id}),children:"Gỡ kết nối"})]},c.id)),t?.enabled&&!t.extensions.length&&g.jsx("small",{className:"muted",children:"Chưa có tiện ích nào được kết nối."}),g.jsx("small",{className:"muted",children:"Giữ Điệp Viên Study mở khi xem. Kết nối chỉ trong máy này và vẫn giữ khi mở lại app hay trình duyệt."}),i&&g.jsx("p",{role:"status",children:i})]})}const uE=[{key:"light",label:"Sáng",hint:"Giao diện sáng thanh lịch, rõ nét cho ban ngày."},{key:"dark-gradient",label:"Tối",hint:"Không gian tối dịu mắt, tập trung cao độ khi học tập."},{key:"paper",label:"Trung tính",hint:"Nền trung tính ấm dịu mắt, cân bằng tương phản chống mỏi mắt khi học lâu."}];function zce({model:t,theme:e,setTheme:n}){E.useEffect(()=>{try{Q$(!1);Yf("island",!1,!1).catch(()=>{})}catch{}},[]);return g.jsx("main",{className:"page-scroll",children:g.jsxs("div",{className:"page-wrap settings-wrap animate-in",children:[g.jsx("div",{className:"eyebrow",children:"HỆ THỐNG & TUỲ CHỈNH"}),g.jsx("h1",{children:"Cài đặt & trạng thái"}),g.jsx("p",{className:"page-subtitle",children:"Thiết lập nguồn âm thanh, ngôn ngữ nhận diện và giao diện học tập."}),g.jsx(dH,{model:t}),g.jsxs("section",{className:"glass-card settings-card",children:[g.jsxs("div",{className:"settings-heading",children:[g.jsx(iB,{size:19}),g.jsx("h3",{children:"Giao diện"})]}),g.jsx("div",{className:"segmented appearance-picker",children:uE.map(a=>g.jsx("button",{className:e===a.key?"selected":"",onClick:()=>n(a.key),children:a.label},a.key))}),g.jsx("small",{className:"muted",children:(uE.find(a=>a.key===e)||uE[0]).hint})]})]})})}const qb=t=>`${Math.round(t/1e6)} MB`,jce=t=>{const{speech:e}=t;return e.progress?e.progress.unpacking?"Đang cài giọng đọc…":`Đang tải giọng đọc · ${qb(e.progress.downloaded)} / ${qb(e.progress.total)}`:e.packError?e.packError:e.installed?e.message?e.message:e.enabled?e.state==="loading"?"Đang tải giọng đọc…":t.microphoneOn?"Đang bật mic: nên dùng tai nghe để mic không thu lại giọng đọc":"Giọng đọc sẵn sàng · đọc từng câu ngay khi dịch xong":"Đọc bản dịch tiếng Việt bằng giọng đọc chạy ngay trên máy":`Bật để tải giọng đọc tiếng Việt (${qb(e.sizeBytes)}, chỉ tải một lần) · chạy ngay trên máy`};function Ice({model:t}){const{speech:e}=t;return g.jsx("div",{className:`translator-speech-panel ${e.enabled?"enabled":""}`,children:g.jsxs("div",{className:"translator-speech-header",children:[g.jsxs("label",{className:"speech-master-toggle",children:[g.jsx("input",{type:"checkbox",checked:e.enabled,onChange:n=>e.setEnabled(n.target.checked)}),g.jsx("span",{className:"speech-toggle-icon",children:e.state==="loading"||e.progress?g.jsx(ei,{size:19,className:"speech-loading"}):g.jsx(Wf,{size:19})}),g.jsxs("span",{className:"speech-toggle-copy",children:[g.jsx("strong",{children:"Nghe bản dịch"}),g.jsx("small",{children:jce(t)})]})]}),e.progress&&!e.progress.unpacking&&g.jsx("button",{className:"pill-btn",onClick:e.cancelDownload,children:"Hủy tải"}),e.enabled&&g.jsxs("label",{className:"speed-select wide",children:[g.jsx("span",{children:"CHẾ ĐỘ ĐỌC"}),g.jsx(Ds,{icon:g.jsx(vB,{size:16}),label:"Chế độ đọc",value:e.mode,onChange:e.setMode,options:l$})]}),e.enabled&&g.jsxs("label",{className:"speed-select wide",children:[g.jsx("span",{children:"GIỌNG ĐỌC"}),g.jsx(Ds,{icon:g.jsx(HE,{size:16}),label:"Giọng đọc",value:e.voice,onChange:e.setVoice,options:QE})]}),e.enabled&&g.jsxs("label",{className:"speed-select",children:[g.jsx("span",{children:"TỐC ĐỘ ĐỌC"}),g.jsx(Ds,{icon:g.jsx(VL,{size:16}),label:"Tốc độ đọc",value:e.rate,onChange:e.setRate,options:WE.map(n=>({value:n,label:`${n}×`}))})]})]})})}function Lce({model:t}){const[e,n]=E.useState(!1),r=V3([t.entries,t.interimTranscripts,t.translationBlocks],e);return g.jsx("main",{className:"page-scroll",children:g.jsxs("div",{className:"page-wrap narrow animate-in",children:[g.jsx("div",{className:"eyebrow",children:"PHIÊN DỊCH TRỰC TIẾP"}),g.jsx("h1",{children:"Phiên dịch trực tiếp"}),g.jsx("p",{className:"page-subtitle",children:"Phiên dịch song ngữ Anh - Việt, Trung - Việt thời gian thực cho bài giảng và hội thảo."}),g.jsxs("section",{className:"glass-card translator-controls",children:[g.jsxs("div",{className:"select-row",children:[g.jsxs("label",{className:"field",children:[g.jsx("span",{children:"NGÔN NGỮ"}),g.jsx(Ds,{icon:g.jsx(gl,{size:17}),label:"Ngôn ngữ",value:t.sourceLanguage,onChange:i=>t.setSourceLanguage(i),disabled:t.capturing||t.busy,options:K1})]}),g.jsxs("label",{className:"field",children:[g.jsx("span",{children:"ÂM THANH"}),g.jsx(Ds,{icon:g.jsx(Wf,{size:17}),label:"Nguồn âm thanh",value:t.audioInput,onChange:i=>t.setAudioInput(i),disabled:t.capturing||t.busy,options:Jx})]})]}),t.sourceLanguage!=="vi"&&t.speech.available&&g.jsx(Ice,{model:t}),g.jsxs("div",{className:"action-row",children:[g.jsx("small",{children:t.status}),g.jsx("div",{className:"row-spacer"}),t.capturing&&g.jsx(dM,{model:t})," ",t.capturing?g.jsxs("button",{className:"pill-btn primary",onClick:()=>void t.stop(),children:[g.jsx(V1,{size:14,fill:"currentColor"}),"Dừng"]}):g.jsxs("button",{className:"pill-btn primary",onClick:()=>void t.start(),disabled:!t.ready||t.busy,children:[g.jsx(Px,{size:16}),"Bắt đầu"]})]})]}),g.jsx(uM,{model:t}),g.jsx(hM,{model:t}),g.jsxs("section",{className:"glass-card strong transcript-list",children:[g.jsx("h3",{children:"Bản ghi"}),g.jsxs("div",{className:"translator-transcript-scroll",ref:r.ref,onScroll:r.onScroll,children:[t.entries.map(i=>{const s=[Xx(t.translationBlocks,i.id)].filter(a=>a!==void 0);return g.jsxs("article",{className:"translation-entry","data-entry-id":i.id,children:[g.jsxs("small",{children:[$i(i.timestamp,!1)," · ",i.audioSource==="microphone"?"Mic":"System"," · ",i.speaker??"Chưa xác định người nói",i.speaker&&i.speakerProvisional?" (tạm)":""]}),g.jsx("p",{children:i.sourceText}),s.map(a=>g.jsxs("div",{className:`translation-result ${a.pending?"pending":""}`,children:[g.jsxs("small",{children:["TIẾNG VIỆT · ",a.kind==="live"?a.pending?"ĐANG DỊCH TRỰC TIẾP":"DỊCH TRỰC TIẾP":a.pending?"ĐANG DỊCH CẢ ĐOẠN":"BẢN DỊCH THEO ĐOẠN"]}),g.jsx("p",{children:a.translatedText})]},a.id))]},i.id)}),t.interimTranscripts.map(i=>{const s=t.translationBlocks.find(a=>a.kind==="live"&&a.id===i.id);return g.jsxs("article",{className:"translation-entry interim",children:[g.jsxs("small",{children:[s?"ĐANG DỊCH":"ĐANG NHẬN DIỆN"," · ",i.source==="microphone"?"Mic":"System",i.speaker?` · ${i.speaker} (tạm)`:""]}),g.jsx("p",{children:i.text}),s&&g.jsxs("div",{className:"translation-result pending",children:[g.jsx("small",{children:"TIẾNG VIỆT · ĐANG DỊCH TRỰC TIẾP"}),g.jsx("p",{children:s.translatedText})]})]},i.id)}),!t.entries.length&&!t.interimTranscripts.length&&g.jsx("p",{className:"muted",children:"Chưa có lời nói được nhận diện."})]}),!r.following&&g.jsxs("button",{className:"pill-btn jump-latest",onClick:r.resume,children:[g.jsx(Hx,{size:14}),"Mới nhất"]})]}),g.jsx(zN,{chat:t.liveChat,entries:t.entries,transcript:r.ref,onHold:n})]})})}function Bce(t){return[t.keyPoints,t.decisions,t.tentativeDecisions,t.unresolvedTopics,t.actionItems,t.openQuestions,t.deferred].some(e=>e.some(n=>n.evidenceIds.length))}function W5({ids:t,onEvidence:e,evidenceLabel:n}){if(!t.length||!e)return null;const r=n?.(t[0])??"Xem timestamp";return g.jsxs("button",{className:"evidence-link",onClick:()=>e(t),title:"Mở đoạn transcript làm bằng chứng",children:[g.jsx(kf,{size:12}),t.length===1?r:`${r} +${t.length-1}`]})}function $g({onClick:t,label:e}){return g.jsx("button",{type:"button",className:"section-edit-button",onClick:t,"aria-label":e,title:e,children:g.jsx(sB,{size:13})})}function Hg({value:t,...e}){const n=E.useRef(null);return E.useLayoutEffect(()=>{const r=n.current;r&&(r.style.height="0px",r.style.height=`${r.scrollHeight}px`)},[t]),g.jsx("textarea",{...e,ref:n,value:t,rows:1})}function Pg(t,e){const n=E.useRef(null),r=E.useRef(e);return r.current=e,E.useEffect(()=>{if(!t)return;const i=s=>{n.current&&!n.current.contains(s.target)&&r.current()};return document.addEventListener("pointerdown",i),()=>document.removeEventListener("pointerdown",i)},[t]),n}function _ce({text:t,editable:e,onChange:n}){const[r,i]=E.useState(!1),[s,a]=E.useState(t);E.useEffect(()=>{r||a(t)},[t,r]);const u=Pg(r,()=>{n?.(s.trim()),i(!1)}),d=()=>{a(t),i(!0)};return g.jsxs("section",{className:`structured-tldr tone-summary ${r?"editing":""}`,children:[g.jsxs("h4",{children:[g.jsx(wn,{size:15}),"Tóm tắt nhanh",e&&!r&&g.jsx($g,{onClick:d,label:"Chỉnh sửa tóm tắt nhanh"})]}),r?g.jsx("div",{className:"inline-section-editor",ref:u,children:g.jsx(Hg,{autoFocus:!0,value:s,onChange:f=>a(f.target.value),"aria-label":"Nội dung tóm tắt nhanh"})}):g.jsx("p",{children:t})]})}function Gd({title:t,tone:e,icon:n,items:r,editable:i,displayText:s=d=>d.text,onChange:a,onEvidence:c,evidenceLabel:u}){const[d,f]=E.useState(!1),[m,y]=E.useState([]),v=()=>{y(r.map(S=>({original:S,text:S.text}))),f(!0)},k=Pg(d,()=>{a?.(m.map(({original:S,text:C})=>({...S??{id:crypto.randomUUID(),evidenceIds:[]},text:C.trim()})).filter(S=>S.text)),f(!1)});return!r.length&&!d?null:g.jsxs("section",{className:`structured-section tone-${e} ${d?"editing":""}`,children:[g.jsxs("h4",{children:[g.jsx(n,{size:15}),t,i&&!d&&g.jsx($g,{onClick:v,label:`Chỉnh sửa ${t.toLocaleLowerCase("vi-VN")}`})]}),d?g.jsx("div",{className:"inline-section-editor",ref:k,children:m.map((S,C)=>g.jsx("div",{className:"inline-editor-row",children:g.jsx(Hg,{autoFocus:C===0,value:S.text,onChange:A=>y(R=>R.map((O,B)=>B===C?{...O,text:A.target.value}:O)),"aria-label":`${t} ${C+1}`})},S.original?.id??`new-${C}`))}):r.length?g.jsx("ul",{children:r.map((S,C)=>g.jsxs("li",{children:[g.jsx("span",{children:s(S)}),g.jsx(W5,{ids:S.evidenceIds,onEvidence:c,evidenceLabel:u})]},S.id||`${t}-${C}`))}):g.jsx("p",{className:"inline-empty",children:"Chưa có nội dung."})]})}function $ce({items:t,editable:e,onChange:n,onEvidence:r,evidenceLabel:i}){const[s,a]=E.useState(!1),[c,u]=E.useState([]),d=()=>{u(t.map(y=>({original:y,owner:y.owner??"",task:y.task,deadline:y.deadline??""}))),a(!0)},m=Pg(s,()=>{n?.(c.map(({original:y,owner:v,task:w,deadline:k})=>({...y??{id:crypto.randomUUID(),evidenceIds:[]},owner:v.trim()||null,task:w.trim(),deadline:k.trim()||null})).filter(y=>y.task)),a(!1)});return!t.length&&!s?null:g.jsxs("section",{className:`structured-section tone-action ${s?"editing":""}`,children:[g.jsxs("h4",{children:[g.jsx(zE,{size:15}),"Việc cần làm",e&&!s&&g.jsx($g,{onClick:d,label:"Chỉnh sửa việc cần làm"})]}),s?g.jsx("div",{className:"inline-section-editor",ref:m,children:c.map((y,v)=>g.jsxs("div",{className:"inline-editor-row action",children:[g.jsx("input",{value:y.owner,onChange:w=>u(k=>k.map((S,C)=>C===v?{...S,owner:w.target.value}:S)),placeholder:"Người phụ trách","aria-label":`Người phụ trách ${v+1}`}),g.jsx(Hg,{autoFocus:v===0,value:y.task,onChange:w=>u(k=>k.map((S,C)=>C===v?{...S,task:w.target.value}:S)),"aria-label":`Việc cần làm ${v+1}`}),g.jsx("input",{value:y.deadline,onChange:w=>u(k=>k.map((S,C)=>C===v?{...S,deadline:w.target.value}:S)),placeholder:"Hạn hoàn thành","aria-label":`Hạn hoàn thành ${v+1}`})]},y.original?.id??`new-${v}`))}):t.length?g.jsx("ul",{children:t.map((y,v)=>g.jsxs("li",{children:[g.jsx("span",{children:[y.owner,y.task,y.deadline].filter(Boolean).join(" → ")}),g.jsx(W5,{ids:y.evidenceIds,onEvidence:r,evidenceLabel:i})]},y.id||`action-${v}`))}):g.jsx("p",{className:"inline-empty",children:"Chưa có nội dung."})]})}function Hce({items:t,editable:e,onChange:n,onEvidence:r,evidenceLabel:i}){const[s,a]=E.useState(!1),[c,u]=E.useState([]),d=()=>{u(t.map(y=>({original:y,topic:y.topic,options:y.options.join(", ")}))),a(!0)},m=Pg(s,()=>{n?.(c.map(({original:y,topic:v,options:w})=>({...y,topic:v.trim(),text:v.trim(),options:w.split(",").map(k=>k.trim()).filter(Boolean)})).filter(y=>y.topic)),a(!1)});return t.length?g.jsxs("section",{className:`structured-section tone-unresolved ${s?"editing":""}`,children:[g.jsxs("h4",{children:[g.jsx(GL,{size:15}),"Vấn đề chưa chốt",e&&!s&&g.jsx($g,{onClick:d,label:"Chỉnh sửa vấn đề chưa chốt"})]}),s?g.jsx("div",{className:"inline-section-editor",ref:m,children:c.map((y,v)=>g.jsxs("div",{className:"inline-editor-row topic",children:[g.jsx(Hg,{autoFocus:v===0,value:y.topic,onChange:w=>u(k=>k.map((S,C)=>C===v?{...S,topic:w.target.value}:S)),"aria-label":`Vấn đề chưa chốt ${v+1}`}),g.jsx("input",{value:y.options,onChange:w=>u(k=>k.map((S,C)=>C===v?{...S,options:w.target.value}:S)),placeholder:"Các lựa chọn, cách nhau bằng dấu phẩy","aria-label":`Các lựa chọn ${v+1}`})]},y.original.id))}):g.jsx("ul",{children:t.map((y,v)=>g.jsxs("li",{children:[g.jsx("strong",{children:y.topic}),y.options.length>0&&g.jsxs("small",{children:["Lựa chọn: ",y.options.join(", ")]}),g.jsx("small",{children:y.status==="No final decision"?"Chưa có quyết định cuối cùng":y.status}),g.jsx(W5,{ids:y.evidenceIds,onEvidence:r,evidenceLabel:i})]},y.id||`unresolved-${v}`))})]}):null}function Pce({summary:t,showEvidence:e=!1,editable:n=!1,onChange:r,onEvidence:i,evidenceLabel:s}){const a=!!i&&Bce(t);return g.jsx("div",{className:`structured-summary ${a&&!e?"hide-evidence":""}`,children:g.jsxs("div",{className:"structured-sheet",children:[t.tldr&&g.jsx(_ce,{text:t.tldr,editable:n,onChange:c=>r?.({...t,tldr:c})}),g.jsx(Gd,{title:"Ý chính",tone:"summary",icon:fB,items:t.keyPoints,editable:n,onChange:c=>r?.({...t,keyPoints:c}),onEvidence:i,evidenceLabel:s}),g.jsx(Gd,{title:"Quyết định",tone:"decision",icon:IL,items:t.decisions,editable:n,onChange:c=>r?.({...t,decisions:c}),onEvidence:i,evidenceLabel:s}),g.jsx(Gd,{title:"Quyết định dự kiến",tone:"unresolved",icon:kf,items:t.tentativeDecisions,editable:n,onChange:c=>r?.({...t,tentativeDecisions:c}),onEvidence:i,evidenceLabel:s}),g.jsx(Hce,{items:t.unresolvedTopics,editable:n,onChange:c=>r?.({...t,unresolvedTopics:c}),onEvidence:i,evidenceLabel:s}),g.jsx($ce,{items:t.actionItems,editable:n,onChange:c=>r?.({...t,actionItems:c}),onEvidence:i,evidenceLabel:s}),g.jsx(Gd,{title:"Câu hỏi mở",tone:"unresolved",icon:_L,items:t.openQuestions,editable:n,onChange:c=>r?.({...t,openQuestions:c}),onEvidence:i,evidenceLabel:s}),g.jsx(Gd,{title:"Tạm hoãn",tone:"muted",icon:$L,items:t.deferred,editable:n,displayText:c=>[c.text,c.target].filter(Boolean).join(" → "),onChange:c=>r?.({...t,deferred:c.map(u=>({...u,target:t.deferred.find(d=>d.id===u.id)?.target}))}),onEvidence:i,evidenceLabel:s})]})})}const qce=300*60,Ub=t=>Math.max(1,Math.ceil(t/60)),Uce=t=>t>=1024*1024?`${(t/1024/1024).toFixed(1)} MB`:`${Math.ceil(t/1024)} KB`,Fce=t=>{const e=Math.round(t),n=Math.floor(e/3600),r=Math.floor(e%3600/60),i=e%60;return n?`${n} giờ ${r} phút`:r?`${r} phút ${i} giây`:`${i} giây`},hE=t=>/^https?:\/\/\S+\.\S+$/i.test(t.trim()),dE=t=>{try{return new URL(t).hostname.replace(/^www\./,"")}catch{return t}},Q5=[{kind:null,scriptOnly:!0,label:"Chỉ lấy phụ đề (SRT)",Icon:Xf},{kind:null,label:"Tóm tắt",Icon:Ux},{kind:"meeting",label:"Biên bản họp",Icon:PE},{kind:"lecture",label:"Bài học",Icon:P1},{kind:"article",label:"Bài viết",Icon:Gx},{kind:"post",label:"Bài đăng MXH",Icon:IE},{kind:"custom",label:"Theo yêu cầu",Icon:OE}],J5=(t,e)=>t.kind===e.kind&&!!t.scriptOnly==!!e.scriptOnly,Vce=t=>Q5.find(e=>J5(t,e))?.label??"Tóm tắt",Fb=t=>t.kind!=="custom"||!!t.instruction.trim();function fE({value:t,onChange:e}){const n=!!t.kind;return g.jsxs(g.Fragment,{children:[g.jsxs("div",{className:"purpose-chips",role:"radiogroup","aria-label":"Mục đích",children:[g.jsx("span",{children:"Mục đích"}),Q5.map(r=>{const i=J5(t,r);return g.jsxs("button",{type:"button",role:"radio","aria-checked":i,className:i?"selected":"",onClick:()=>e({kind:r.kind,scriptOnly:r.scriptOnly,instruction:t.instruction}),children:[g.jsx(r.Icon,{size:13}),r.label]},r.label)})]}),n&&g.jsx("textarea",{className:"purpose-prompt",rows:2,maxLength:2e3,value:t.instruction,onChange:r=>e({...t,instruction:r.target.value}),"aria-label":"Yêu cầu cho AI",placeholder:t.kind==="custom"?"Bạn muốn AI làm gì với nội dung này? Ví dụ: liệt kê 10 bài học rút ra kèm ví dụ, viết thành kịch bản video 1 phút…":"Yêu cầu thêm cho AI (không bắt buộc): giọng văn, độ dài, người đọc, phần cần tập trung…"}),t.scriptOnly&&g.jsx("small",{className:"purpose-note",children:"Chỉ chép lời và dịch, không tóm tắt. Xong là tải được phụ đề gốc, tiếng Việt hoặc song ngữ."})]})}function Gce({note:t}){const e=G3(t);return g.jsx("div",{className:"subtitle-buttons",children:fg.map(n=>{const r=n.mode!=="source"&&!e;return g.jsxs("button",{type:"button",className:"pill-btn",disabled:r,title:r?"Cần bật dịch sang tiếng Việt":n.hint,onClick:()=>void Lz(Y3(t,n.mode),K3(t,n.mode)).catch(()=>{}),children:[g.jsx(Xf,{size:15}),n.label.replace("Phụ đề ","SRT ")]},n.mode)})})}const Kce=t=>{const e=Math.max(0,Math.round(t)),n=Math.floor(e/3600),r=Math.floor(e%3600/60),i=String(e%60).padStart(2,"0");return n?`${n}:${String(r).padStart(2,"0")}:${i}`:`${r}:${i}`};function Yce({job:t,note:e,writing:n}){const r=t.preview,[i,s]=E.useState(null),a=t.written?e?.documents?.[0]:void 0,c=t.phase==="writing"?n?.progress?.stage==="writing"?n.progress.text:"":void 0,u=a?.kind??(t.phase==="writing"?n?.options.kind??t.followUp.kind:null),d=["transcript",...e?.summary.trim()?["summary"]:[],...u?["document"]:[]],f=i&&d.includes(i)?i:d[d.length-1],m=Math.min(Date.parse(r.createdAt)/1e3,r.segments[0]?.startedAt??1/0),y=IN({transcriptSegments:r.segments,translations:r.translations}),v=w=>w==="transcript"?`Bản ghi · ${r.segments.length} câu`:w==="summary"?"Tóm tắt":mo(u);return g.jsxs("section",{className:"glass-card file-preview",children:[g.jsx("div",{className:"segmented file-preview-tabs",role:"tablist","aria-label":"Xem trước",children:d.map(w=>g.jsxs("button",{role:"tab","aria-selected":f===w,className:f===w?"selected":"",onClick:()=>s(w),children:[v(w),w==="document"&&t.phase==="writing"&&g.jsx("span",{className:"nav-busy","aria-label":"Đang viết"})]},w))}),g.jsxs("div",{className:"file-preview-body",children:[f==="transcript"&&g.jsx("ol",{className:"preview-lines",children:r.segments.map(w=>g.jsxs("li",{children:[g.jsx("time",{children:Kce(w.startedAt-m)}),g.jsxs("div",{children:[w.speaker&&g.jsx("strong",{children:w.speaker}),g.jsx("p",{children:w.cleanText}),y.get(w.id)&&g.jsx("p",{className:"preview-vi",children:y.get(w.id)})]})]},w.id))}),f==="summary"&&e&&(e.structuredSummary?g.jsx(Pce,{summary:e.structuredSummary}):g.jsx("p",{className:"preview-plain",children:e.summary})),f==="document"&&(a?g.jsx(Bs,{content:a.markdown}):c?g.jsx(Bs,{content:c,streaming:!0}):g.jsxs("div",{className:"file-working",children:[g.jsx(Wl,{}),g.jsxs("div",{children:[g.jsxs("strong",{children:["AI đang ",n?.progress?.stage==="reading"?`đọc bản ghi ${n.progress.done}/${n.progress.total} phần`:"chuẩn bị viết","…"]}),g.jsx("small",{children:"Bài viết sẽ hiện ở đây ngay khi AI bắt đầu viết."})]})]}))]})]})}async function Lz(t,e){const n=new TextEncoder().encode(e);let r="";for(let s=0;s<n.length;s+=32768)r+=String.fromCharCode(...n.subarray(s,s+32768));const i=await we.saveExport(t,btoa(r));i&&we.revealFile(i).catch(()=>{})}function Xce({note:t}){const[e,n]=E.useState(!1),r=E.useRef(null);E.useEffect(()=>{if(!e)return;const c=u=>{u.target instanceof Node&&r.current?.contains(u.target)||n(!1)};return window.addEventListener("pointerdown",c),()=>window.removeEventListener("pointerdown",c)},[e]);const i=G3(t),s=t.title.replace(/[\\/:*?"<>|]+/g," ").trim().slice(0,80)||"Ban ghi",a=(c,u)=>{n(!1),Lz(c,u).catch(()=>{})};return g.jsxs("div",{className:"download-menu",ref:r,children:[g.jsxs("button",{type:"button",className:"pill-btn","aria-haspopup":"menu","aria-expanded":e,onClick:()=>n(c=>!c),children:[g.jsx(qx,{size:15}),"Tải về",g.jsx(Co,{size:13})]}),e&&g.jsxs("div",{className:"note-export-menu",role:"menu",children:[g.jsxs("button",{role:"menuitem",onClick:()=>a(`${s} - bản ghi.txt`,t.transcript),children:[g.jsx(Ux,{size:17}),g.jsxs("span",{children:[g.jsx("strong",{children:"Bản ghi (.txt)"}),g.jsx("small",{children:"Toàn bộ lời thoại và bản dịch"})]})]}),g.jsx("div",{className:"note-export-section",children:"PHỤ ĐỀ (.SRT)"}),fg.map(c=>{const u=c.mode!=="source"&&!i;return g.jsxs("button",{role:"menuitem",disabled:u,onClick:()=>a(Y3(t,c.mode),K3(t,c.mode)),children:[g.jsx(Xf,{size:17}),g.jsxs("span",{children:[g.jsx("strong",{children:c.label}),g.jsx("small",{children:u?"Cần bật dịch sang tiếng Việt":c.hint})]})]},c.mode)})]})]})}function Wce({model:t,setPage:e}){const n=t.fileJob,{file:r,phase:i}=n,s=i==="uploading"||i==="processing"||i==="summarizing",a=(r?.durationSeconds??0)>qce,c=t.account?.balanceSeconds??null,u=r?.durationSeconds?GE(r.durationSeconds):null,d=u!==null&&c!==null&&c<u,[f,m]=E.useState(""),y=n.noteId?t.notes.find(S=>S.id===n.noteId):void 0,v=n.noteId?t.noteDocuments.statuses[n.noteId]:void 0,w=i==="fetching",k=()=>{hE(f)&&Fb(n.followUp)&&n.fetchLink(f.trim())};return E.useEffect(()=>{Q5.some(S=>J5(n.followUp,S))||n.setFollowUp({kind:null,instruction:""})},[]),g.jsx("main",{className:"page-scroll",children:g.jsxs("div",{className:"page-wrap narrow animate-in",children:[g.jsx("div",{className:"eyebrow",children:"CHÉP LỜI & DỊCH TÀI LIỆU"}),g.jsx("h1",{children:"Dịch file hoặc link"}),g.jsx("p",{className:"page-subtitle",children:"Chép lời, dịch song ngữ và tóm tắt nội dung từ file âm thanh, video hoặc đường dẫn."}),!r&&!w&&g.jsxs(g.Fragment,{children:[g.jsxs("button",{type:"button",className:"glass-card file-drop",onClick:()=>void n.pick(),children:[g.jsx("span",{className:"file-drop-icon",children:g.jsx(gB,{size:22})}),g.jsx("strong",{children:"Chọn file ghi âm hoặc video"}),g.jsx("small",{children:"MP3, M4A, WAV, MP4, MOV… · tự động chép lời, dịch & tóm tắt"})]}),g.jsx("div",{className:"file-or",children:g.jsx("span",{children:"hoặc dán link"})}),g.jsxs("form",{className:"glass-card link-form",onSubmit:S=>{S.preventDefault(),k()},children:[g.jsxs("div",{className:"link-form-row",children:[g.jsxs("label",{className:"link-input-frame",children:[g.jsx(rf,{size:18,className:"link-form-icon"}),g.jsx("input",{value:f,onChange:S=>m(S.target.value),placeholder:"Link YouTube, bài giảng, podcast hoặc file âm thanh…","aria-label":"Link video hoặc âm thanh",spellCheck:!1,autoComplete:"off"})]}),g.jsx("button",{type:"submit",className:"pill-btn primary",disabled:!hE(f)||!Fb(n.followUp),children:"Bắt đầu"})]}),g.jsx(fE,{value:n.followUp,onChange:n.setFollowUp})]})]}),w&&g.jsxs("section",{className:"glass-card strong file-card",children:[g.jsxs("div",{className:"file-row",children:[g.jsx("span",{className:"file-icon",children:g.jsx(rf,{size:20})}),g.jsxs("div",{className:"file-meta",children:[g.jsx("strong",{title:f,children:dE(f)}),g.jsxs("small",{title:f,children:[Vce(n.followUp)," · ",f]})]})]}),g.jsx("div",{className:"file-progress",role:"status",children:n.linkProgress?.stage==="downloading"&&n.linkProgress.percent>0?g.jsxs(g.Fragment,{children:[g.jsxs("div",{className:"file-progress-label",children:[g.jsx("span",{children:"Đang lấy âm thanh…"}),g.jsxs("span",{children:[n.linkProgress.percent,"%"]})]}),g.jsx("div",{className:"file-progress-bar",children:g.jsx("span",{style:{width:`${n.linkProgress.percent}%`}})})]}):g.jsxs("div",{className:"file-working",children:[g.jsx(Wl,{}),g.jsxs("div",{children:[g.jsx("strong",{children:n.linkProgress?.stage==="preparing"?"Đang chuẩn bị cho lần đầu dùng link…":"Đang đọc link…"}),g.jsx("small",{children:n.linkProgress?.stage==="preparing"?`Chỉ một lần, khoảng 35 MB${n.linkProgress.percent?` · ${n.linkProgress.percent}%`:""}.`:"Chỉ lấy phần âm thanh, không tải video."})]})]})}),g.jsxs("div",{className:"action-row",children:[g.jsx("div",{className:"row-spacer"}),g.jsxs("button",{type:"button",className:"pill-btn",onClick:n.cancelLink,children:[g.jsx(fs,{size:15}),"Hủy"]})]})]}),r&&g.jsxs("section",{className:"glass-card strong file-card",children:[g.jsxs("div",{className:"file-row",children:[g.jsx("span",{className:"file-icon",children:r.sourceUrl?g.jsx(rf,{size:20}):g.jsx(Sf,{size:20})}),g.jsxs("div",{className:"file-meta",children:[g.jsx("strong",{title:r.sourceUrl??r.path,children:r.sourceUrl?r.name.replace(/\.[^.]+$/,""):r.name}),g.jsxs("small",{children:[r.sourceUrl?`${dE(r.sourceUrl)} · `:"",Uce(r.size),r.durationSeconds?` · ${Fce(r.durationSeconds)}`:" · chưa đọc được thời lượng"]})]}),!s&&i!=="done"&&i!=="writing"&&g.jsx("button",{type:"button",className:"pill-btn",onClick:r.sourceUrl?n.reset:()=>void n.pick(),children:r.sourceUrl?"Đổi link":"Đổi file"})]}),(i==="picked"||i==="error")&&g.jsxs(g.Fragment,{children:[g.jsx("div",{className:"divider"}),g.jsxs("label",{className:"field",children:[g.jsx("span",{children:"NGÔN NGỮ TRONG FILE"}),g.jsx(Ds,{icon:g.jsx(gl,{size:17}),label:"Ngôn ngữ",value:n.language,onChange:n.setLanguage,options:K1})]}),n.language!=="vi"&&g.jsxs("label",{className:"translation-mode-note",children:[g.jsx("strong",{children:"Dịch sang tiếng Việt"}),g.jsx("span",{children:n.translate?"Tiếng nước ngoài được dịch theo từng đoạn trong ghi chú.":"Chỉ chép lời gốc, không dịch."}),g.jsxs("span",{className:"translate-switch",children:[g.jsx("input",{type:"checkbox",role:"switch","aria-label":"Dịch sang tiếng Việt",checked:n.translate,onChange:S=>n.setTranslate(S.target.checked)}),g.jsx("span",{"aria-hidden":"true"})]})]}),g.jsx(fE,{value:n.followUp,onChange:n.setFollowUp}),g.jsxs("div",{className:"file-cost",children:[g.jsxs("div",{children:[g.jsx("small",{children:"CHI PHÍ ƯỚC TÍNH"}),g.jsx("strong",{children:u===null?"Tính theo thời lượng thực":`~${Ub(u)} phút`}),r.durationSeconds?g.jsxs("span",{children:["Bằng ",Ub(r.durationSeconds)," phút ghi âm"]}):g.jsx("span",{children:"Trừ đúng thời lượng sau khi xử lý"})]}),c!==null&&g.jsxs("div",{children:[g.jsx("small",{children:"SỐ DƯ"}),g.jsxs("strong",{children:[Math.floor(c/60)," phút"]})]})]}),a&&g.jsx("p",{className:"file-error",children:"File dài hơn 5 giờ. Hãy cắt nhỏ rồi thử lại."}),d&&!a&&g.jsx("p",{className:"file-error",children:"Số dư chưa đủ cho file này."}),i==="error"&&g.jsx("p",{className:"file-error",role:"alert",children:n.error}),g.jsxs("div",{className:"action-row",children:[g.jsx("div",{className:"row-spacer"}),g.jsxs("button",{type:"button",className:"pill-btn primary",disabled:a||!Fb(n.followUp),onClick:()=>void n.start(),children:[i==="error"?g.jsx(LE,{size:15}):g.jsx(Sf,{size:15}),i==="error"?"Thử lại":"Bắt đầu dịch"]})]})]}),s&&g.jsxs(g.Fragment,{children:[g.jsx("div",{className:"divider"}),g.jsx("div",{className:"file-progress",role:"status",children:i==="uploading"?g.jsxs(g.Fragment,{children:[g.jsxs("div",{className:"file-progress-label",children:[g.jsx("span",{children:"Đang gửi file…"}),g.jsxs("span",{children:[n.progress,"%"]})]}),g.jsx("div",{className:"file-progress-bar",children:g.jsx("span",{style:{width:`${n.progress}%`}})})]}):g.jsxs("div",{className:"file-working",children:[g.jsx(Wl,{}),g.jsxs("div",{children:[g.jsx("strong",{children:i==="processing"?"Đang chép lời và dịch…":n.followUp.scriptOnly?"Đã có bản ghi · đang lưu…":"Đã có bản ghi · đang tóm tắt…"}),g.jsx("small",{children:"Thường xong nhanh hơn nhiều so với thời lượng file. Bạn có thể chuyển sang tab khác."})]})]})}),i!=="summarizing"&&g.jsxs("div",{className:"action-row",children:[g.jsx("div",{className:"row-spacer"}),g.jsxs("button",{type:"button",className:"pill-btn",onClick:n.cancel,children:[g.jsx(fs,{size:15}),"Hủy"]})]})]}),i==="writing"&&g.jsxs(g.Fragment,{children:[g.jsx("div",{className:"divider"}),g.jsxs("div",{className:"file-working",role:"status",children:[g.jsx(Wl,{}),g.jsxs("div",{children:[g.jsxs("strong",{children:["Đã lưu bản ghi · AI đang viết ",mo(v?.options.kind??n.followUp.kind??"custom").toLocaleLowerCase("vi-VN"),"…"]}),g.jsx("small",{children:"Xem bản ghi và tóm tắt ngay bên dưới trong lúc chờ."})]})]})]}),i==="done"&&g.jsxs(g.Fragment,{children:[g.jsx("div",{className:"divider"}),g.jsxs("div",{className:"file-done",children:[g.jsx(BL,{size:22}),g.jsxs("div",{children:[g.jsx("strong",{children:n.written?`Đã lưu ghi chú và ${mo(y?.documents?.[0]?.kind??"custom").toLocaleLowerCase("vi-VN")}`:y&&!y.summary.trim()?"Đã có bản ghi · tải phụ đề bên dưới":"Đã lưu thành ghi chú"}),n.charged!==null&&g.jsxs("small",{children:["Đã trừ ",Ub(n.charged)," phút"]}),v?.error&&g.jsxs("small",{className:"file-error",children:["AI chưa viết xong tài liệu: ",v.error," Mở ghi chú để thử lại."]})]})]}),y&&!y.summary.trim()&&g.jsx(Gce,{note:y}),g.jsxs("div",{className:"action-row",children:[g.jsx("button",{type:"button",className:"pill-btn",onClick:()=>{m(""),n.reset()},children:"Dịch file khác"}),g.jsx("div",{className:"row-spacer"}),y&&g.jsx(Xce,{note:y}),g.jsx("button",{type:"button",className:"pill-btn primary",onClick:()=>e("notes"),children:"Mở ghi chú"})]})]})]}),n.preview&&g.jsx(Yce,{job:n,note:y,writing:v}),!r&&i==="error"&&g.jsx("p",{className:"file-error",role:"alert",children:n.error}),(i==="processing"||i==="summarizing")&&g.jsxs("p",{className:"file-hint",children:[g.jsx(ei,{size:13}),"Nếu đóng app, Điệp Viên Study sẽ tiếp tục khi mở lại."]})]})})}function Bz(){return new _z(H1(),window.__TAURI_INTERNALS__.metadata.currentWebview.label,{skip:!0})}async function pE(){return oe("plugin:webview|get_all_webviews").then(t=>t.map(e=>new _z(new $x(e.windowLabel,{skip:!0}),e.label,{skip:!0})))}const Vb=["tauri://created","tauri://error"];class _z{constructor(e,n,r){this.window=e,this.label=n,this.listeners=Object.create(null),r?.skip||oe("plugin:webview|create_webview",{windowLabel:e.label,options:{...r,label:n}}).then(async()=>this.emit("tauri://created")).catch(async i=>this.emit("tauri://error",i))}static async getByLabel(e){var n;return(n=(await pE()).find(r=>r.label===e))!==null&&n!==void 0?n:null}static getCurrent(){return Bz()}static async getAll(){return pE()}async listen(e,n){return this._handleTauriEvent(e,n)?()=>{const r=this.listeners[e];r.splice(r.indexOf(n),1)}:Nn(e,n,{target:{kind:"Webview",label:this.label}})}async once(e,n){return this._handleTauriEvent(e,n)?()=>{const r=this.listeners[e];r.splice(r.indexOf(n),1)}:ME(e,n,{target:{kind:"Webview",label:this.label}})}async emit(e,n){if(Vb.includes(e)){for(const r of this.listeners[e]||[])r({event:e,id:-1,payload:n});return}return AE(e,n)}async emitTo(e,n,r){if(Vb.includes(n)){for(const i of this.listeners[n]||[])i({event:n,id:-1,payload:r});return}return Yf(e,n,r)}_handleTauriEvent(e,n){return Vb.includes(e)?(e in this.listeners?this.listeners[e].push(n):this.listeners[e]=[n],!0):!1}async position(){return oe("plugin:webview|webview_position",{label:this.label}).then(e=>new cs(e))}async size(){return oe("plugin:webview|webview_size",{label:this.label}).then(e=>new ih(e))}async close(){return oe("plugin:webview|webview_close",{label:this.label})}async setSize(e){return oe("plugin:webview|set_webview_size",{label:this.label,value:e instanceof Qa?e:new Qa(e)})}async setPosition(e){return oe("plugin:webview|set_webview_position",{label:this.label,value:e instanceof rh?e:new rh(e)})}async setFocus(){return oe("plugin:webview|set_webview_focus",{label:this.label})}async setAutoResize(e){return oe("plugin:webview|set_webview_auto_resize",{label:this.label,value:e})}async hide(){return oe("plugin:webview|webview_hide",{label:this.label})}async show(){return oe("plugin:webview|webview_show",{label:this.label})}async setZoom(e){return oe("plugin:webview|set_webview_zoom",{label:this.label,value:e})}async reparent(e){return oe("plugin:webview|reparent",{label:this.label,window:typeof e=="string"?e:e.label})}async clearAllBrowsingData(){return oe("plugin:webview|clear_all_browsing_data")}async setBackgroundColor(e){return oe("plugin:webview|set_webview_background_color",{label:this.label,value:e})}async onDragDropEvent(e){const n=await this.listen(Nr.DRAG_ENTER,a=>{e({...a,payload:{type:"enter",paths:a.payload.paths,position:new cs(a.payload.position)}})}),r=await this.listen(Nr.DRAG_OVER,a=>{e({...a,payload:{type:"over",position:new cs(a.payload.position)}})}),i=await this.listen(Nr.DRAG_DROP,a=>{e({...a,payload:{type:"drop",paths:a.payload.paths,position:new cs(a.payload.position)}})}),s=await this.listen(Nr.DRAG_LEAVE,a=>{e({...a,payload:{type:"leave"}})});return()=>{n(),i(),r(),s()}}}function Uc({name:t,value:e,options:n,icon:r,title:i,on:s=!1,disabled:a=!1,open:c,onOpen:u,onChange:d,onClick:f,below:m=!1,caption:y=!1,children:v}){const w=E.useRef(void 0),k=E.useRef(null);E.useLayoutEffect(()=>{const A=k.current;if(!c||!A)return;A.style.setProperty("--menu-shift","0px");const R=A.getBoundingClientRect(),O=A.closest(".island-shape, .subtitle-box")?.getBoundingClientRect()??{left:0,right:window.innerWidth},B=6,D=R.left<O.left+B?O.left+B-R.left:R.right>O.right-B?O.right-B-R.right:0;A.style.setProperty("--menu-shift",`${D}px`)});const S=()=>{clearTimeout(w.current),u(!0)},C=()=>{clearTimeout(w.current),w.current=setTimeout(()=>u(!1),300)};return g.jsxs("span",{className:"hover-menu","data-menu":t,onMouseEnter:S,onMouseLeave:C,children:[g.jsx("button",{className:`island-icon ${s?"on":""}`,disabled:a,onClick:()=>{f?(u(!1),f()):u(!c)},"aria-haspopup":"true","aria-expanded":c,"aria-label":i,children:r}),c&&g.jsxs("span",{ref:k,className:`menu-options ${m?"below":""}`,role:"menu","aria-label":i,children:[y&&g.jsx("span",{className:"menu-caption",children:i}),g.jsx("span",{className:"menu-choices",children:n.map(A=>g.jsx("button",{role:"menuitemradio","aria-checked":e===A.value,className:e===A.value?"selected":"",disabled:A.disabled,title:A.title,onClick:()=>d(A.value),children:A.label},A.value))}),v]})]})}const Qce=t=>t===100?"Không tìm thấy video: có thể đã bị xoá hoặc để riêng tư.":t===101||t===150?"Chủ video không cho phát ở ngoài YouTube. Hãy mở video trong trình duyệt rồi dùng Phiên dịch.":t===153?"YouTube chưa cho phát video trong app. Hãy thử lại sau ít phút.":"Trình phát gặp lỗi khi mở video này.";function Jce({videoId:t,start:e,onTime:n,onError:r,onReady:i,control:s}){const a=E.useRef(null),c=E.useRef({onTime:n,onError:r,onReady:i});c.current={onTime:n,onError:r,onReady:i};const u=E.useRef(`${v8}?v=${t}&t=${Math.floor(e)}`);u.current.includes(`v=${t}`)||(u.current=`${v8}?v=${t}&t=${Math.floor(e)}`),E.useEffect(()=>{const f=m=>{if(m.source!==a.current?.contentWindow||!m.data?.vietnotePlayer)return;const{type:y,time:v,playing:w,code:k}=m.data;y==="time"&&Number.isFinite(v)?c.current.onTime(v,!!w):y==="error"?c.current.onError(Number(k)):y==="ready"&&c.current.onReady()};return window.addEventListener("message",f),()=>window.removeEventListener("message",f)},[]);const d=f=>a.current?.contentWindow?.postMessage(f,"*");return E.useImperativeHandle(s,()=>({seek:f=>d({command:"seek",time:f}),play:()=>d({command:"play"}),pause:()=>d({command:"pause"}),toggle:()=>d({command:"toggle"}),volume:f=>d({command:"volume",value:f})}),[]),g.jsx("iframe",{ref:a,className:"watch-frame",src:u.current,title:"Trình phát video",allow:"autoplay; encrypted-media; picture-in-picture",referrerPolicy:"strict-origin-when-cross-origin"})}function Zce(t){return t.filter(e=>e.source.trim()).map((e,n)=>({id:`video-${n}`,timestamp:lh(e.start),startedAt:e.start,audioSource:"video",rawText:e.source,cleanText:e.translation&&e.translation!==e.source?`Lời gốc: ${e.source}
 Tiếng Việt: ${e.translation}`:`Lời gốc: ${e.source}`}))}function eue(t){const e=[];let n=0;for(const r of t.slice(-10).reverse()){if(n+r.content.length>2e4)break;e.unshift(r),n+=r.content.length}return e[0]?.role==="assistant"&&e.shift(),e}function tue({title:t,lines:e,recent:n,quote:r,onClearQuote:i,onSeek:s}){const[a,c]=E.useState(!1),[u,d]=E.useState(""),[f,m]=E.useState([]),[y,v]=E.useState(!1),[w,k]=E.useState(""),[S,C]=E.useState(""),[A,R]=E.useState(null),[O,B]=E.useState(!1),D=E.useRef(null),j=E.useRef(null),$=E.useRef(null),Y=E.useRef(0),P=E.useRef(!1),te=E.useRef(null),ne=E.useRef(!1),xe=E.useRef(null),be=E.useRef(null),he=E.useMemo(()=>Zce(e),[e]),re=()=>{xe.current&&clearTimeout(xe.current),be.current&&clearTimeout(be.current)},ce=()=>{re(),ne.current=!1,P.current=!1,c(!1)},J=()=>{re(),ne.current=!1},De=ye=>{ye.pointerType==="mouse"&&(re(),a||(xe.current=setTimeout(()=>{ne.current=!0,P.current=!0,c(!0)},140)))},U=ye=>{ye.pointerType==="mouse"&&(xe.current&&clearTimeout(xe.current),a&&ne.current&&(be.current=setTimeout(ce,260)))};E.useEffect(()=>()=>{Y.current++,re()},[]),E.useEffect(()=>{r&&(J(),P.current=!0,c(!0))},[r]),E.useEffect(()=>{if(!a)return;P.current=!0,B(!1),ne.current||j.current?.focus({preventScroll:!0});const ye=ne.current?null:window.setTimeout(()=>D.current?.scrollIntoView({behavior:"smooth",block:"nearest"}),520),H=q=>{D.current?.contains(q.target)||ce()},F=q=>{q.key==="Escape"&&(q.stopPropagation(),ce())};return document.addEventListener("pointerdown",H,!0),window.addEventListener("keydown",F,!0),()=>{ye!==null&&window.clearTimeout(ye),document.removeEventListener("pointerdown",H,!0),window.removeEventListener("keydown",F,!0)}},[a]),E.useEffect(()=>{a&&$.current&&($.current.scrollTop=$.current.scrollHeight)},[a,f,w,y,S]);const Fe=async(ye,H=!1)=>{const F=ye.trim();if(!F||y)return;const q=++Y.current,ee=eue(H?f.slice(0,-1):f),fe=H?null:r,ge=H?A?.quote:fe?`Đoạn trích đã chọn lúc ${lh(fe.time)}: ${fe.text}`:n?`Phụ đề vừa xem lúc ${lh(n.start)} — Lời gốc: ${n.source}${n.translation?`; Tiếng Việt: ${n.translation}`:""}`:void 0;H||m(X=>[...X,{role:"user",content:F,quote:fe?.text}]),d(""),C(""),R(null),i(),k(""),v(!0),P.current=!0,c(!0);try{const X=await we.askNote({title:t,summary:"",transcript:"",segments:he,history:ee,question:F,videoMode:"flexible",quote:ge},ue=>{Y.current===q&&k(ue.answer)});if(Y.current!==q)return;const Me=X.evidenceIds.flatMap(ue=>{const Se=he.find(Xe=>Xe.id===ue);return Se?[{id:ue,time:Se.startedAt,label:Se.timestamp,source:Se.rawText}]:[]});m(ue=>[...ue,{role:"assistant",content:X.answer,evidence:Me}]),k(""),B(!P.current)}catch(X){if(Y.current!==q)return;C(String(X)),R({question:F,quote:ge})}finally{Y.current===q&&v(!1)}};return E.useEffect(()=>{r?.prompt&&te.current!==r&&(te.current=r,Fe(r.prompt))},[r]),Ti.createPortal(g.jsx("div",{className:"watch-chat-dock",children:g.jsxs("section",{ref:D,className:`watch-chat-island ${a?"open":""} ${y?"busy":""}`,"aria-label":"Hỏi AI về video",onPointerEnter:De,onPointerLeave:U,onPointerDown:J,onFocus:()=>{a&&J()},children:[g.jsxs("button",{type:"button",className:"watch-chat-pill","aria-expanded":a,tabIndex:a?-1:0,onClick:()=>{J(),P.current=!0,c(!0)},children:[y?g.jsx(ei,{size:16,className:"speech-loading"}):g.jsx(wn,{size:16}),y?"AI đang trả lời…":O?"Có câu trả lời mới":"Hỏi AI về video",O&&!y&&g.jsx("span",{className:"island-dot","aria-hidden":"true"})]}),g.jsxs("div",{className:"watch-chat-card",role:"dialog","aria-label":"Hỏi đáp video","aria-hidden":!a,inert:!a,children:[g.jsxs("header",{className:"island-header",children:[g.jsxs("span",{children:[g.jsx(wn,{size:14}),"Hỏi AI về video"]}),g.jsx("button",{type:"button",className:"chat-control",onClick:ce,"aria-label":"Thu nhỏ hỏi đáp",title:"Thu nhỏ (Esc)",children:g.jsx(Co,{size:17})})]}),g.jsx("p",{className:"watch-chat-hint",children:he.length?"Hỏi về lời thoại hoặc bất cứ điều gì. AI sẽ phân biệt nội dung video với kiến thức chung.":"Video chưa có lời thoại; bạn vẫn có thể hỏi AI những câu hỏi chung."}),r&&g.jsxs("div",{className:"watch-chat-recent","aria-label":"Đoạn lời thoại đã chọn",children:[g.jsxs("div",{children:[g.jsxs("span",{children:["Đoạn đã chọn · ",lh(r.time)]}),g.jsx("button",{type:"button",onClick:i,"aria-label":"Bỏ đoạn đã chọn",title:"Bỏ đoạn đã chọn",children:g.jsx(fs,{size:14})})]}),g.jsx("strong",{children:r.text})]}),g.jsxs("div",{className:"note-chat-messages",ref:$,role:"log","aria-label":"Lịch sử hỏi đáp video","aria-live":"polite","aria-busy":y,children:[!f.length&&!y&&g.jsxs("div",{className:"watch-chat-empty",children:[g.jsx(Dm,{size:22}),g.jsx("strong",{children:"Bạn muốn biết gì?"}),g.jsx("span",{children:"Hỏi về video hoặc một chủ đề bạn đang tò mò."})]}),f.map((ye,H)=>g.jsxs("article",{className:`chat-message ${ye.role}`,children:[ye.role==="assistant"?g.jsx(Bs,{content:ye.content}):g.jsxs(g.Fragment,{children:[ye.quote&&g.jsx("blockquote",{className:"chat-quote",children:ye.quote}),g.jsx("p",{children:ye.content})]}),ye.role==="assistant"&&!!ye.evidence?.length&&g.jsx("div",{className:"watch-chat-evidence","aria-label":"Đoạn video liên quan",children:ye.evidence?.map(F=>g.jsx("button",{type:"button",title:F.source,onClick:()=>{s(F.time),ce()},children:F.label},F.id))})]},H)),y&&g.jsxs(g.Fragment,{children:[w&&g.jsx("article",{className:"chat-message assistant streaming",children:g.jsx(Bs,{content:w,streaming:!0})}),g.jsxs("div",{className:"chat-thinking",role:"status",children:[g.jsx(ei,{size:15,className:"speech-loading"}),w?"AI đang viết…":"AI đang suy nghĩ…"]})]}),S&&g.jsxs("div",{className:"chat-error",role:"alert",children:[g.jsx("p",{children:S}),g.jsx("button",{type:"button",className:"copy-btn",onClick:()=>{A&&Fe(A.question,!0)},children:"Thử lại"})]})]}),r&&!y&&g.jsx("button",{type:"button",className:"watch-chat-quote-action",onClick:()=>void Fe("Giải thích đoạn đã chọn trong ngữ cảnh video."),children:"Giải thích đoạn này"}),g.jsxs("form",{className:"note-chat-form",onSubmit:ye=>{ye.preventDefault(),Fe(u)},children:[g.jsx(Dm,{size:17,className:"chat-input-icon","aria-hidden":"true"}),g.jsx("textarea",{ref:j,"aria-label":"Câu hỏi về video",placeholder:r?"Hỏi về đoạn đã chọn…":"Hỏi bất cứ điều gì…",rows:1,maxLength:4e3,value:u,disabled:y,onChange:ye=>d(ye.target.value),onKeyDown:ye=>{ye.key==="Enter"&&!ye.shiftKey&&!ye.nativeEvent.isComposing&&(ye.preventDefault(),Fe(u))}}),g.jsx("button",{className:"pill-btn primary",type:"submit",disabled:y||!u.trim(),"aria-label":"Gửi câu hỏi",children:g.jsx(F1,{size:16})})]})]})]})}),document.body)}const Kd=t=>t.toFixed(2);function nue(t,e,n,r){const i=new Map(e.map(u=>[Kd(u.start),u])),s=new Map(t.map(u=>[Kd(u.start),i.get(Kd(u.start))??u]));if(n>=0&&r>=n&&r-n<=2)for(const u of e)u.start>n+Ef&&u.start<=r+Ef&&s.set(Kd(u.start),u);const a=VE(e,r);a>=0&&s.set(Kd(e[a].start),e[a]);const c=[...s.values()].sort((u,d)=>u.start-d.start);return c.length===t.length&&c.every((u,d)=>u===t[d])?t:c}function mE(t){const e=document.getSelection(),n=e?.rangeCount?e.getRangeAt(0):null;if(!t||!n||e?.isCollapsed||!t.contains(n.commonAncestorContainer))return null;const r=n.toString().replace(/\s+/g," ").trim().slice(0,2e3);if(r.length<2)return null;const i=n.getBoundingClientRect(),s=t.getBoundingClientRect();if(i.bottom<s.top||i.top>s.bottom)return null;const a=[...t.querySelectorAll("[data-start]")].find(c=>n.intersectsNode(c));return{text:r,time:Number(a?.dataset.start??0),x:i.left+i.width/2,top:i.top,bottom:i.bottom}}function rue({title:t,lines:e,time:n,onSeek:r,onWatchedChange:i}){
   const[s,a]=E.useState([]),[c,u]=E.useState(null),[d,f]=E.useState(null),m=E.useRef(-1),y=E.useRef(null),v=E.useRef(!0);
   E.useEffect(()=>{a(A=>nue(A,e,m.current,n)),m.current=n},[e,n]),E.useEffect(()=>{i?.(s)},[s,i]),E.useEffect(()=>{v.current&&y.current&&(y.current.scrollTop=y.current.scrollHeight)},[s.length]);
@@ -6729,7 +6730,7 @@ function fue({model:t, setPage:e}) {
     const filtered = (Array.isArray(arr) ? arr : []).filter(f => {
       const nm = String(f.name || f.title || "").trim();
       if (!nm) return false;
-      return !/033800642|0333800642|tài liệu ôn thi|giới thiệu về nhóm|lợi ích tham gia nhóm/i.test(nm);
+      return !/033800642|0333800642|giới thiệu về nhóm|lợi ích tham gia nhóm/i.test(nm);
     });
     return filtered.sort((a, b) => {
       const ka = rankMap[getDriveItemKind(a)] ?? 2;
@@ -6868,8 +6869,24 @@ function fue({model:t, setPage:e}) {
     }
   };
 
+  const [findingFirstLesson, setFindingFirstLesson] = E.useState(false);
+  const activeFolderTargetRef = E.useRef({ courseId: "", folderId: "", mode: "browse", token: 0 });
+
+  const getDriveEmbedPreviewUrl = E.useCallback((item, emailStr) => {
+    if (!item || !item.id) return "";
+    const mLow = String(item.mimeType || "").toLowerCase();
+    let raw = `https://drive.google.com/file/d/${item.id}/preview`;
+    if (mLow.includes("spreadsheet")) raw = `https://docs.google.com/spreadsheets/d/${item.id}/preview`;
+    else if (mLow.includes("document")) raw = `https://docs.google.com/document/d/${item.id}/preview`;
+    else if (mLow.includes("presentation")) raw = `https://docs.google.com/presentation/d/${item.id}/preview`;
+    return folderUrlWithAuth(raw, emailStr);
+  }, []);
+
   const loadDriveFolderLevel = E.useCallback((courseId, folderId, emailStr, stackNext) => {
+    const browseToken = (activeFolderTargetRef.current.token || 0) + 1;
+    activeFolderTargetRef.current = { courseId: courseId || "", folderId: folderId || "", mode: "browse", token: browseToken };
     const cacheKey = `dvs_drv_folder_v3_${courseId || ""}_${folderId || "root"}`;
+    if (stackNext) setDriveFolderStack(stackNext);
     let usedCache = false;
     try {
       const rawCached = sessionStorage.getItem(cacheKey);
@@ -6878,7 +6895,6 @@ function fue({model:t, setPage:e}) {
         if (Array.isArray(parsedCached) && parsedCached.length > 0) {
           usedCache = true;
           setLiveUnitDriveFiles(parsedCached);
-          if (stackNext) setDriveFolderStack(stackNext);
           const firstVidC = parsedCached.find(it => getDriveItemKind(it) === "video");
           if (firstVidC) {
             setVideoFallbackIframe(false);
@@ -6889,13 +6905,17 @@ function fue({model:t, setPage:e}) {
         }
       }
     } catch {}
-    if (!usedCache) setLoadingUnitDrive(true);
+    if (!usedCache) {
+      setLiveUnitDriveFiles([]);
+      setLoadingUnitDrive(true);
+    }
     oe("dvtl_list_drive_folder", { courseId, folderId: folderId || "", email: emailStr || "" })
       .then(res => {
+        const cur = activeFolderTargetRef.current;
+        if (cur.mode !== "browse" || cur.courseId !== (courseId || "") || cur.folderId !== (folderId || "")) return;
         const cleaned = filterCleanDriveItems(res && Array.isArray(res.files) ? res.files : []);
         try { sessionStorage.setItem(cacheKey, JSON.stringify(cleaned)); } catch {}
         setLiveUnitDriveFiles(cleaned);
-        if (!usedCache && stackNext) setDriveFolderStack(stackNext);
         if (!usedCache) {
           const firstVideo = cleaned.find(it => getDriveItemKind(it) === "video");
           if (firstVideo) {
@@ -6907,10 +6927,92 @@ function fue({model:t, setPage:e}) {
         setLoadingUnitDrive(false);
       })
       .catch(() => {
+        const cur = activeFolderTargetRef.current;
+        if (cur.mode !== "browse" || cur.courseId !== (courseId || "") || cur.folderId !== (folderId || "")) return;
         if (!usedCache) setLiveUnitDriveFiles([]);
         setLoadingUnitDrive(false);
       });
   }, [filterCleanDriveItems, getDriveItemKind]);
+
+  const autoFindAndPlayFirstVideo = E.useCallback(async () => {
+    if (!activeCourse || findingFirstLesson) return;
+    const cid = activeSubUnit?.id || activeCourse.id;
+    const gEm = String(verifiedGoogleAccount?.email || accountEmailInput || "").trim().toLowerCase();
+    const curVideos = liveUnitDriveFiles.filter(it => getDriveItemKind(it) === "video");
+    if (curVideos.length > 0) {
+      setVideoFallbackIframe(false);
+      setActiveDriveFile(curVideos[0]);
+      setMobileClassroomTab("lessons");
+      try { playerCardRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" }); } catch {}
+      return;
+    }
+    const autoToken = (activeFolderTargetRef.current.token || 0) + 1;
+    activeFolderTargetRef.current = { courseId: cid, folderId: "", mode: "autofind", token: autoToken };
+    setFindingFirstLesson(true);
+    try {
+      const fetchLevel = async (fid, prefetchedFiles) => {
+        if (Array.isArray(prefetchedFiles) && prefetchedFiles.length > 0) return prefetchedFiles;
+        const ck = `dvs_drv_folder_v3_${cid}_${fid || "root"}`;
+        try {
+          const parsed = JSON.parse(sessionStorage.getItem(ck) || "null");
+          if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+        } catch {}
+        const res = await oe("dvtl_list_drive_folder", { courseId: cid, folderId: fid, email: gEm });
+        const cleaned = filterCleanDriveItems(res && Array.isArray(res.files) ? res.files : []);
+        try { sessionStorage.setItem(ck, JSON.stringify(cleaned)); } catch {}
+        return cleaned;
+      };
+
+      const isIntroOrSheetFolder = (nm) => /^\s*\[.*sheet|hướng dẫn|thông tin|lưu ý|link nhóm|mục lục/i.test(String(nm || ""));
+      let calls = 0;
+      let firstDocFallback = null;
+
+      const dfsFindVideo = async (stack, depth, prefetchedFiles) => {
+        if (depth > 5 || calls >= 14) return null;
+        calls++;
+        const fid = stack[stack.length - 1]?.id || "";
+        const files = await fetchLevel(fid, prefetchedFiles);
+        const vids = files.filter(it => getDriveItemKind(it) === "video");
+        if (vids.length > 0) return { stack, files, target: vids[0], tab: "lessons" };
+        if (!firstDocFallback) {
+          const docs = files.filter(it => getDriveItemKind(it) === "document");
+          if (docs.length > 0) firstDocFallback = { stack, files, target: docs[0], tab: "docs" };
+        }
+        const folders = files.filter(it => getDriveItemKind(it) === "folder");
+        const ordered = [
+          ...folders.filter(f => !isIntroOrSheetFolder(f.name)),
+          ...folders.filter(f => isIntroOrSheetFolder(f.name))
+        ];
+        for (const sub of ordered.slice(0, 6)) {
+          const subName = String(sub.name || "").trim();
+          const hit = await dfsFindVideo([...stack, { id: sub.id, name: subName }], depth + 1, null);
+          if (hit) return hit;
+        }
+        return null;
+      };
+
+      const startStack = driveFolderStack.length > 0
+        ? [...driveFolderStack]
+        : [{ id: activeSubUnit?.driveFolderId || activeCourse.driveFolderId || "", name: (activeSubUnit?.title || activeCourse.title || "Kho bài giảng").split("—")[0].trim() }];
+
+      const found = (await dfsFindVideo(startStack, 0, liveUnitDriveFiles)) || firstDocFallback;
+      if (found && activeFolderTargetRef.current.mode === "autofind" && activeFolderTargetRef.current.token === autoToken) {
+        setLoadingUnitDrive(false);
+        setDriveFolderStack(found.stack);
+        setLiveUnitDriveFiles(found.files);
+        setVideoFallbackIframe(false);
+        setActiveDriveFile(found.target);
+        setMobileClassroomTab(found.tab);
+        try { playerCardRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" }); } catch {}
+        return;
+      }
+      showBanner("Hãy chọn một thư mục chuyên đề ở danh sách bên dưới để mở video bài giảng.");
+    } catch {
+      showBanner("Không thể tự tìm bài học lúc này. Bạn hãy mở trực tiếp chuyên đề bên dưới nhé.");
+    } finally {
+      setFindingFirstLesson(false);
+    }
+  }, [activeCourse, activeSubUnit, findingFirstLesson, liveUnitDriveFiles, driveFolderStack, verifiedGoogleAccount?.email, accountEmailInput, getDriveItemKind, filterCleanDriveItems]);
 
   E.useEffect(() => {
     if (viewMode !== "player" || !activeSubUnit) return;
@@ -7118,20 +7220,22 @@ function fue({model:t, setPage:e}) {
               g.jsxs("div", {
                 className: "dvs-student-topbar-right",
                 children: [
-                  g.jsxs("button", {
-                    type: "button",
-                    className: "pill-btn primary dvs-open-drive-btn",
-                    onClick: () => {
-                      const curFid = driveFolderStack.length > 0 ? driveFolderStack[driveFolderStack.length - 1].id : "";
-                      const rawTarget = curFid ? `https://drive.google.com/drive/folders/${curFid}` : folderUrl;
-                      const _u = folderUrlWithAuth(rawTarget, userEmail);
-                      oe("open_link", { url: _u }).catch(() => window.open(_u, "_blank"));
-                    },
-                    children: [
-                      g.jsxs("svg", { width: 14, height: 14, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 2.2, strokeLinecap: "round", strokeLinejoin: "round", children: [g.jsx("path", { d: "M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" }), g.jsx("polyline", { points: "15 3 21 3 21 9" }), g.jsx("line", { x1: 10, y1: 14, x2: 21, y2: 3 })] }),
-                      g.jsx("span", { children: "Drive" })
-                    ]
-                  })
+                  (() => {
+                    const curFid = driveFolderStack.length > 0 ? driveFolderStack[driveFolderStack.length - 1].id : "";
+                    const rawTarget = curFid ? `https://drive.google.com/drive/folders/${curFid}` : folderUrl;
+                    const _u = folderUrlWithAuth(rawTarget, userEmail);
+                    return g.jsxs("a", {
+                      href: _u,
+                      target: "_blank",
+                      rel: "noopener noreferrer",
+                      className: "pill-btn primary dvs-open-drive-btn",
+                      style: { textDecoration: "none" },
+                      children: [
+                        g.jsxs("svg", { width: 14, height: 14, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 2.2, strokeLinecap: "round", strokeLinejoin: "round", children: [g.jsx("path", { d: "M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" }), g.jsx("polyline", { points: "15 3 21 3 21 9" }), g.jsx("line", { x1: 10, y1: 14, x2: 21, y2: 3 })] }),
+                        g.jsx("span", { children: "Mở Drive" })
+                      ]
+                    });
+                  })()
                 ]
               })
             ]
@@ -7147,687 +7251,273 @@ function fue({model:t, setPage:e}) {
           g.jsxs("div", {
             className: `dvs-classroom-notes-layout dvs-tab-${mobileClassroomTab}`,
             children: [
+              /* CỘT TRÁI (MÁY TÍNH) / PHẦN TRÊN (MOBILE): KHUNG TRÌNH CHIẾU 16:9 LUÔN SẴN SÀNG + GHI CHÚ BÀI HỌC */
               g.jsxs("div", {
                 className: "dvs-classroom-left-col",
                 children: [
-                  /* 1. TRÌNH PHÁT VIDEO KẾT NỐI TRỰC TIẾP GOOGLE DRIVE CẤP QUYỀN */
-                  g.jsxs("section", {
-                    ref: playerCardRef,
-                    className: `glass-card strong dvs-clean-video-card ${(activeDriveFile && getDriveItemKind(activeDriveFile) === "video") ? "has-active-video" : "is-idle-prompt"}`,
-                    style: { padding: "12px 14px", display: "flex", flexDirection: "column", gap: "8px" },
-                    children: [
-                      g.jsxs("div", {
-                        style: { display: "flex", alignItems: "center", justifyContent: "space-between", gap: "10px", flexWrap: "wrap" },
-                        children: [
-                          g.jsxs("div", {
-                            style: { display: "flex", flexDirection: "column", gap: "2px", minWidth: 0, flex: 1 },
-                            children: [
-                              g.jsx("strong", {
-                                style: { fontSize: "14.5px", fontWeight: 800, color: "#0F172A", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" },
-                                children: activeDriveFile
-                                  ? activeDriveFile.name
-                                  : (driveFolderStack.length > 0 ? driveFolderStack[driveFolderStack.length - 1].name : activeCourse.title)
-                              }),
-                              g.jsx("small", {
-                                style: { fontSize: "11.5px", color: "#64748B", fontWeight: 600 },
-                                children: driveFolderStack.length > 0
-                                  ? driveFolderStack.map(x => x.name).join("  ›  ")
-                                  : `${activeCourse.instructor} · ${activeCourse.categoryLabel || "Khóa Học"}`
-                              })
-                            ]
-                          }),
-                          g.jsxs("div", {
-                            style: { display: "flex", alignItems: "center", gap: "8px", flexShrink: 0 },
-                            children: [
-                              activeDriveFile && getDriveItemKind(activeDriveFile) === "video" && !videoFallbackIframe && g.jsxs("button", {
-                                type: "button",
-                                className: "pill-btn primary dvs-video-toggle-btn",
-                                style: { padding: "5px 12px", fontSize: "12px", display: "inline-flex", alignItems: "center", gap: "5px" },
-                                onClick: () => {
-                                  const v = videoRef.current;
-                                  if (!v) return;
-                                  if (v.paused) {
-                                    v.play().catch(() => {});
-                                  } else {
-                                    v.pause();
-                                  }
-                                },
-                                children: [
-                                  isVideoPlaying
-                                    ? g.jsxs("svg", { width: 12, height: 12, viewBox: "0 0 24 24", fill: "currentColor", children: [g.jsx("rect", { x: 6, y: 4, width: 4, height: 16, rx: 1 }), g.jsx("rect", { x: 14, y: 4, width: 4, height: 16, rx: 1 })] })
-                                    : g.jsx("svg", { width: 12, height: 12, viewBox: "0 0 24 24", fill: "currentColor", children: g.jsx("polygon", { points: "5 3 19 12 5 21 5 3" }) }),
-                                  isVideoPlaying ? "Tạm dừng video" : "Phát tiếp video"
-                                ]
-                              }),
-                              g.jsx("span", {
-                                className: "dvs-uni-code-pill",
-                                style: {
-                                  background: activeDriveFile ? "#DCFCE7" : "#DBEAFE",
-                                  color: activeDriveFile ? "#166534" : "#1E40AF",
-                                  flexShrink: 0
-                                },
-                                children: (activeDriveFile && getDriveItemKind(activeDriveFile) === "video") ? (isVideoPlaying ? "Đang phát Drive" : "Sẵn sàng phát") : "Chọn bài bên dưới"
-                              })
-                            ]
-                          })
-                        ]
-                      }),
+                  /* 1. KHUNG TRÌNH CHIẾU VIDEO / TÀI LIỆU GOOGLE DRIVE LUÔN HIỂN THỊ 16:9 */
+                  (() => {
+                    const activeKind = activeDriveFile ? getDriveItemKind(activeDriveFile) : null;
+                    const curFid = driveFolderStack.length > 0 ? driveFolderStack[driveFolderStack.length - 1].id : (activeSubUnit?.driveFolderId || activeCourse.driveFolderId || "");
+                    const curFolderAuthUrl = folderUrlWithAuth(curFid ? `https://drive.google.com/drive/folders/${curFid}` : folderUrl, userEmail);
+                    const activeFileAuthUrl = activeDriveFile
+                      ? folderUrlWithAuth(activeDriveFile.url || `https://drive.google.com/file/d/${activeDriveFile.id}/view`, userEmail)
+                      : curFolderAuthUrl;
 
-                      (activeDriveFile && getDriveItemKind(activeDriveFile) === "video") && g.jsx("div", {
-                        className: "dvs-direct-video-frame",
-                        style: {
-                          width: "100%",
-                          aspectRatio: "16 / 9",
-                          maxHeight: "440px",
-                          borderRadius: "12px",
-                          overflow: "hidden",
-                          background: "#070E28",
-                          position: "relative"
-                        },
-                        children: activeDriveFile && getDriveItemKind(activeDriveFile) === "video"
-                          ? ((!videoFallbackIframe && !window.__DVS_IS_WEB_PWA__)
-                              ? g.jsx("video", {
-                                  key: activeDriveFile.id,
-                                  ref: videoRef,
-                                  src: streamVideoUrl,
-                                  controls: true,
-                                  autoPlay: true,
-                                  playsInline: true,
-                                  preload: "metadata",
-                                  onPlay: () => { setIsVideoPlaying(true); startAutoRecordingForVideo(); },
-                                  onPause: () => setIsVideoPlaying(false),
-                                  onEnded: () => { setIsVideoPlaying(false); flushAndSaveActiveVideoSession("ended"); },
-                                  onError: () => setVideoFallbackIframe(true),
-                                  style: { width: "100%", height: "100%", objectFit: "contain", background: "#000000", display: "block" }
-                                })
-                              : g.jsx("iframe", {
-                                  key: `${activeDriveFile.id}-fb`,
-                                  src: folderUrlWithAuth(`https://drive.google.com/file/d/${activeDriveFile.id}/preview`, userEmail),
-                                  title: activeDriveFile.name || "Bài giảng Google Drive",
-                                  onLoad: () => startAutoRecordingForVideo(),
-                                  style: { width: "100%", height: "100%", border: "none", background: "#000000" },
-                                  allow: "autoplay; fullscreen"
-                                }))
-                          : g.jsxs("div", {
-                              style: {
-                                width: "100%",
-                                height: "100%",
-                                display: "flex",
-                                flexDirection: "column",
-                                alignItems: "center",
-                                justifyContent: "center",
-                                background: "linear-gradient(135deg, #070E28 0%, #0F172A 100%)",
-                                color: "#FFFFFF",
-                                padding: "24px",
-                                textAlign: "center"
-                              },
+                    return g.jsxs("section", {
+                      ref: playerCardRef,
+                      className: `glass-card strong dvs-clean-video-card ${activeDriveFile ? "has-active-video" : "has-standby-stage"}`,
+                      style: { padding: "12px 14px", display: "flex", flexDirection: "column", gap: "10px" },
+                      children: [
+                        g.jsxs("div", {
+                          style: { display: "flex", alignItems: "center", justifyContent: "space-between", gap: "10px", flexWrap: "wrap" },
+                          children: [
+                            g.jsxs("div", {
+                              style: { display: "flex", flexDirection: "column", gap: "2px", minWidth: 0, flex: 1 },
                               children: [
-                                g.jsx("div", {
-                                  style: {
-                                    width: "60px",
-                                    height: "60px",
-                                    borderRadius: "50%",
-                                    background: "rgba(96,165,250,0.14)",
-                                    border: "1.5px solid rgba(96,165,250,0.35)",
-                                    display: "flex",
-                                    alignItems: "center",
-                                    justifyContent: "center",
-                                    marginBottom: "12px"
+                                g.jsx("strong", {
+                                  style: { fontSize: "14.5px", fontWeight: 800, color: "#F8FAFC", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" },
+                                  children: activeDriveFile
+                                    ? activeDriveFile.name
+                                    : (driveFolderStack.length > 0 ? driveFolderStack[driveFolderStack.length - 1].name : activeCourse.title)
+                                }),
+                                g.jsx("small", {
+                                  style: { fontSize: "11.5px", color: "#94A3B8", fontWeight: 600, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" },
+                                  children: driveFolderStack.length > 0
+                                    ? driveFolderStack.map(x => x.name).join("  ›  ")
+                                    : `${activeCourse.instructor} · ${activeCourse.categoryLabel || "Khóa Học"}`
+                                })
+                              ]
+                            }),
+                            g.jsxs("div", {
+                              style: { display: "flex", alignItems: "center", gap: "8px", flexShrink: 0 },
+                              children: [
+                                activeKind === "video" && !videoFallbackIframe && !window.__DVS_IS_WEB_PWA__ && g.jsxs("button", {
+                                  type: "button",
+                                  className: "pill-btn primary dvs-video-toggle-btn",
+                                  style: { padding: "5px 12px", fontSize: "12px", display: "inline-flex", alignItems: "center", gap: "5px" },
+                                  onClick: () => {
+                                    const v = videoRef.current;
+                                    if (!v) return;
+                                    if (v.paused) { v.play().catch(() => {}); } else { v.pause(); }
                                   },
-                                  children: g.jsx("svg", {
-                                    width: "28",
-                                    height: "28",
-                                    viewBox: "0 0 24 24",
-                                    fill: "#60A5FA",
-                                    children: g.jsx("path", { d: "M8 5v14l11-7z" })
-                                  })
+                                  children: [
+                                    isVideoPlaying
+                                      ? g.jsxs("svg", { width: 12, height: 12, viewBox: "0 0 24 24", fill: "currentColor", children: [g.jsx("rect", { x: 6, y: 4, width: 4, height: 16, rx: 1 }), g.jsx("rect", { x: 14, y: 4, width: 4, height: 16, rx: 1 })] })
+                                      : g.jsx("svg", { width: 12, height: 12, viewBox: "0 0 24 24", fill: "currentColor", children: g.jsx("polygon", { points: "5 3 19 12 5 21 5 3" }) }),
+                                    isVideoPlaying ? "Tạm dừng" : "Phát tiếp"
+                                  ]
                                 }),
-                                g.jsx("div", {
-                                  style: { fontSize: "15px", fontWeight: 800, color: "#F8FAFC", marginBottom: "6px" },
-                                  children: "Mở thư mục chương học bên dưới và chọn video để phát ngay trên App"
+                                activeDriveFile && g.jsxs("a", {
+                                  href: activeFileAuthUrl,
+                                  target: "_blank",
+                                  rel: "noopener noreferrer",
+                                  className: "dvs-stage-ext-anchor",
+                                  children: [
+                                    g.jsxs("svg", { width: 12, height: 12, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 2.3, strokeLinecap: "round", strokeLinejoin: "round", children: [g.jsx("path", { d: "M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" }), g.jsx("polyline", { points: "15 3 21 3 21 9" }), g.jsx("line", { x1: 10, y1: 14, x2: 21, y2: 3 })] }),
+                                    g.jsx("span", { children: "Tab Drive" })
+                                  ]
                                 }),
-                                g.jsx("div", {
-                                  style: { fontSize: "12px", color: "#94A3B8", maxWidth: "460px", lineHeight: "1.55" },
-                                  children: "Bấm vào Video để phát trực tiếp kèm tự động ghi âm & lưu ghi chú; bấm vào Tài liệu PDF / Đề thi để mở trực tiếp trên Google Drive."
+                                g.jsx("span", {
+                                  className: "dvs-uni-code-pill",
+                                  style: {
+                                    background: activeKind === "video" ? "#DCFCE7" : (activeKind === "document" ? "#E0F2FE" : "rgba(255,160,0,0.2)"),
+                                    color: activeKind === "video" ? "#166534" : (activeKind === "document" ? "#0369A1" : "#FCD34D"),
+                                    border: activeKind ? "none" : "1px solid rgba(255,160,0,0.45)",
+                                    flexShrink: 0
+                                  },
+                                  children: activeKind === "video"
+                                    ? (isVideoPlaying ? "Đang phát Drive" : "Video Drive")
+                                    : (activeKind === "document" ? "Đang xem tài liệu" : "Sẵn sàng trình chiếu")
                                 })
                               ]
                             })
-                      }),
-                      (() => {
-                        const vidList = liveUnitDriveFiles.filter(it => getDriveItemKind(it) === "video");
-                        if (vidList.length < 2) return null;
-                        const curIdx = activeDriveFile ? vidList.findIndex(v => v.id === activeDriveFile.id) : -1;
-                        const prevVid = curIdx > 0 ? vidList[curIdx - 1] : null;
-                        const nextVid = (curIdx >= 0 && curIdx + 1 < vidList.length) ? vidList[curIdx + 1] : (curIdx === -1 ? vidList[0] : null);
-                        const switchVid = (targetV) => {
-                          if (!targetV) return;
-                          flushAndSaveActiveVideoSession("switch-video");
-                          setVideoFallbackIframe(false);
-                          manualRecPausedRef.current = false;
-                          setActiveDriveFile(targetV);
-                          startAutoRecordingForVideo();
-                        };
-                        return g.jsxs("div", {
-                          className: "dvs-player-prevnext-bar",
-                          style: {
-                            display: "flex",
-                            alignItems: "center",
-                            justifyContent: "space-between",
-                            gap: "8px",
-                            marginTop: "8px",
-                            padding: "6px 8px",
-                            borderRadius: "10px",
-                            background: "rgba(15, 23, 42, 0.72)",
-                            border: "1px solid rgba(148, 163, 184, 0.2)"
-                          },
-                          children: [
-                            g.jsx("button", {
-                              type: "button",
-                              disabled: !prevVid,
-                              onClick: () => switchVid(prevVid),
-                              style: {
-                                minHeight: "34px",
-                                padding: "0 12px",
-                                borderRadius: "8px",
-                                border: "1px solid rgba(255,255,255,0.18)",
-                                background: prevVid ? "rgba(255,255,255,0.12)" : "rgba(255,255,255,0.04)",
-                                color: prevVid ? "#F8FAFC" : "#64748B",
-                                fontSize: "12px",
-                                fontWeight: 800,
-                                cursor: prevVid ? "pointer" : "default"
-                              },
-                              children: g.jsxs("span", {
-                                style: { display: "inline-flex", alignItems: "center", gap: "5px" },
-                                children: [
-                                  g.jsx("svg", { width: 13, height: 13, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 2.5, strokeLinecap: "round", strokeLinejoin: "round", children: g.jsx("polyline", { points: "15 18 9 12 15 6" }) }),
-                                  g.jsx("span", { children: "Bài trước" })
-                                ]
-                              })
-                            }),
-                            g.jsx("span", {
-                              style: { fontSize: "11.5px", fontWeight: 700, color: "#CBD5E1", textAlign: "center" },
-                              children: curIdx >= 0 ? `Bài ${curIdx + 1} / ${vidList.length}` : `${vidList.length} video`
-                            }),
-                            g.jsx("button", {
-                              type: "button",
-                              disabled: !nextVid,
-                              onClick: () => switchVid(nextVid),
-                              style: {
-                                minHeight: "34px",
-                                padding: "0 12px",
-                                borderRadius: "8px",
-                                border: "none",
-                                background: nextVid ? "#FFA000" : "rgba(255,255,255,0.04)",
-                                color: nextVid ? "#0F172A" : "#64748B",
-                                fontSize: "12px",
-                                fontWeight: 800,
-                                cursor: nextVid ? "pointer" : "default"
-                              },
-                              children: g.jsxs("span", {
-                                style: { display: "inline-flex", alignItems: "center", gap: "5px" },
-                                children: [
-                                  g.jsx("span", { children: "Bài tiếp" }),
-                                  g.jsx("svg", { width: 13, height: 13, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 2.5, strokeLinecap: "round", strokeLinejoin: "round", children: g.jsx("polyline", { points: "9 18 15 12 9 6" }) })
-                                ]
-                              })
-                            })
                           ]
-                        });
-                      })()
-                    ]
-                  }),
+                        }),
 
-                  /* 1B. THANH 3 TAB CHUYỂN TRỰC TIẾP NGAY DƯỚI VIDEO (BÀI GIẢNG · TÀI LIỆU PDF · GHI CHÚ) */
-                  g.jsx("nav", {
-                    className: "dvs-classroom-tabs-bar",
-                    "aria-label": "Chế độ xem phòng học",
-                    children: [
-                      {
-                        id: "lessons",
-                        label: "Bài giảng",
-                        count: videoCount > 0 ? videoCount : folderCount,
-                        svg: g.jsxs("svg", { width: 15, height: 15, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 2.2, strokeLinecap: "round", strokeLinejoin: "round", children: [g.jsx("rect", { x: 2, y: 4, width: 20, height: 16, rx: 3 }), g.jsx("polygon", { points: "10 9 15 12 10 15 10 9", fill: "currentColor", stroke: "none" })] })
-                      },
-                      {
-                        id: "docs",
-                        label: "Tài liệu PDF",
-                        count: docCount,
-                        svg: g.jsxs("svg", { width: 15, height: 15, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 2.2, strokeLinecap: "round", strokeLinejoin: "round", children: [g.jsx("path", { d: "M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" }), g.jsx("polyline", { points: "14 2 14 8 20 8" }), g.jsx("line", { x1: 8, y1: 13, x2: 16, y2: 13 }), g.jsx("line", { x1: 8, y1: 17, x2: 13, y2: 17 })] })
-                      },
-                      {
-                        id: "notes",
-                        label: "Ghi chú",
-                        count: null,
-                        svg: g.jsxs("svg", { width: 15, height: 15, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 2.2, strokeLinecap: "round", strokeLinejoin: "round", children: [g.jsx("path", { d: "M12 20h9" }), g.jsx("path", { d: "M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" })] })
-                      }
-                    ].map(tab => {
-                      const isTabActive = mobileClassroomTab === tab.id;
-                      return g.jsxs("button", {
-                        type: "button",
-                        className: `dvs-classroom-tab-btn ${isTabActive ? "active" : ""}`,
-                        onClick: () => setMobileClassroomTab(tab.id),
-                        children: [
-                          tab.svg,
-                          g.jsx("span", { children: tab.label }),
-                          tab.count !== null && g.jsx("small", { className: "dvs-classroom-tab-badge", children: tab.count })
-                        ]
-                      }, tab.id);
-                    })
-                  }),
+                        /* KHUNG MÀN HÌNH CHIẾU 16:9 LUÔN HIỂN THỊ (VIDEO / PDF / CHỜ CHỌN BÀI) */
+                        g.jsx("div", {
+                          className: "dvs-direct-video-frame",
+                          style: {
+                            width: "100%",
+                            aspectRatio: "16 / 9",
+                            maxHeight: "480px",
+                            borderRadius: "12px",
+                            overflow: "hidden",
+                            background: "#050A1F",
+                            border: "1px solid rgba(148, 163, 184, 0.22)",
+                            position: "relative"
+                          },
+                          children: activeKind === "video"
+                            ? ((!videoFallbackIframe && !window.__DVS_IS_WEB_PWA__)
+                                ? g.jsx("video", {
+                                    key: activeDriveFile.id,
+                                    ref: videoRef,
+                                    src: streamVideoUrl,
+                                    controls: true,
+                                    autoPlay: true,
+                                    playsInline: true,
+                                    preload: "metadata",
+                                    onPlay: () => { setIsVideoPlaying(true); startAutoRecordingForVideo(); },
+                                    onPause: () => setIsVideoPlaying(false),
+                                    onEnded: () => { setIsVideoPlaying(false); flushAndSaveActiveVideoSession("ended"); },
+                                    onError: () => setVideoFallbackIframe(true),
+                                    style: { width: "100%", height: "100%", objectFit: "contain", background: "#000000", display: "block" }
+                                  })
+                                : g.jsx("iframe", {
+                                    key: `${activeDriveFile.id}-vid-fb`,
+                                    src: getDriveEmbedPreviewUrl(activeDriveFile, userEmail),
+                                    title: activeDriveFile.name || "Bài giảng Google Drive",
+                                    onLoad: () => startAutoRecordingForVideo(),
+                                    style: { width: "100%", height: "100%", border: "none", background: "#000000", display: "block" },
+                                    allow: "autoplay; fullscreen"
+                                  }))
+                            : activeKind === "document"
+                              ? g.jsx("iframe", {
+                                  key: `${activeDriveFile.id}-doc-fb`,
+                                  src: getDriveEmbedPreviewUrl(activeDriveFile, userEmail),
+                                  title: activeDriveFile.name || "Tài liệu Google Drive",
+                                  style: { width: "100%", height: "100%", border: "none", background: "#FFFFFF", display: "block" },
+                                  allow: "fullscreen"
+                                })
+                              : g.jsxs("div", {
+                                  className: "dvs-stage-standby-box",
+                                  children: [
+                                    g.jsx("button", {
+                                      type: "button",
+                                      className: "dvs-stage-play-emblem-btn",
+                                      onClick: autoFindAndPlayFirstVideo,
+                                      disabled: findingFirstLesson,
+                                      "aria-label": "Phát ngay bài học đầu tiên",
+                                      children: findingFirstLesson
+                                        ? g.jsx("svg", { width: 26, height: 26, viewBox: "0 0 24 24", fill: "none", stroke: "#081347", strokeWidth: 2.5, className: "spin", children: g.jsx("path", { d: "M21 12a9 9 0 1 1-6.219-8.56" }) })
+                                        : g.jsx("svg", { width: 28, height: 28, viewBox: "0 0 24 24", fill: "#081347", children: g.jsx("path", { d: "M8 5v14l11-7z" }) })
+                                    }),
+                                    g.jsx("strong", {
+                                      className: "dvs-stage-standby-title",
+                                      children: findingFirstLesson
+                                        ? "Đang tìm & mở bài giảng video đầu tiên trên Drive..."
+                                        : "Khung Trình Chiếu Video & Tài Liệu Trực Tuyến"
+                                    }),
+                                    g.jsx("p", {
+                                      className: "dvs-stage-standby-sub",
+                                      children: "Chọn chuyên đề ở danh sách bên cạnh/dưới hoặc bấm nút bên dưới để tự động mở bài giảng đầu tiên từ Google Drive."
+                                    }),
+                                    g.jsxs("div", {
+                                      className: "dvs-stage-standby-actions",
+                                      children: [
+                                        g.jsxs("button", {
+                                          type: "button",
+                                          className: "dvs-stage-cta-primary",
+                                          onClick: autoFindAndPlayFirstVideo,
+                                          disabled: findingFirstLesson,
+                                          children: [
+                                            g.jsx("svg", { width: 14, height: 14, viewBox: "0 0 24 24", fill: "currentColor", children: g.jsx("polygon", { points: "6 4 20 12 6 20 6 4" }) }),
+                                            g.jsx("span", { children: findingFirstLesson ? "Đang mở bài học..." : "Phát ngay bài học đầu tiên" })
+                                          ]
+                                        }),
+                                        g.jsxs("a", {
+                                          href: curFolderAuthUrl,
+                                          target: "_blank",
+                                          rel: "noopener noreferrer",
+                                          className: "dvs-stage-cta-secondary",
+                                          children: [
+                                            g.jsxs("svg", { width: 14, height: 14, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 2.2, strokeLinecap: "round", strokeLinejoin: "round", children: [g.jsx("path", { d: "M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" }), g.jsx("polyline", { points: "15 3 21 3 21 9" }), g.jsx("line", { x1: 10, y1: 14, x2: 21, y2: 3 })] }),
+                                            g.jsx("span", { children: "Mở thư mục Drive" })
+                                          ]
+                                        })
+                                      ]
+                                    })
+                                  ]
+                                })
+                        }),
 
-                  /* 2A. PANEL BÀI GIẢNG HOẶC TÀI LIỆU PDF */
-                  (mobileClassroomTab === "lessons" || mobileClassroomTab === "docs") && g.jsxs("section", {
-                    className: "glass-card strong dvs-clean-lessons-list-card",
-                    children: [
-                      /* HIỂN THỊ THƯ MỤC 3 MÔN CHÍNH RÕ RÀNG ĐỐI VỚI CÁC GÓI COMBO TỔ HỢP 3 MÔN (TRỪ HSA, TSA, V-ACT) */
-                      (() => {
-                        if (structuredSubUnits.length <= 1) return null;
-                        const isExamCombo = /hsa|tsa|vact|v-act/i.test(String(activeCourse.id || ""));
-                        const isThreeSubjectCombo = structuredSubUnits.length === 3 && !isExamCombo;
-
-                        const getShortSubjectMeta = (u) => {
-                          const raw = String(u.title || "");
-                          const cleanSub = (r) => r.replace(/^.*?(Thầy|Cô|Anh|Tổ)\s+/i, "$1 ").replace(/\s*\(.*?\)/g, "").trim();
-                          if (/toán/i.test(raw)) return { label: "Môn Toán", sub: cleanSub(raw) };
-                          if (/vật lý|lý/i.test(raw)) return { label: "Môn Vật Lý", sub: cleanSub(raw) };
-                          if (/hóa/i.test(raw)) return { label: "Môn Hóa Học", sub: cleanSub(raw) };
-                          if (/sinh/i.test(raw)) return { label: "Môn Sinh Học", sub: cleanSub(raw) };
-                          if (/văn/i.test(raw)) return { label: "Môn Ngữ Văn", sub: cleanSub(raw) };
-                          if (/anh/i.test(raw)) return { label: "Môn Tiếng Anh", sub: cleanSub(raw) };
-                          if (/sử/i.test(raw)) return { label: "Môn Lịch Sử", sub: cleanSub(raw) };
-                          if (/địa/i.test(raw)) return { label: "Môn Địa Lý", sub: cleanSub(raw) };
-                          return { label: raw.replace(/^Luyện Thi\s+/i, "").trim(), sub: u.instructor || "" };
-                        };
-
-                        if (isThreeSubjectCombo) {
+                        (() => {
+                          const vidList = liveUnitDriveFiles.filter(it => getDriveItemKind(it) === "video");
+                          if (vidList.length < 1) return null;
+                          const curIdx = activeDriveFile ? vidList.findIndex(v => v.id === activeDriveFile.id) : -1;
+                          const prevVid = curIdx > 0 ? vidList[curIdx - 1] : null;
+                          const nextVid = (curIdx >= 0 && curIdx + 1 < vidList.length) ? vidList[curIdx + 1] : (curIdx === -1 ? vidList[0] : null);
+                          const switchVid = (targetV) => {
+                            if (!targetV) return;
+                            flushAndSaveActiveVideoSession("switch-video");
+                            setVideoFallbackIframe(false);
+                            manualRecPausedRef.current = false;
+                            setActiveDriveFile(targetV);
+                            startAutoRecordingForVideo();
+                          };
                           return g.jsxs("div", {
-                            className: "dvs-3subj-combo-wrap",
+                            className: "dvs-player-prevnext-bar",
+                            style: {
+                              display: "flex",
+                              alignItems: "center",
+                              justifyContent: "space-between",
+                              gap: "8px",
+                              padding: "6px 8px",
+                              borderRadius: "10px",
+                              background: "rgba(15, 23, 42, 0.72)",
+                              border: "1px solid rgba(148, 163, 184, 0.2)"
+                            },
                             children: [
-                              g.jsx("div", {
-                                className: "dvs-section-micro-label",
-                                children: "THƯ MỤC 3 MÔN CHÍNH TRONG COMBO"
+                              g.jsx("button", {
+                                type: "button",
+                                disabled: !prevVid,
+                                onClick: () => switchVid(prevVid),
+                                style: {
+                                  minHeight: "34px",
+                                  padding: "0 12px",
+                                  borderRadius: "8px",
+                                  border: "1px solid rgba(255,255,255,0.18)",
+                                  background: prevVid ? "rgba(255,255,255,0.12)" : "rgba(255,255,255,0.04)",
+                                  color: prevVid ? "#F8FAFC" : "#64748B",
+                                  fontSize: "12px",
+                                  fontWeight: 800,
+                                  cursor: prevVid ? "pointer" : "default"
+                                },
+                                children: g.jsxs("span", {
+                                  style: { display: "inline-flex", alignItems: "center", gap: "5px" },
+                                  children: [
+                                    g.jsx("svg", { width: 13, height: 13, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 2.5, strokeLinecap: "round", strokeLinejoin: "round", children: g.jsx("polyline", { points: "15 18 9 12 15 6" }) }),
+                                    g.jsx("span", { children: "Bài trước" })
+                                  ]
+                                })
                               }),
-                              g.jsx("div", {
-                                className: "dvs-3subj-combo-grid",
-                                children: structuredSubUnits.map((unit) => {
-                                  const isSel = activeSubUnit && activeSubUnit.id === unit.id;
-                                  const meta = getShortSubjectMeta(unit);
-                                  return g.jsxs("button", {
-                                    type: "button",
-                                    className: `dvs-3subj-folder-btn ${isSel ? "active" : ""}`,
-                                    onClick: () => {
-                                      if (!isSel) {
-                                        flushAndSaveActiveVideoSession("switch-unit");
-                                        setSelectedSubUnitId(unit.id);
-                                        setActiveDriveFile(null);
-                                        setVideoFallbackIframe(false);
-                                        setChaptersExpanded(false);
-                                      }
-                                    },
-                                    children: [
-                                      g.jsxs("div", {
-                                        className: "dvs-3subj-top-row",
-                                        children: [
-                                          g.jsx("span", {
-                                            className: "dvs-3subj-ico",
-                                            children: g.jsx("svg", { width: 15, height: 15, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 2.2, strokeLinecap: "round", strokeLinejoin: "round", children: g.jsx("path", { d: "M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" }) })
-                                          }),
-                                          g.jsx("strong", { children: meta.label })
-                                        ]
-                                      }),
-                                      g.jsx("small", { children: meta.sub })
-                                    ]
-                                  }, unit.id);
+                              g.jsx("span", {
+                                style: { fontSize: "11.5px", fontWeight: 700, color: "#CBD5E1", textAlign: "center" },
+                                children: curIdx >= 0 ? `Bài ${curIdx + 1} / ${vidList.length}` : `${vidList.length} video trong mục`
+                              }),
+                              g.jsx("button", {
+                                type: "button",
+                                disabled: !nextVid,
+                                onClick: () => switchVid(nextVid),
+                                style: {
+                                  minHeight: "34px",
+                                  padding: "0 12px",
+                                  borderRadius: "8px",
+                                  border: "none",
+                                  background: nextVid ? "#FFA000" : "rgba(255,255,255,0.04)",
+                                  color: nextVid ? "#0F172A" : "#64748B",
+                                  fontSize: "12px",
+                                  fontWeight: 800,
+                                  cursor: nextVid ? "pointer" : "default"
+                                },
+                                children: g.jsxs("span", {
+                                  style: { display: "inline-flex", alignItems: "center", gap: "5px" },
+                                  children: [
+                                    g.jsx("span", { children: curIdx === -1 ? "Phát bài 1" : "Bài tiếp" }),
+                                    g.jsx("svg", { width: 13, height: 13, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 2.5, strokeLinecap: "round", strokeLinejoin: "round", children: g.jsx("polyline", { points: "9 18 15 12 9 6" }) })
+                                  ]
                                 })
                               })
                             ]
                           });
-                        }
+                        })()
+                      ]
+                    });
+                  })(),
 
-                        /* Với gói HSA, TSA, V-ACT hoặc Full 399K: giữ thanh chọn rút gọn gọn gàng */
-                        return g.jsxs("div", {
-                          className: "dvs-collapsible-box",
-                          children: [
-                            g.jsxs("button", {
-                              type: "button",
-                              className: `dvs-collapsible-trigger ${subUnitsExpanded ? "open" : ""}`,
-                              onClick: () => setSubUnitsExpanded(v => !v),
-                              children: [
-                                g.jsxs("span", {
-                                  className: "dvs-collapsible-left",
-                                  children: [
-                                    g.jsx("svg", { width: 15, height: 15, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 2.2, children: [g.jsx("polygon", { points: "12 2 2 7 12 12 22 7 12 2" }), g.jsx("polyline", { points: "2 17 12 22 22 17" }), g.jsx("polyline", { points: "2 12 12 17 22 12" })] }),
-                                    g.jsxs("span", {
-                                      className: "dvs-collapsible-title",
-                                      children: [
-                                        "Khóa đang mở: ",
-                                        g.jsx("strong", { children: (activeSubUnit?.title || activeCourse.title).replace(/^Luyện Thi\s+/i, "").trim() })
-                                      ]
-                                    })
-                                  ]
-                                }),
-                                g.jsxs("span", {
-                                  className: "dvs-collapsible-right-pill",
-                                  children: [
-                                    g.jsx("span", { children: subUnitsExpanded ? "Thu gọn" : `Đổi khóa (${structuredSubUnits.length})` }),
-                                    g.jsx("svg", { width: 13, height: 13, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 2.5, style: { transform: subUnitsExpanded ? "rotate(180deg)" : "none", transition: "transform 0.16s ease" }, children: g.jsx("polyline", { points: "6 9 12 15 18 9" }) })
-                                  ]
-                                })
-                              ]
-                            }),
-                            subUnitsExpanded && g.jsx("div", {
-                              className: "dvs-subunit-dropdown-grid",
-                              children: structuredSubUnits.map(unit => {
-                                const isSel = activeSubUnit && activeSubUnit.id === unit.id;
-                                const shortUnitTitle = unit.title.replace(/^Luyện Thi\s+/i, "").trim();
-                                return g.jsxs("button", {
-                                  type: "button",
-                                  className: `dvs-subunit-grid-btn ${isSel ? "active" : ""}`,
-                                  onClick: () => {
-                                    setSubUnitsExpanded(false);
-                                    if (!isSel) {
-                                      flushAndSaveActiveVideoSession("switch-unit");
-                                      setSelectedSubUnitId(unit.id);
-                                      setActiveDriveFile(null);
-                                      setVideoFallbackIframe(false);
-                                      setChaptersExpanded(false);
-                                    }
-                                  },
-                                  children: [
-                                    g.jsx("span", { children: shortUnitTitle }),
-                                    isSel && g.jsx("svg", { width: 13, height: 13, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 2.8, children: g.jsx("polyline", { points: "20 6 9 17 4 12" }) })
-                                  ]
-                                }, unit.id);
-                              })
-                            })
-                          ]
-                        });
-                      })(),
-
-                      /* Thanh đường dẫn thư mục gọn 1 dòng: Nút Quay lại bên trái + Tên mục đang mở bên phải */
-                      driveFolderStack.length > 1 && g.jsxs("div", {
-                        className: "dvs-drive-breadcrumbs dvs-compact-crumb-row",
-                        children: [
-                          g.jsxs("button", {
-                            type: "button",
-                            className: "dvs-crumb-up-btn",
-                            onClick: () => {
-                              const prevStack = driveFolderStack.slice(0, driveFolderStack.length - 1);
-                              const parentCrumb = prevStack[prevStack.length - 1];
-                              setChaptersExpanded(false);
-                              loadDriveFolderLevel(activeSubUnit?.id || activeCourse.id, parentCrumb.id, userEmail, prevStack);
-                            },
-                            children: [
-                              g.jsx("svg", { width: 14, height: 14, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 2.5, strokeLinecap: "round", strokeLinejoin: "round", children: g.jsx("polyline", { points: "15 18 9 12 15 6" }) }),
-                              g.jsx("span", { children: "Quay lại" })
-                            ]
-                          }),
-                          g.jsxs("div", {
-                            className: "dvs-crumb-current-label",
-                            title: driveFolderStack.map(x => x.name).join(" › "),
-                            children: [
-                              g.jsx("svg", { width: 14, height: 14, viewBox: "0 0 24 24", fill: "none", stroke: "#0D1677", strokeWidth: 2.2, style: { flexShrink: 0 }, children: g.jsx("path", { d: "M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" }) }),
-                              g.jsx("span", { children: driveFolderStack[driveFolderStack.length - 1]?.name || "" })
-                            ]
-                          })
-                        ]
-                      }),
-
-                      /* Danh sách Chuyên đề thu gọn & Bài giảng Video trực diện */
-                      g.jsx("div", {
-                        className: "dvs-clean-lessons-scroll",
-                        children: loadingUnitDrive
-                          ? g.jsx("div", {
-                              className: "dvs-lessons-empty-state",
-                              children: "Đang đồng bộ danh mục bài giảng từ Google Drive..."
-                            })
-                          : (() => {
-                              const folderItems = liveUnitDriveFiles.filter(x => getDriveItemKind(x) === "folder");
-                              const videoItems = liveUnitDriveFiles.filter(x => getDriveItemKind(x) === "video");
-                              const docItems = liveUnitDriveFiles.filter(x => {
-                                const k = getDriveItemKind(x);
-                                return k !== "folder" && k !== "video";
-                              });
-
-                              const renderItemRow = (item, kind, idx) => {
-                                const isSelected = Boolean(kind === "video" && activeDriveFile && activeDriveFile.id === item.id);
-                                const isWatched = Boolean(kind === "video" && watchedVideos[item.id] && !isSelected);
-                                const cleanName = String(item.name || item.title || "").trim();
-
-                                return g.jsxs("div", {
-                                  className: `dvs-clean-lesson-row dvs-kind-${kind} ${isSelected ? "selected" : ""}`,
-                                  onClick: () => {
-                                    if (kind === "folder") {
-                                      const nextStack = [...driveFolderStack, { id: item.id, name: cleanName }];
-                                      setChaptersExpanded(false);
-                                      loadDriveFolderLevel(activeSubUnit?.id || activeCourse.id, item.id, userEmail, nextStack);
-                                    } else if (kind === "video") {
-                                      markVideoWatched(item.id);
-                                      if (!activeDriveFile || activeDriveFile.id !== item.id) {
-                                        flushAndSaveActiveVideoSession("switch-video");
-                                        setVideoFallbackIframe(false);
-                                        manualRecPausedRef.current = false;
-                                        setActiveDriveFile(item);
-                                      }
-                                      try { playerCardRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" }); } catch {}
-                                    } else {
-                                      openDriveDocumentExternally(item, userEmail);
-                                    }
-                                  },
-                                  children: [
-                                    g.jsx("span", {
-                                      className: `dvs-item-icon-badge kind-${kind} ${isSelected ? "active" : ""}`,
-                                      children: kind === "folder"
-                                        ? g.jsx("svg", { width: 17, height: 17, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 2.1, strokeLinecap: "round", strokeLinejoin: "round", children: g.jsx("path", { d: "M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" }) })
-                                        : kind === "video"
-                                          ? g.jsx("svg", { width: 16, height: 16, viewBox: "0 0 24 24", fill: "currentColor", children: g.jsx("polygon", { points: "8 5 19 12 8 19 8 5" }) })
-                                          : g.jsxs("svg", { width: 16, height: 16, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 2.1, strokeLinecap: "round", strokeLinejoin: "round", children: [g.jsx("path", { d: "M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" }), g.jsx("polyline", { points: "14 2 14 8 20 8" })] })
-                                    }),
-                                    g.jsxs("div", {
-                                      className: "dvs-item-main-copy",
-                                      children: [
-                                        g.jsx("span", {
-                                          className: "dvs-item-title-txt",
-                                          title: cleanName,
-                                          children: cleanName
-                                        }),
-                                        g.jsxs("div", {
-                                          className: "dvs-item-submeta-row",
-                                          children: [
-                                            g.jsx("span", {
-                                              className: `dvs-item-type-tag kind-${kind}`,
-                                              children: kind === "folder" ? "Chuyên đề chương" : (kind === "video" ? "Bài giảng video" : "Tài liệu PDF")
-                                            }),
-                                            isWatched && g.jsxs("span", {
-                                              className: "dvs-item-state-pill watched",
-                                              children: [
-                                                g.jsx("svg", { width: 11, height: 11, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 2.8, strokeLinecap: "round", strokeLinejoin: "round", children: g.jsx("polyline", { points: "20 6 9 17 4 12" }) }),
-                                                g.jsx("span", { children: "Đã học" })
-                                              ]
-                                            }),
-                                            isSelected && g.jsxs("span", {
-                                              className: "dvs-item-state-pill playing",
-                                              children: [
-                                                g.jsxs("svg", { width: 11, height: 11, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 2.6, strokeLinecap: "round", children: [g.jsx("line", { x1: 6, y1: 18, x2: 6, y2: 10 }), g.jsx("line", { x1: 12, y1: 18, x2: 12, y2: 5 }), g.jsx("line", { x1: 18, y1: 18, x2: 18, y2: 12 })] }),
-                                                g.jsx("span", { children: "Đang phát" })
-                                              ]
-                                            })
-                                          ]
-                                        })
-                                      ]
-                                    }),
-                                    g.jsxs("span", {
-                                      className: `dvs-item-action-pill kind-${kind} ${isSelected ? "active" : ""}`,
-                                      children: [
-                                        g.jsx("span", {
-                                          children: kind === "folder" ? "Mở" : (kind === "video" ? (isSelected ? "Đang học" : "Học") : "Xem")
-                                        }),
-                                        g.jsx("svg", { width: 12, height: 12, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 2.4, strokeLinecap: "round", strokeLinejoin: "round", children: g.jsx("polyline", { points: "9 18 15 12 9 6" }) })
-                                      ]
-                                    })
-                                  ]
-                                }, item.id || idx);
-                              };
-
-                              if (mobileClassroomTab === "docs") {
-                                return g.jsxs("div", {
-                                  className: "dvs-lessons-tab-stack",
-                                  children: [
-                                    docItems.length > 0
-                                      ? g.jsxs("div", {
-                                          className: "dvs-curriculum-group dvs-group-document",
-                                          children: [
-                                            g.jsxs("div", {
-                                              className: "dvs-curriculum-group-header",
-                                              children: [
-                                                g.jsx("span", { className: "dvs-curriculum-group-title", children: "TÀI LIỆU & ĐỀ THI PDF" }),
-                                                g.jsx("span", { className: "dvs-curriculum-group-count", children: `${docItems.length} file` })
-                                              ]
-                                            }),
-                                            g.jsx("div", {
-                                              className: "dvs-curriculum-group-list",
-                                              children: docItems.map((it, idx) => renderItemRow(it, "document", idx))
-                                            })
-                                          ]
-                                        })
-                                      : g.jsx("div", {
-                                          className: "dvs-lessons-empty-state",
-                                          children: folderItems.length > 0
-                                            ? "Mục gốc chưa có file PDF lẻ. Bấm mở Chuyên đề bên dưới để lấy tài liệu PDF của từng chương."
-                                            : "Mục này chưa có tài liệu PDF đính kèm."
-                                        }),
-                                    folderItems.length > 0 && g.jsxs("div", {
-                                      className: "dvs-collapsible-box",
-                                      children: [
-                                        g.jsxs("button", {
-                                          type: "button",
-                                          className: `dvs-collapsible-trigger chapters-toggle ${chaptersExpanded ? "open" : ""}`,
-                                          onClick: () => setChaptersExpanded(v => !v),
-                                          children: [
-                                            g.jsxs("span", {
-                                              className: "dvs-collapsible-left",
-                                              children: [
-                                                g.jsx("svg", { width: 16, height: 16, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 2.2, children: g.jsx("path", { d: "M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" }) }),
-                                                g.jsx("span", { className: "dvs-collapsible-title", children: `Chuyên đề & Chương học (${folderItems.length})` })
-                                              ]
-                                            }),
-                                            g.jsxs("span", {
-                                              className: "dvs-collapsible-right-pill",
-                                              children: [
-                                                g.jsx("span", { children: chaptersExpanded ? "Thu gọn" : "Mở xem" }),
-                                                g.jsx("svg", { width: 13, height: 13, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 2.5, style: { transform: chaptersExpanded ? "rotate(180deg)" : "none", transition: "transform 0.16s ease" }, children: g.jsx("polyline", { points: "6 9 12 15 18 9" }) })
-                                              ]
-                                            })
-                                          ]
-                                        }),
-                                        chaptersExpanded && g.jsx("div", {
-                                          className: "dvs-curriculum-group-list",
-                                          style: { marginTop: "8px" },
-                                          children: folderItems.map((it, idx) => renderItemRow(it, "folder", idx))
-                                        })
-                                      ]
-                                    })
-                                  ]
-                                });
-                              }
-
-                              if (!videoItems.length && !folderItems.length) {
-                                return g.jsx("div", {
-                                  className: "dvs-lessons-empty-state",
-                                  children: "Thư mục này chưa có bài giảng video. Hãy bấm Quay lại hoặc chọn sang môn học khác."
-                                });
-                              }
-
-                              const onlyFoldersHere = videoItems.length === 0 && folderItems.length > 0;
-                              const showChaptersList = onlyFoldersHere || chaptersExpanded;
-
-                              return g.jsxs("div", {
-                                className: "dvs-lessons-tab-stack",
-                                children: [
-                                  /* 1. Khi đã có video trong mục -> thu gọn Chuyên đề thành 1 thanh gọn; khi mục gốc chỉ có Chuyên đề -> mở sẵn danh sách để học viên bấm chọn luôn không mất thêm 1 bước */
-                                  folderItems.length > 0 && (
-                                    onlyFoldersHere
-                                      ? g.jsxs("div", {
-                                          className: "dvs-curriculum-group dvs-group-folder",
-                                          children: [
-                                            g.jsxs("div", {
-                                              className: "dvs-curriculum-group-header",
-                                              children: [
-                                                g.jsx("span", { className: "dvs-curriculum-group-title", children: "CHỌN CHUYÊN ĐỀ / LỘ TRÌNH HỌC" }),
-                                                g.jsx("span", { className: "dvs-curriculum-group-count", children: `${folderItems.length} mục` })
-                                              ]
-                                            }),
-                                            g.jsx("div", {
-                                              className: "dvs-curriculum-group-list",
-                                              children: folderItems.map((it, idx) => renderItemRow(it, "folder", idx))
-                                            })
-                                          ]
-                                        })
-                                      : g.jsxs("div", {
-                                          className: "dvs-collapsible-box",
-                                          children: [
-                                            g.jsxs("button", {
-                                              type: "button",
-                                              className: `dvs-collapsible-trigger chapters-toggle ${showChaptersList ? "open" : ""}`,
-                                              onClick: () => setChaptersExpanded(v => !v),
-                                              children: [
-                                                g.jsxs("span", {
-                                                  className: "dvs-collapsible-left",
-                                                  children: [
-                                                    g.jsx("svg", { width: 16, height: 16, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 2.2, children: g.jsx("path", { d: "M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" }) }),
-                                                    g.jsxs("span", {
-                                                      className: "dvs-collapsible-title",
-                                                      children: [
-                                                        "Chuyên đề con khác ",
-                                                        g.jsx("strong", { children: `(${folderItems.length} mục)` })
-                                                      ]
-                                                    })
-                                                  ]
-                                                }),
-                                                g.jsxs("span", {
-                                                  className: "dvs-collapsible-right-pill",
-                                                  children: [
-                                                    g.jsx("span", { children: showChaptersList ? "Thu gọn" : "Mở xem" }),
-                                                    g.jsx("svg", { width: 13, height: 13, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 2.5, style: { transform: showChaptersList ? "rotate(180deg)" : "none", transition: "transform 0.16s ease" }, children: g.jsx("polyline", { points: "6 9 12 15 18 9" }) })
-                                                  ]
-                                                })
-                                              ]
-                                            }),
-                                            showChaptersList && g.jsx("div", {
-                                              className: "dvs-curriculum-group-list",
-                                              style: { marginTop: "8px" },
-                                              children: folderItems.map((it, idx) => renderItemRow(it, "folder", idx))
-                                            })
-                                          ]
-                                        })
-                                  ),
-
-                                  /* 2. Danh sách Bài giảng Video hiện trực diện ngay khi mở vào chuyên đề có video */
-                                  videoItems.length > 0 && g.jsxs("div", {
-                                    className: "dvs-curriculum-group dvs-group-video",
-                                    children: [
-                                      g.jsxs("div", {
-                                        className: "dvs-curriculum-group-header",
-                                        children: [
-                                          g.jsx("span", { className: "dvs-curriculum-group-title", children: "DANH SÁCH BÀI GIẢNG VIDEO" }),
-                                          g.jsx("span", { className: "dvs-curriculum-group-count", children: `${videoItems.length} bài` })
-                                        ]
-                                      }),
-                                      g.jsx("div", {
-                                        className: "dvs-curriculum-group-list",
-                                        children: videoItems.map((it, idx) => renderItemRow(it, "video", idx))
-                                      })
-                                    ]
-                                  })
-                                ]
-                              });
-                            })()
-                      })
-                    ]
-                  }),
-
-                  /* 2B. PANEL GHI CHÚ BÀI HỌC (THAY ĐỔI TRỰC TIẾP NGAY DƯỚI VIDEO — ĐÃ LOẠI BỎ HỎI AI) */
-                  mobileClassroomTab === "notes" && g.jsxs("section", {
+                  /* 2. SỔ TAY GHI CHÚ BÀI HỌC (MÁY TÍNH: HIỆN LUÔN DƯỚI KHUNG VIDEO | MOBILE: CHỈ HIỆN KHI BẤM TAB GHI CHÚ) */
+                  g.jsxs("section", {
                     className: "glass-card strong dvs-inline-notes-panel",
                     children: [
                       g.jsxs("div", {
@@ -7857,7 +7547,7 @@ function fue({model:t, setPage:e}) {
 
                       g.jsx("textarea", {
                         className: "dvs-inline-note-textarea",
-                        rows: 6,
+                        rows: 5,
                         placeholder: "Gõ nhanh công thức, ý trọng tâm hoặc lưu ý của bài giảng này... (Tự động lưu theo từng bài)",
                         value: currentUserNoteText,
                         onChange: (ev) => {
@@ -7924,6 +7614,509 @@ function fue({model:t, setPage:e}) {
                             }, item.id)
                           )
                         ]
+                      })
+                    ]
+                  })
+                ]
+              }),
+
+              /* CỘT PHẢI (MÁY TÍNH) / PHẦN DƯỚI (MOBILE): CHUYỂN TAB + CHỌN 3 MÔN COMBO + DANH SÁCH CHƯƠNG, VIDEO & PDF */
+              g.jsxs("div", {
+                className: "dvs-classroom-right-col",
+                children: [
+                  /* THANH CHUYỂN TAB BÀI GIẢNG · TÀI LIỆU PDF · (GHI CHÚ TRÊN MOBILE) */
+                  g.jsx("nav", {
+                    className: "dvs-classroom-tabs-bar",
+                    "aria-label": "Chế độ xem phòng học",
+                    children: [
+                      {
+                        id: "lessons",
+                        label: "Bài giảng",
+                        count: videoCount > 0 ? videoCount : folderCount,
+                        svg: g.jsxs("svg", { width: 15, height: 15, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 2.2, strokeLinecap: "round", strokeLinejoin: "round", children: [g.jsx("rect", { x: 2, y: 4, width: 20, height: 16, rx: 3 }), g.jsx("polygon", { points: "10 9 15 12 10 15 10 9", fill: "currentColor", stroke: "none" })] })
+                      },
+                      {
+                        id: "docs",
+                        label: "Tài liệu PDF",
+                        count: docCount,
+                        svg: g.jsxs("svg", { width: 15, height: 15, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 2.2, strokeLinecap: "round", strokeLinejoin: "round", children: [g.jsx("path", { d: "M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" }), g.jsx("polyline", { points: "14 2 14 8 20 8" }), g.jsx("line", { x1: 8, y1: 13, x2: 16, y2: 13 }), g.jsx("line", { x1: 8, y1: 17, x2: 13, y2: 17 })] })
+                      },
+                      {
+                        id: "notes",
+                        label: "Ghi chú",
+                        count: null,
+                        svg: g.jsxs("svg", { width: 15, height: 15, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 2.2, strokeLinecap: "round", strokeLinejoin: "round", children: [g.jsx("path", { d: "M12 20h9" }), g.jsx("path", { d: "M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" })] })
+                      }
+                    ].map(tab => {
+                      const isTabActive = mobileClassroomTab === tab.id;
+                      return g.jsxs("button", {
+                        type: "button",
+                        "data-tab": tab.id,
+                        className: `dvs-classroom-tab-btn ${isTabActive ? "active" : ""}`,
+                        onClick: () => setMobileClassroomTab(tab.id),
+                        children: [
+                          tab.svg,
+                          g.jsx("span", { children: tab.label }),
+                          tab.count !== null && g.jsx("small", { className: "dvs-classroom-tab-badge", children: tab.count })
+                        ]
+                      }, tab.id);
+                    })
+                  }),
+
+                  /* PANEL DANH SÁCH CHƯƠNG, VIDEO & TÀI LIỆU PDF GOOGLE DRIVE */
+                  g.jsxs("section", {
+                    className: "glass-card strong dvs-clean-lessons-list-card",
+                    children: [
+                      (() => {
+                        if (structuredSubUnits.length <= 1) return null;
+                        const isExamCombo = /hsa|tsa|vact|v-act/i.test(String(activeCourse.id || ""));
+                        const isThreeSubjectCombo = structuredSubUnits.length === 3 && !isExamCombo;
+
+                        const getShortSubjectMeta = (u) => {
+                          const raw = String(u.title || "");
+                          const cleanSub = (r) => r.replace(/^.*?(Thầy|Cô|Anh|Tổ)\s+/i, "$1 ").replace(/\s*\(.*?\)/g, "").trim();
+                          if (/toán/i.test(raw)) return { label: "Môn Toán", sub: cleanSub(raw) };
+                          if (/vật lý|lý/i.test(raw)) return { label: "Môn Vật Lý", sub: cleanSub(raw) };
+                          if (/hóa/i.test(raw)) return { label: "Môn Hóa Học", sub: cleanSub(raw) };
+                          if (/sinh/i.test(raw)) return { label: "Môn Sinh Học", sub: cleanSub(raw) };
+                          if (/văn/i.test(raw)) return { label: "Môn Ngữ Văn", sub: cleanSub(raw) };
+                          if (/anh/i.test(raw)) return { label: "Môn Tiếng Anh", sub: cleanSub(raw) };
+                          if (/sử/i.test(raw)) return { label: "Môn Lịch Sử", sub: cleanSub(raw) };
+                          if (/địa/i.test(raw)) return { label: "Môn Địa Lý", sub: cleanSub(raw) };
+                          return { label: raw.replace(/^Luyện Thi\s+/i, "").trim(), sub: u.instructor || "" };
+                        };
+
+                        if (isThreeSubjectCombo) {
+                          return g.jsxs("div", {
+                            className: "dvs-3subj-combo-wrap",
+                            children: [
+                              g.jsx("div", {
+                                className: "dvs-section-micro-label",
+                                children: "THƯ MỤC 3 MÔN CHÍNH TRONG COMBO"
+                              }),
+                              g.jsx("div", {
+                                className: "dvs-3subj-combo-grid",
+                                children: structuredSubUnits.map((unit) => {
+                                  const isSel = activeSubUnit && activeSubUnit.id === unit.id;
+                                  const meta = getShortSubjectMeta(unit);
+                                  return g.jsxs("button", {
+                                    type: "button",
+                                    className: `dvs-3subj-folder-btn ${isSel ? "active" : ""}`,
+                                    onClick: () => {
+                                      if (!isSel) {
+                                        flushAndSaveActiveVideoSession("switch-unit");
+                                        setSelectedSubUnitId(unit.id);
+                                        setActiveDriveFile(null);
+                                        setVideoFallbackIframe(false);
+                                        setChaptersExpanded(false);
+                                      }
+                                    },
+                                    children: [
+                                      g.jsxs("div", {
+                                        className: "dvs-3subj-top-row",
+                                        children: [
+                                          g.jsx("span", {
+                                            className: "dvs-3subj-ico",
+                                            children: g.jsx("svg", { width: 15, height: 15, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 2.2, strokeLinecap: "round", strokeLinejoin: "round", children: g.jsx("path", { d: "M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" }) })
+                                          }),
+                                          g.jsx("strong", { children: meta.label })
+                                        ]
+                                      }),
+                                      g.jsx("small", { children: meta.sub })
+                                    ]
+                                  }, unit.id);
+                                })
+                              })
+                            ]
+                          });
+                        }
+
+                        return g.jsxs("div", {
+                          className: "dvs-collapsible-box",
+                          children: [
+                            g.jsxs("button", {
+                              type: "button",
+                              className: `dvs-collapsible-trigger ${subUnitsExpanded ? "open" : ""}`,
+                              onClick: () => setSubUnitsExpanded(v => !v),
+                              children: [
+                                g.jsxs("span", {
+                                  className: "dvs-collapsible-left",
+                                  children: [
+                                    g.jsx("svg", { width: 15, height: 15, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 2.2, children: [g.jsx("polygon", { points: "12 2 2 7 12 12 22 7 12 2" }), g.jsx("polyline", { points: "2 17 12 22 22 17" }), g.jsx("polyline", { points: "2 12 12 17 22 12" })] }),
+                                    g.jsxs("span", {
+                                      className: "dvs-collapsible-title",
+                                      children: [
+                                        "Khóa đang mở: ",
+                                        g.jsx("strong", { children: (activeSubUnit?.title || activeCourse.title).replace(/^Luyện Thi\s+/i, "").trim() })
+                                      ]
+                                    })
+                                  ]
+                                }),
+                                g.jsxs("span", {
+                                  className: "dvs-collapsible-right-pill",
+                                  children: [
+                                    g.jsx("span", { children: subUnitsExpanded ? "Thu gọn" : `Đổi khóa (${structuredSubUnits.length})` }),
+                                    g.jsx("svg", { width: 13, height: 13, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 2.5, style: { transform: subUnitsExpanded ? "rotate(180deg)" : "none", transition: "transform 0.16s ease" }, children: g.jsx("polyline", { points: "6 9 12 15 18 9" }) })
+                                  ]
+                                })
+                              ]
+                            }),
+                            subUnitsExpanded && g.jsx("div", {
+                              className: "dvs-subunit-dropdown-grid",
+                              children: structuredSubUnits.map(unit => {
+                                const isSel = activeSubUnit && activeSubUnit.id === unit.id;
+                                const shortUnitTitle = unit.title.replace(/^Luyện Thi\s+/i, "").trim();
+                                return g.jsxs("button", {
+                                  type: "button",
+                                  className: `dvs-subunit-grid-btn ${isSel ? "active" : ""}`,
+                                  onClick: () => {
+                                    setSubUnitsExpanded(false);
+                                    if (!isSel) {
+                                      flushAndSaveActiveVideoSession("switch-unit");
+                                      setSelectedSubUnitId(unit.id);
+                                      setActiveDriveFile(null);
+                                      setVideoFallbackIframe(false);
+                                      setChaptersExpanded(false);
+                                    }
+                                  },
+                                  children: [
+                                    g.jsx("span", { children: shortUnitTitle }),
+                                    isSel && g.jsx("svg", { width: 13, height: 13, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 2.8, children: g.jsx("polyline", { points: "20 6 9 17 4 12" }) })
+                                  ]
+                                }, unit.id);
+                              })
+                            })
+                          ]
+                        });
+                      })(),
+
+                      driveFolderStack.length > 1 && g.jsxs("div", {
+                        className: "dvs-drive-breadcrumbs dvs-compact-crumb-row",
+                        children: [
+                          g.jsxs("button", {
+                            type: "button",
+                            className: "dvs-crumb-up-btn",
+                            onClick: () => {
+                              const prevStack = driveFolderStack.slice(0, driveFolderStack.length - 1);
+                              const parentCrumb = prevStack[prevStack.length - 1];
+                              setChaptersExpanded(false);
+                              loadDriveFolderLevel(activeSubUnit?.id || activeCourse.id, parentCrumb.id, userEmail, prevStack);
+                            },
+                            children: [
+                              g.jsx("svg", { width: 14, height: 14, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 2.5, strokeLinecap: "round", strokeLinejoin: "round", children: g.jsx("polyline", { points: "15 18 9 12 15 6" }) }),
+                              g.jsx("span", { children: "Quay lại" })
+                            ]
+                          }),
+                          g.jsxs("div", {
+                            className: "dvs-crumb-current-label",
+                            title: driveFolderStack.map(x => x.name).join(" › "),
+                            children: [
+                              g.jsx("svg", { width: 14, height: 14, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 2.2, style: { flexShrink: 0, color: "var(--accent)" }, children: g.jsx("path", { d: "M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" }) }),
+                              g.jsx("span", { children: driveFolderStack[driveFolderStack.length - 1]?.name || "" })
+                            ]
+                          })
+                        ]
+                      }),
+
+                      g.jsx("div", {
+                        className: "dvs-clean-lessons-scroll",
+                        children: loadingUnitDrive
+                          ? g.jsx("div", {
+                              className: "dvs-lessons-empty-state",
+                              children: "Đang đồng bộ danh mục bài giảng & tài liệu từ Google Drive..."
+                            })
+                          : (() => {
+                              const folderItems = liveUnitDriveFiles.filter(x => getDriveItemKind(x) === "folder");
+                              const videoItems = liveUnitDriveFiles.filter(x => getDriveItemKind(x) === "video");
+                              const docItems = liveUnitDriveFiles.filter(x => {
+                                const k = getDriveItemKind(x);
+                                return k !== "folder" && k !== "video";
+                              });
+
+                              const renderItemRow = (item, kind, idx) => {
+                                const isSelected = Boolean(kind !== "folder" && activeDriveFile && activeDriveFile.id === item.id);
+                                const isWatched = Boolean(kind === "video" && watchedVideos[item.id] && !isSelected);
+                                const cleanName = String(item.name || item.title || "").trim();
+                                const itemExtUrl = folderUrlWithAuth(item.url || `https://drive.google.com/file/d/${item.id}/view`, userEmail);
+
+                                return g.jsxs("div", {
+                                  className: `dvs-clean-lesson-row dvs-kind-${kind} ${isSelected ? "selected" : ""}`,
+                                  onClick: () => {
+                                    if (kind === "folder") {
+                                      const nextStack = [...driveFolderStack, { id: item.id, name: cleanName }];
+                                      setChaptersExpanded(false);
+                                      loadDriveFolderLevel(activeSubUnit?.id || activeCourse.id, item.id, userEmail, nextStack);
+                                    } else if (kind === "video") {
+                                      markVideoWatched(item.id);
+                                      if (!activeDriveFile || activeDriveFile.id !== item.id) {
+                                        flushAndSaveActiveVideoSession("switch-video");
+                                        setVideoFallbackIframe(false);
+                                        manualRecPausedRef.current = false;
+                                        setActiveDriveFile(item);
+                                      }
+                                      try { playerCardRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" }); } catch {}
+                                    } else {
+                                      flushAndSaveActiveVideoSession("switch-doc");
+                                      setVideoFallbackIframe(false);
+                                      setActiveDriveFile(item);
+                                      showBanner(`Đang trình chiếu "${cleanName}" ngay trên khung xem.`);
+                                      try { playerCardRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" }); } catch {}
+                                    }
+                                  },
+                                  children: [
+                                    g.jsx("span", {
+                                      className: `dvs-item-icon-badge kind-${kind} ${isSelected ? "active" : ""}`,
+                                      children: kind === "folder"
+                                        ? g.jsx("svg", { width: 17, height: 17, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 2.1, strokeLinecap: "round", strokeLinejoin: "round", children: g.jsx("path", { d: "M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" }) })
+                                        : kind === "video"
+                                          ? g.jsx("svg", { width: 16, height: 16, viewBox: "0 0 24 24", fill: "currentColor", children: g.jsx("polygon", { points: "8 5 19 12 8 19 8 5" }) })
+                                          : g.jsxs("svg", { width: 16, height: 16, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 2.1, strokeLinecap: "round", strokeLinejoin: "round", children: [g.jsx("path", { d: "M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" }), g.jsx("polyline", { points: "14 2 14 8 20 8" })] })
+                                    }),
+                                    g.jsxs("div", {
+                                      className: "dvs-item-main-copy",
+                                      children: [
+                                        g.jsx("span", {
+                                          className: "dvs-item-title-txt",
+                                          title: cleanName,
+                                          children: cleanName
+                                        }),
+                                        g.jsxs("div", {
+                                          className: "dvs-item-submeta-row",
+                                          children: [
+                                            g.jsx("span", {
+                                              className: `dvs-item-type-tag kind-${kind}`,
+                                              children: kind === "folder" ? "Chuyên đề chương" : (kind === "video" ? "Bài giảng video" : "Tài liệu / Đề thi")
+                                            }),
+                                            isWatched && g.jsxs("span", {
+                                              className: "dvs-item-state-pill watched",
+                                              children: [
+                                                g.jsx("svg", { width: 11, height: 11, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 2.8, strokeLinecap: "round", strokeLinejoin: "round", children: g.jsx("polyline", { points: "20 6 9 17 4 12" }) }),
+                                                g.jsx("span", { children: "Đã học" })
+                                              ]
+                                            }),
+                                            isSelected && g.jsxs("span", {
+                                              className: "dvs-item-state-pill playing",
+                                              children: [
+                                                g.jsxs("svg", { width: 11, height: 11, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 2.6, strokeLinecap: "round", children: [g.jsx("line", { x1: 6, y1: 18, x2: 6, y2: 10 }), g.jsx("line", { x1: 12, y1: 18, x2: 12, y2: 5 }), g.jsx("line", { x1: 18, y1: 18, x2: 18, y2: 12 })] }),
+                                                g.jsx("span", { children: kind === "video" ? "Đang phát" : "Đang xem" })
+                                              ]
+                                            })
+                                          ]
+                                        })
+                                      ]
+                                    }),
+                                    g.jsxs("div", {
+                                      style: { display: "inline-flex", alignItems: "center", gap: "6px", flexShrink: 0 },
+                                      children: [
+                                        kind !== "folder" && g.jsx("a", {
+                                          href: itemExtUrl,
+                                          target: "_blank",
+                                          rel: "noopener noreferrer",
+                                          className: "dvs-row-ext-link",
+                                          title: "Mở file gốc trên Google Drive",
+                                          onClick: ev => ev.stopPropagation(),
+                                          children: g.jsxs("svg", { width: 13, height: 13, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 2.2, strokeLinecap: "round", strokeLinejoin: "round", children: [g.jsx("path", { d: "M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" }), g.jsx("polyline", { points: "15 3 21 3 21 9" }), g.jsx("line", { x1: 10, y1: 14, x2: 21, y2: 3 })] })
+                                        }),
+                                        g.jsxs("span", {
+                                          className: `dvs-item-action-pill kind-${kind} ${isSelected ? "active" : ""}`,
+                                          children: [
+                                            g.jsx("span", {
+                                              children: kind === "folder" ? "Mở" : (kind === "video" ? (isSelected ? "Đang phát" : "Phát") : (isSelected ? "Đang xem" : "Xem"))
+                                            }),
+                                            g.jsx("svg", { width: 12, height: 12, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 2.4, strokeLinecap: "round", strokeLinejoin: "round", children: g.jsx("polyline", { points: "9 18 15 12 9 6" }) })
+                                          ]
+                                        })
+                                      ]
+                                    })
+                                  ]
+                                }, item.id || idx);
+                              };
+
+                              if (mobileClassroomTab === "docs") {
+                                const onlyFoldersDocs = docItems.length === 0 && folderItems.length > 0;
+                                return g.jsxs("div", {
+                                  className: "dvs-lessons-tab-stack",
+                                  children: [
+                                    docItems.length > 0 && g.jsxs("div", {
+                                      className: "dvs-curriculum-group dvs-group-document",
+                                      children: [
+                                        g.jsxs("div", {
+                                          className: "dvs-curriculum-group-header",
+                                          children: [
+                                            g.jsx("span", { className: "dvs-curriculum-group-title", children: "TÀI LIỆU & ĐỀ THI TRONG MỤC NÀY" }),
+                                            g.jsx("span", { className: "dvs-curriculum-group-count", children: `${docItems.length} file` })
+                                          ]
+                                        }),
+                                        g.jsx("div", {
+                                          className: "dvs-curriculum-group-list",
+                                          children: docItems.map((it, idx) => renderItemRow(it, "document", idx))
+                                        })
+                                      ]
+                                    }),
+                                    folderItems.length > 0 && (
+                                      onlyFoldersDocs
+                                        ? g.jsxs("div", {
+                                            className: "dvs-curriculum-group dvs-group-folder",
+                                            children: [
+                                              g.jsxs("div", {
+                                                className: "dvs-curriculum-group-header",
+                                                children: [
+                                                  g.jsx("span", { className: "dvs-curriculum-group-title", children: "CHỌN CHUYÊN ĐỀ ĐỂ MỞ FILE PDF & ĐỀ THI" }),
+                                                  g.jsx("span", { className: "dvs-curriculum-group-count", children: `${folderItems.length} mục` })
+                                                ]
+                                              }),
+                                              g.jsx("div", {
+                                                className: "dvs-curriculum-group-list",
+                                                children: folderItems.map((it, idx) => renderItemRow(it, "folder", idx))
+                                              })
+                                            ]
+                                          })
+                                        : g.jsxs("div", {
+                                            className: "dvs-collapsible-box",
+                                            children: [
+                                              g.jsxs("button", {
+                                                type: "button",
+                                                className: `dvs-collapsible-trigger chapters-toggle ${chaptersExpanded ? "open" : ""}`,
+                                                onClick: () => setChaptersExpanded(v => !v),
+                                                children: [
+                                                  g.jsxs("span", {
+                                                    className: "dvs-collapsible-left",
+                                                    children: [
+                                                      g.jsx("svg", { width: 16, height: 16, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 2.2, children: g.jsx("path", { d: "M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" }) }),
+                                                      g.jsx("span", { className: "dvs-collapsible-title", children: `Chuyên đề & Chương học (${folderItems.length})` })
+                                                    ]
+                                                  }),
+                                                  g.jsxs("span", {
+                                                    className: "dvs-collapsible-right-pill",
+                                                    children: [
+                                                      g.jsx("span", { children: chaptersExpanded ? "Thu gọn" : "Mở xem" }),
+                                                      g.jsx("svg", { width: 13, height: 13, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 2.5, style: { transform: chaptersExpanded ? "rotate(180deg)" : "none", transition: "transform 0.16s ease" }, children: g.jsx("polyline", { points: "6 9 12 15 18 9" }) })
+                                                    ]
+                                                  })
+                                                ]
+                                              }),
+                                              chaptersExpanded && g.jsx("div", {
+                                                className: "dvs-curriculum-group-list",
+                                                style: { marginTop: "8px" },
+                                                children: folderItems.map((it, idx) => renderItemRow(it, "folder", idx))
+                                              })
+                                            ]
+                                          })
+                                    ),
+                                    docItems.length === 0 && folderItems.length === 0 && g.jsx("div", {
+                                      className: "dvs-lessons-empty-state",
+                                      children: "Mục này chưa có tài liệu PDF đính kèm. Hãy bấm Quay lại để mở chuyên đề khác."
+                                    })
+                                  ]
+                                });
+                              }
+
+                              if (!videoItems.length && !folderItems.length && !docItems.length) {
+                                return g.jsx("div", {
+                                  className: "dvs-lessons-empty-state",
+                                  children: "Thư mục này chưa có bài giảng video. Hãy bấm Quay lại hoặc chọn sang môn học khác."
+                                });
+                              }
+
+                              const onlyFoldersHere = videoItems.length === 0 && folderItems.length > 0;
+                              const showChaptersList = onlyFoldersHere || chaptersExpanded;
+
+                              return g.jsxs("div", {
+                                className: "dvs-lessons-tab-stack",
+                                children: [
+                                  folderItems.length > 0 && (
+                                    onlyFoldersHere
+                                      ? g.jsxs("div", {
+                                          className: "dvs-curriculum-group dvs-group-folder",
+                                          children: [
+                                            g.jsxs("div", {
+                                              className: "dvs-curriculum-group-header",
+                                              children: [
+                                                g.jsx("span", { className: "dvs-curriculum-group-title", children: "CHỌN CHUYÊN ĐỀ / LỘ TRÌNH HỌC" }),
+                                                g.jsx("span", { className: "dvs-curriculum-group-count", children: `${folderItems.length} mục` })
+                                              ]
+                                            }),
+                                            g.jsx("div", {
+                                              className: "dvs-curriculum-group-list",
+                                              children: folderItems.map((it, idx) => renderItemRow(it, "folder", idx))
+                                            })
+                                          ]
+                                        })
+                                      : g.jsxs("div", {
+                                          className: "dvs-collapsible-box",
+                                          children: [
+                                            g.jsxs("button", {
+                                              type: "button",
+                                              className: `dvs-collapsible-trigger chapters-toggle ${showChaptersList ? "open" : ""}`,
+                                              onClick: () => setChaptersExpanded(v => !v),
+                                              children: [
+                                                g.jsxs("span", {
+                                                  className: "dvs-collapsible-left",
+                                                  children: [
+                                                    g.jsx("svg", { width: 16, height: 16, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 2.2, children: g.jsx("path", { d: "M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" }) }),
+                                                    g.jsxs("span", {
+                                                      className: "dvs-collapsible-title",
+                                                      children: [
+                                                        "Chuyên đề con khác ",
+                                                        g.jsx("strong", { children: `(${folderItems.length} mục)` })
+                                                      ]
+                                                    })
+                                                  ]
+                                                }),
+                                                g.jsxs("span", {
+                                                  className: "dvs-collapsible-right-pill",
+                                                  children: [
+                                                    g.jsx("span", { children: showChaptersList ? "Thu gọn" : "Mở xem" }),
+                                                    g.jsx("svg", { width: 13, height: 13, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 2.5, style: { transform: showChaptersList ? "rotate(180deg)" : "none", transition: "transform 0.16s ease" }, children: g.jsx("polyline", { points: "6 9 12 15 18 9" }) })
+                                                  ]
+                                                })
+                                              ]
+                                            }),
+                                            showChaptersList && g.jsx("div", {
+                                              className: "dvs-curriculum-group-list",
+                                              style: { marginTop: "8px" },
+                                              children: folderItems.map((it, idx) => renderItemRow(it, "folder", idx))
+                                            })
+                                          ]
+                                        })
+                                  ),
+
+                                  videoItems.length > 0 && g.jsxs("div", {
+                                    className: "dvs-curriculum-group dvs-group-video",
+                                    children: [
+                                      g.jsxs("div", {
+                                        className: "dvs-curriculum-group-header",
+                                        children: [
+                                          g.jsx("span", { className: "dvs-curriculum-group-title", children: "DANH SÁCH BÀI GIẢNG VIDEO" }),
+                                          g.jsx("span", { className: "dvs-curriculum-group-count", children: `${videoItems.length} bài` })
+                                        ]
+                                      }),
+                                      g.jsx("div", {
+                                        className: "dvs-curriculum-group-list",
+                                        children: videoItems.map((it, idx) => renderItemRow(it, "video", idx))
+                                      })
+                                    ]
+                                  }),
+
+                                  docItems.length > 0 && g.jsxs("div", {
+                                    className: "dvs-curriculum-group dvs-group-document",
+                                    children: [
+                                      g.jsxs("div", {
+                                        className: "dvs-curriculum-group-header",
+                                        children: [
+                                          g.jsx("span", { className: "dvs-curriculum-group-title", children: "TÀI LIỆU & ĐỀ THI KÈM THEO" }),
+                                          g.jsx("span", { className: "dvs-curriculum-group-count", children: `${docItems.length} file` })
+                                        ]
+                                      }),
+                                      g.jsx("div", {
+                                        className: "dvs-curriculum-group-list",
+                                        children: docItems.map((it, idx) => renderItemRow(it, "document", idx))
+                                      })
+                                    ]
+                                  })
+                                ]
+                              });
+                            })()
                       })
                     ]
                   })
@@ -7998,7 +8191,7 @@ function fue({model:t, setPage:e}) {
                         strokeWidth: 2.2,
                         strokeLinecap: "round",
                         strokeLinejoin: "round",
-                        style: { flexShrink: 0, color: "#0D1677" },
+                        style: { flexShrink: 0, color: "var(--accent)" },
                         children: [
                           g.jsx("path", { d: "M22 10L12 5 2 10l10 5 10-5z" }),
                           g.jsx("path", { d: "M6 12.5V17c0 1.7 2.7 3 6 3s6-1.3 6-3v-4.5" }),
@@ -8070,7 +8263,7 @@ function fue({model:t, setPage:e}) {
                                   }),
                                   g.jsx("span", {
                                     className: "dvs-uni-name-text",
-                                    style: { fontWeight: tierFilter === "ALL" ? 600 : 700, color: "#0F172A" },
+                                    style: { fontWeight: tierFilter === "ALL" ? 600 : 700, color: "var(--ink)" },
                                     children: selectedSubjObj.name
                                   })
                                 ]
@@ -8196,7 +8389,7 @@ function fue({model:t, setPage:e}) {
                                   }),
                                   g.jsx("span", {
                                     className: "dvs-uni-name-text",
-                                    style: { fontWeight: catFilter !== "ALL" ? 700 : 600, color: "#0F172A" },
+                                    style: { fontWeight: catFilter !== "ALL" ? 700 : 600, color: "var(--ink)" },
                                     children: selMeta.cleanTitle
                                   })
                                 ]
@@ -9059,7 +9252,7 @@ null
                                     children: [
                                       renderDvsUniLogoBox(selectedUniObj, 24),
                                       g.jsx("span", { className: "dvs-uni-code-pill", style: { background: "#FFA000", color: "#0F172A" }, children: selectedUniObj.code }),
-                                      g.jsx("span", { className: "dvs-uni-name-text", style: { fontWeight: 700, color: "#0F172A" }, children: selectedUniObj.name })
+                                      g.jsx("span", { className: "dvs-uni-name-text", style: { fontWeight: 700, color: "var(--ink)" }, children: selectedUniObj.name })
                                     ]
                                   })
                                 : g.jsxs("div", {
@@ -9083,7 +9276,7 @@ null
                                           ]
                                         })
                                       }),
-                                      g.jsx("span", { className: "dvs-uni-name-text", style: { color: "#64748B" }, children: "Chọn Trường Của Bạn" })
+                                      g.jsx("span", { className: "dvs-uni-name-text", style: { color: "var(--muted)" }, children: "Chọn Trường Của Bạn" })
                                     ]
                                   }),
                               g.jsxs("div", {
@@ -9182,7 +9375,7 @@ null
                                       }),
                                       g.jsx("span", {
                                         className: "dvs-uni-name-text",
-                                        style: { fontWeight: 700, color: "#0F172A" },
+                                        style: { fontWeight: 700, color: "var(--ink)" },
                                         children: selectedFacultyObj.name
                                       })
                                     ]
@@ -9196,7 +9389,7 @@ null
                                       }),
                                       g.jsx("span", {
                                         className: "dvs-uni-name-text",
-                                        style: { color: "#64748B" },
+                                        style: { color: "var(--muted)" },
                                         children: "-- Tất Cả Các Khoa / Khối Ngành --"
                                       })
                                     ]
@@ -9745,7 +9938,7 @@ function DvsDatLamBtlPage({ model: t }) {
                                 children: [
                                   "Tài khoản nhận bài Google Docs: ",
                                   g.jsx("strong", {
-                                    style: { color: "#0D1677" },
+                                    style: { color: "var(--accent)" },
                                     children: `${srvName || (srvEmail || userEmail).split("@")[0]} · ${srvEmail || userEmail}${srvPhone ? ` · ${srvPhone}` : ""}`
                                   })
                                 ]
@@ -9844,7 +10037,7 @@ function DvsDatLamBtlPage({ model: t }) {
                                             children: [
                                               renderDvsUniLogoBox(selectedBtlUniObj, 24),
                                               g.jsx("span", { className: "dvs-uni-code-pill", style: { background: "#FFA000", color: "#0F172A" }, children: selectedBtlUniObj.code }),
-                                              g.jsx("span", { className: "dvs-uni-name-text", style: { fontWeight: 700, color: "#0F172A" }, children: selectedBtlUniObj.name })
+                                              g.jsx("span", { className: "dvs-uni-name-text", style: { fontWeight: 700, color: "var(--ink)" }, children: selectedBtlUniObj.name })
                                             ]
                                           })
                                         : g.jsxs("div", {
@@ -9853,7 +10046,7 @@ function DvsDatLamBtlPage({ model: t }) {
                                               renderDvsUniLogoBox(null, 24),
                                               g.jsx("span", {
                                                 className: "dvs-uni-name-text",
-                                                style: { color: srvSchool ? "#0F172A" : "#64748B" },
+                                                style: { color: srvSchool ? "var(--ink)" : "var(--muted)" },
                                                 children: srvSchool || "Chọn Trường Của Bạn"
                                               })
                                             ]
@@ -10147,5 +10340,5 @@ function DvsDatLamBtlPage({ model: t }) {
     ]
   });
 }
-class pue extends Xb{constructor(e){super(e.rid),this.available=!0,this.currentVersion=e.currentVersion,this.version=e.version,this.date=e.date,this.body=e.body,this.rawJson=e.rawJson}async download(e,n){_x(n);const r=new nh;e&&(r.onmessage=e);const i=await oe("plugin:updater|download",{onEvent:r,rid:this.rid,...n});this.downloadedBytes=new Xb(i)}async install(e){if(!this.downloadedBytes)throw new Error("Update.install called before Update.download");await oe("plugin:updater|install",{updateRid:this.rid,bytesRid:this.downloadedBytes.rid,...e}),this.downloadedBytes=void 0}async downloadAndInstall(e,n){_x(n);const r=new nh;e&&(r.onmessage=e),await oe("plugin:updater|download_and_install",{onEvent:r,rid:this.rid,...n})}async close(){await this.downloadedBytes?.close(),await super.close()}}async function mue(t){_x(t);const e=await oe("plugin:updater|check",{...t});return e?new pue(e):null}function _x(t){t?.headers&&(t.headers=Array.from(new Headers(t.headers).entries()))}async function gue(){await oe("plugin:process|restart")}function yue({busy:t}){const[e,n]=E.useState(null),[r,i]=E.useState(!1);if(E.useEffect(()=>{let a=!1;return(async()=>{try{const c=await mue();if(!c||a)return;await c.downloadAndInstall(),a||n(c.version)}catch(c){console.warn("Update check failed",c)}})(),()=>{a=!0}},[]),!e)return null;const s=async()=>{i(!0),await gue()};return g.jsxs("div",{className:"update-banner",children:[g.jsx(qx,{size:16}),g.jsxs("span",{children:["Điệp Viên Study ",e," đã sẵn sàng. ",t?"Khởi động lại sau khi kết thúc cuộc họp.":"Khởi động lại để cập nhật."]}),g.jsx("button",{className:"pill-btn primary",disabled:t||r,onClick:()=>void s(),children:r?"Đang khởi động lại…":"Khởi động lại"})]})}const vue=()=>{try{const t=localStorage.getItem("theme");return t==="paper"?"paper":(t==="dark-gradient"||t==="night")?"dark-gradient":"light"}catch{return"light"}};function bue(){const t=j$(),[e,n]=E.useState(()=>{try{const p=new URLSearchParams(window.location.search).get("page");return["home","notes","translate","watch","decuong","btl","file","pdfword","typing","shadowing","settings"].includes(p)?p:"home"}catch{return"home"}}),[r,i]=E.useState(vue),s=()=>i(u=>u==="light"?"dark-gradient":u==="dark-gradient"?"paper":"light");E.useEffect(()=>{window.__dvsSetPage=n;const onMsg=ev=>{if(ev&&ev.data&&ev.data.type==="dvs-set-page"&&typeof ev.data.page==="string")n(ev.data.page)};window.addEventListener("message",onMsg);return()=>window.removeEventListener("message",onMsg)},[]);E.useEffect(()=>{document.documentElement.dataset.theme=r;try{localStorage.setItem("theme",r)}catch{}},[r]);const[a,c]=E.useState("all");return E.useEffect(()=>{t.savingNoteID&&(n("notes"),c(t.savingNoteGroupID??"all"))},[t.savingNoteID]),E.useEffect(()=>{a!=="all"&&!t.noteGroups.some(u=>u.id===a)&&c("all")},[t.noteGroups,a]),cH(t,()=>n("home")),g.jsxs("div",{className:"app-shell",children:[g.jsx(MB,{page:e,setPage:n,theme:r,toggleTheme:s,model:t,noteScope:a,setNoteScope:c}),g.jsxs("div",{className:"main-stage",children:[g.jsxs("div",{className:"atmosphere",children:[g.jsx("div",{className:"orb orb-blue"}),g.jsx("div",{className:"orb orb-pink"}),g.jsx("div",{className:"orb orb-lilac"})]}),g.jsx(yue,{busy:t.meetingActive||t.capturing||!!t.savingNoteID}),g.jsx("div",{className:"page-stage",children:e==="home"?g.jsx(wQ,{model:t,setPage:n}):e==="notes"?g.jsx(Dce,{model:t,scope:a}):e==="translate"?g.jsx(Lce,{model:t}):e==="watch"?g.jsx(fue,{model:t,setPage:n}):e==="decuong"?g.jsx(DvsDeCuongPage,{model:t,setPage:n}):e==="btl"?g.jsx(DvsDatLamBtlPage,{model:t,setPage:n}):e==="file"?g.jsx(Wce,{model:t,setPage:n}):e==="pdfword"?g.jsx(DvsPdfToWordPage,{model:t,setPage:n}):e==="typing"?g.jsx(KceTypingStudy,{model:t}):e==="shadowing"?g.jsx(DvsShadowingStudyPage,{model:t}):g.jsx(zce,{model:t,theme:r,setTheme:i})},e)]})]})}function Hz({speech:t,name:e="speech",open:n,onOpen:r,below:i,caption:s,size:a,onToggle:c,onVoice:u}){const d=t.loading?g.jsx(ei,{size:a,className:"speech-loading"}):t.enabled?g.jsx(Wf,{size:a}):g.jsx(yB,{size:a});return g.jsx(Uc,{name:e,open:n,onOpen:r,below:i,caption:s,value:t.enabled?t.voice:null,options:QE,on:t.enabled,icon:d,onChange:u,onClick:()=>c(!t.enabled),title:t.loading?"Đang tải giọng đọc…":t.enabled?"Tắt đọc bản dịch":"Đọc bản dịch tiếng Việt"})}const xue=t=>oe("island_set_frame",{x:Math.round(t.x),y:Math.round(t.y),width:Math.round(t.width),height:Math.round(t.height)}).catch(()=>{}),bE=t=>void oe("island_ignore_cursor",{ignore:t}).catch(()=>{});function xE(t){const[e,n]=E.useState(t),r=E.useRef(t);return E.useEffect(()=>{let i=0;const s=()=>{let a=r.current;if(!t.startsWith(a)){let u=0;for(;u<a.length&&a[u]===t[u];)u++;a=t.slice(0,u)}const c=t.length-a.length;c>0&&(a=t.slice(0,a.length+Math.max(1,Math.ceil(c/18)))),a!==r.current&&(r.current=a,n(a)),a!==t&&(i=requestAnimationFrame(s))};return i=requestAnimationFrame(s),()=>cancelAnimationFrame(i)},[t]),e}function wue({screen:t,screens:e,layout:n,lines:r,status:i,active:s,canStart:a,onStart:c,onStop:u,audioSource:d,onSource:f,display:m,translationAvailable:y,onDisplay:v,onExit:w,onDock:k,speech:S,voiced:C,onSpeech:A,onVoice:R}){const[O,B]=E.useState(tH),D=E.useRef(O),[j,$]=E.useState(()=>_p(t,h4()[t.key],O)),Y=E.useRef(null),[P,te]=E.useState(!1),[ne,xe]=E.useState(null),be=ke=>({name:ke,open:ne===ke,onOpen:Be=>xe(at=>Be?ke:at===ke?null:at)}),he=E.useRef(j),re=E.useRef(null),ce=E.useRef(null),J=E.useRef(!1),U=!!(S?.enabled&&!S.loading)?C?G$(r,C,m!=="source"):null:V$(r.filter(ke=>ke.text||ke.translation),m!=="source"),Fe=xE(U?.source??""),ye=xE(U?.translation??""),H=E.useRef(null),F=E.useRef(null);E.useLayoutEffect(()=>{for(const ke of[H.current,F.current])ke&&(ke.scrollTop=ke.scrollHeight)},[Fe,ye]);const q=ke=>{he.current=ke,$(ke),xue(ke)};E.useEffect(()=>{q(_p(t,h4()[t.key],D.current))},[t.key,n]),E.useEffect(()=>{let ke=!1,Be=!0;const at=setInterval(async()=>{if(ke||ce.current||Y.current||!re.current)return;ke=!0;const nt=await oe("island_cursor").catch(()=>null);if(ke=!1,!nt||!re.current)return;const ft=he.current,Ae=Nt=>{if(!Nt)return!1;const Bt=Nt.getBoundingClientRect();return nt[0]>=ft.x+Bt.left&&nt[0]<=ft.x+Bt.right&&nt[1]>=ft.y+Bt.top&&nt[1]<=ft.y+Bt.bottom},Oe=[...re.current.querySelectorAll("[data-menu]")].find(Nt=>Ae(Nt.querySelector("button")));Oe&&xe(Oe.dataset.menu);const ht=Ae(re.current)||Ae(re.current.querySelector(".menu-options"));ht!==Be&&(Be=ht,te(ht),ht||xe(null),bE(!ht))},90);return()=>{clearInterval(at),bE(!1)}},[]);const ee=ke=>{ke.button!==0||ke.target.closest("button, label, .menu-options")||(J.current=!1,ce.current={id:ke.pointerId,screenX:ke.screenX,screenY:ke.screenY,from:he.current},ke.currentTarget.setPointerCapture(ke.pointerId))},fe=ke=>{const Be=ce.current;!Be||Be.id!==ke.pointerId||(Be.rect={...Be.from,x:Be.from.x+ke.screenX-Be.screenX,y:Be.from.y+ke.screenY-Be.screenY},q(Be.rect))},ge=ke=>{const Be=ce.current;if(!Be||Be.id!==ke.pointerId||(ce.current=null,!Be.rect))return;J.current=!0;const at=rM(e,{x:Be.rect.x+Be.rect.width/2,y:Be.rect.y+Be.rect.height/2})??t;if(F$(at,Be.rect)){k(at);return}const nt=_p(at,{dx:Be.rect.x-at.frame.x,dy:Be.rect.y-at.frame.y});kv(at.key,nt.x-at.frame.x,nt.y-at.frame.y),q(nt)},X=ke=>{ke.button===0&&(ke.stopPropagation(),Y.current={id:ke.pointerId,screenX:ke.screenX,screenY:ke.screenY,from:he.current},ke.currentTarget.setPointerCapture(ke.pointerId))},Me=(ke,Be)=>{D.current=ke,B(ke);const at=_p(t,{dx:Be.x-t.frame.x,dy:Be.y+Be.height-sM(ke).height-t.frame.y},ke);return q(at),at},ue=ke=>{const Be=Y.current;if(!Be||Be.id!==ke.pointerId)return;ke.stopPropagation();const at=Math.max(ke.screenX-Be.screenX+Be.from.width,1);Be.rect=Me(iM(at/c4.width),Be.from)},Se=ke=>{const Be=Y.current;!Be||Be.id!==ke.pointerId||(ke.stopPropagation(),Y.current=null,P8(D.current),Be.rect&&kv(t.key,Be.rect.x-t.frame.x,Be.rect.y-t.frame.y))},Xe=ke=>{ke.stopPropagation();const Be=Me(1,he.current);P8(1),kv(t.key,Be.x-t.frame.x,Be.y-t.frame.y)},Qe=ke=>{J.current||ke.target.closest("button, [data-menu], .subtitle-resize")||k(t)};return g.jsx("div",{className:"subtitle-root",style:{"--subtitle-scale":O},children:g.jsxs("div",{className:`subtitle-box ${P?"hover":""}`,ref:re,onDoubleClick:Qe,onPointerDown:ee,onPointerMove:fe,onPointerUp:ge,onPointerCancel:ge,children:[g.jsxs("div",{className:"subtitle-controls",children:[g.jsx(Uc,{...be("source"),value:d,options:lM.map(ke=>({...ke,disabled:!s&&!a})),onChange:f,icon:s?g.jsx(V1,{size:12,fill:"currentColor"}):g.jsx(Tf,{size:14}),title:s?"Dừng nghe và lưu":"Nghe âm thanh máy · rê chuột để chọn micro",disabled:!s&&!a,onClick:s?u:c}),g.jsx(Uc,{...be("display"),value:m,options:aM.map(ke=>({...ke,disabled:ke.value!=="source"&&!y})),onChange:v,icon:g.jsx(gl,{size:14}),title:"Hiển thị: tiếng gốc, tiếng Việt hoặc song ngữ",on:m!=="source"}),S&&g.jsx(Hz,{...be("speech"),size:14,speech:S,onToggle:A,onVoice:R}),g.jsx("button",{className:"island-icon",onClick:w,title:`Quay lại island · nhấp đúp vào phụ đề để về ${t.notch?"notch":"giữa cạnh trên"}`,children:g.jsx(Kx,{size:14})})]}),U?m==="vietnamese"?g.jsx("div",{className:"subtitle-clip source",ref:H,children:ye?g.jsx("p",{className:`subtitle-source ${U.translationLags?"lagging":""}`,children:ye}):g.jsx("p",{className:"subtitle-source awaiting",children:Fe})}):g.jsxs(g.Fragment,{children:[g.jsx("div",{className:"subtitle-clip source",ref:H,children:g.jsx("p",{className:"subtitle-source",children:Fe})}),m==="both"&&g.jsx("div",{className:"subtitle-clip translation",ref:F,children:g.jsx("p",{className:`subtitle-translation ${U.translationLags?"lagging":""}`,children:ye})})]}):g.jsx("div",{className:"subtitle-clip source",children:g.jsx("p",{className:"subtitle-hint",children:i})}),g.jsx("span",{className:"subtitle-resize",title:"Kéo để phóng to hoặc thu nhỏ phụ đề · nhấp đúp để về cỡ mặc định",onPointerDown:X,onPointerMove:ue,onPointerUp:Se,onPointerCancel:Se,onDoubleClick:Xe})]})})}function kue({audio:t}){const e=(n,r,i,s,a,c)=>g.jsxs("label",{className:"menu-app",children:[g.jsxs("span",{children:[g.jsx("b",{children:r}),g.jsx("small",{children:i})]}),g.jsxs("span",{className:"island-switch",children:[g.jsx("input",{type:"checkbox",role:"switch","aria-label":c?`Nghe ${c.name}`:r,checked:s,onChange:u=>a(u.target.checked)}),g.jsx("i",{})]})]},n);return g.jsxs("span",{className:"menu-apps",children:[g.jsx("span",{className:"menu-caption",children:"Ứng dụng được nghe"}),e("all","Tất cả ứng dụng",t.excluded.length?`Đang bỏ qua ${t.excluded.length}`:"Đang nghe tất cả",!t.excluded.length,n=>n?t.listenToAll():t.leaveOutAll()),t.apps.length===0?g.jsx("span",{className:"menu-app-empty",children:"Chưa có ứng dụng nào đang phát tiếng."}):g.jsx("span",{className:"menu-app-list",children:t.apps.map(n=>e(n.id,n.name,t.isPlaying(n)?"Đang phát":"Im lặng",t.listening(n),r=>t.setListening(n,r),n))})]})}const wE=240,Sue={explain:Vx,translate:gl,vocab:zL},Tue=(t,e)=>e.x>=t.x-1&&e.y>=t.y-1&&e.x+e.width<=t.x+t.width+1&&e.y+e.height<=t.y+t.height+1,Cue=(t,e)=>JSON.stringify(t)===JSON.stringify(e),Eue=t=>({x:Math.round(t.x),y:Math.round(t.y),width:Math.round(t.width),height:Math.round(t.height)}),Yd=t=>oe("island_set_frame",{...Eue(t)}).catch(()=>{}),Qr=(t,e)=>void Yf("main",t,e).catch(()=>{});function Yb(){return g.jsxs("span",{className:"island-wave","aria-hidden":"true",children:[g.jsx("i",{}),g.jsx("i",{}),g.jsx("i",{}),g.jsx("i",{}),g.jsx("i",{})]})}function Mue({line:t,display:e,selected:n,onPick:r,onAsk:i}){const s=e!=="source"?t.translation:void 0,a=e==="vietnamese"&&s?"":t.text;return!a&&!s?null:g.jsxs("div",{className:`island-line ${t.interim?"interim":""} ${n?"selected":""}`,onClick:r,onDoubleClick:i,role:r?"button":void 0,children:[a&&g.jsx("p",{className:e==="vietnamese"?"island-awaiting":void 0,children:a}),s&&g.jsx("p",{className:"island-translation",children:s})]})}function Aue(){const[t,e]=E.useState(null),[n,r]=E.useState(Wx),[i,s]=E.useState(null),[a,c]=E.useState({anchor:"notch"}),[u,d]=E.useState(null),[f,m]=E.useState(!1),[y,v]=E.useState(nH),[w,k]=E.useState(sH),[S,C]=E.useState(null),A=E.useRef(null);A.current=S;const R=oM(S==="source"),O=me=>({name:me,open:S===me,onOpen:Le=>C(st=>Le?me:st===me?null:st)}),[B,D]=E.useState(null),j=E.useRef(null),$=E.useRef(void 0),[Y,P]=E.useState(null),[te,ne]=E.useState(""),xe=U3(),[be,he]=E.useState(J$),re=E.useRef(be),ce=()=>re.current==="subtitle",[J,De]=E.useState(0),[U,Fe]=E.useState({key:"",mode:"open"}),ye=E.useRef(null),H=E.useRef("collapsed"),F=E.useRef([]),q=E.useRef(null),ee=E.useRef(null);ee.current=Y;const fe=E.useRef({anchor:"notch"}),ge=E.useRef(y),X=E.useRef(null),Me=E.useRef(eH()),ue=E.useRef(null),Se=E.useRef(null),Xe=E.useRef(!1),Qe=E.useRef({shrink:void 0,click:void 0,hover:void 0,leave:void 0}),ke=E.useRef(!1),Be=()=>fe.current.anchor==="notch",at=()=>document.activeElement===nt.current&&!!(nt.current?.value.trim()||xe.images.length),nt=E.useRef(null),ft=E.useRef(null),Ae=t?.lines??[],Oe=t?.chat??null,ht=!!(i&&eM(i,a)&&!f),Nt=V3([Ae,u?.open,w],!!Y),Bt=me=>{ye.current=me,d(me)},Ft=(...me)=>me.forEach(Le=>clearTimeout(Qe.current[Le])),qe=(me,Le)=>{q.current=me,fe.current=Le,s(me),c(Le)},_=me=>{const Le=nM(q.current,fe.current);return me==="collapsed"?{frame:Le,growsUp:ye.current?.growsUp??!1}:P$(q.current,Le,B8(q.current,Me.current))},se=(me=H.current)=>{if(!q.current)return;Ft("shrink"),H.current=me;const{frame:Le,growsUp:st}=_(me);Yd(Le),Bt({level:me,frame:Le,shape:Le,animate:!1,open:me!=="collapsed",growsUp:st})},Ne=me=>{const Le=ye.current;if(!q.current||!Le||me===H.current&&!Le.animate)return;Ft("shrink"),H.current=me;const{frame:st,growsUp:ct}=_(me);Yd(st),Bt({level:me,frame:st,shape:st,animate:!1,open:me!=="collapsed",growsUp:ct})},Ge=me=>{re.current=me,he(me),Z$(me),Ft("shrink","click","hover","leave"),ke.current=!1,me==="subtitle"?(P(null),H.current="collapsed"):se("collapsed")},bt=()=>{P(null),Ne("collapsed"),setTimeout(()=>{H.current==="collapsed"&&oe("island_release").catch(()=>{})},wE+60)},ot=(me=!1)=>{Ne("expanded"),me&&(oe("island_focus").catch(()=>{}),setTimeout(()=>nt.current?.focus(),80))};E.useEffect(()=>{let me=!1;const Le=async()=>{const ct=await oe("island_screens").catch(()=>null);if(me||!ct?.length||Cue(F.current,ct))return;F.current=ct;const Xt=ct.find(Dt=>Dt.key===q.current?.key)??q$(ct,f4().last);qe(Xt,f4().screens[Xt.key]??{anchor:"notch"}),De(Dt=>Dt+1),!(X.current?.moved||re.current==="subtitle"&&ye.current)&&se(ye.current?H.current:"collapsed")};Le();const st=setInterval(()=>void Le(),4e3);return()=>{me=!0,clearInterval(st)}},[]),E.useEffect(()=>{u&&oe("island_set_visible",{visible:n}).catch(()=>{})},[n,!!u]),E.useEffect(()=>{const me=[Nn(sn.state,ct=>{Xe.current=!0,e(ct.payload)}),Nn(sn.enabled,ct=>r(ct.payload)),Nn(sn.shortcut,()=>{if(re.current==="subtitle"){Ge("island"),ot(!0);return}H.current==="expanded"&&document.hasFocus()?bt():ot(!0)}),H1().onFocusChanged(ct=>{ct.payload||oe("island_release").catch(()=>{}),!ct.payload&&re.current==="island"&&H.current==="expanded"&&Be()&&!ge.current&&!X.current&&(P(null),Ne("collapsed"))})];Qr(sn.hello);const Le=setInterval(()=>{Xe.current||Qr(sn.hello)},1e3),st=ct=>{ct.key!=="Escape"||re.current==="subtitle"||(ee.current?P(null):bt())};return window.addEventListener("keydown",st),()=>{window.removeEventListener("keydown",st),clearInterval(Le),me.forEach(ct=>void ct.then(Xt=>Xt())),Object.values(Qe.current).forEach(clearTimeout)}},[]),E.useLayoutEffect(()=>{ft.current&&(ft.current.scrollTop=ft.current.scrollHeight)},[Oe?.answer,Oe?.error,Oe?.pending,U]),E.useEffect(()=>{Y&&!Ae.some(me=>me.id===Y.id)&&P(null)},[Ae]);const Yt=me=>{const Le=me?.closest(".island-panel button, .island-panel [data-menu]")??null;if(Le!==j.current){j.current?.removeAttribute("data-hover");const pr=Le?.matches("button")?Le:Le?.querySelector("button");pr?.setAttribute("data-hover",""),j.current=pr??null}const st=me?.closest("[data-menu]")?.dataset.menu??null;st?(clearTimeout($.current),$.current=void 0,A.current!==st&&C(st)):A.current&&!$.current&&($.current=setTimeout(()=>{$.current=void 0,C(null)},300));const ct=st?null:me?.closest("[data-tip]"),Xt=ct?.closest(".island-panel");if(!ct||!Xt){D(pr=>pr&&null);return}const Dt=ct.getBoundingClientRect(),On=Xt.getBoundingClientRect(),hi=ct.dataset.tip,Yi=Dt.bottom-On.top+6,fr=Dt.left-On.left>On.width/2?{text:hi,top:Yi,right:On.right-Dt.right}:{text:hi,top:Yi,left:Dt.left-On.left};D(pr=>pr&&pr.text===fr.text&&pr.top===fr.top&&pr.left===fr.left&&pr.right===fr.right?pr:fr)};E.useEffect(()=>{let me=!1;const Le=setInterval(async()=>{if(me||!ye.current||X.current||ce())return;me=!0;const st=await oe("island_cursor").catch(()=>null);me=!1;const ct=ye.current;if(!st||!ct||ce())return;const[Xt,Dt]=st,On=ct.shape,hi=Xt>=On.x&&Xt<=On.x+On.width&&Dt>=On.y&&Dt<=On.y+On.height;Yt(hi&&H.current==="expanded"&&ct.open?document.elementFromPoint(Xt-ct.frame.x,Dt-ct.frame.y):null),hi!==ke.current&&(ke.current=hi,hi?(Ft("leave"),void 0):(Ft("hover"),H.current==="expanded"&&Be()&&!ge.current&&(Qe.current.leave=setTimeout(()=>{H.current==="expanded"&&Be()&&!ge.current&&!A.current&&!ke.current&&!X.current&&!ue.current&&!at()&&bt()},950))))},50);return()=>clearInterval(Le)},[]);const kn=me=>{const Le=ye.current;me.button!==0||!Le||(me.stopPropagation(),Ft("shrink","click","hover","leave"),ue.current={id:me.pointerId,screenX:me.screenX,screenY:me.screenY,from:{width:Le.frame.width,height:Le.frame.height}},me.currentTarget.setPointerCapture(me.pointerId))},zr=me=>{const Le=ue.current,st=ye.current;if(!Le||Le.id!==me.pointerId||!st||!q.current)return;me.stopPropagation();const ct=me.screenX-Le.screenX,Xt=me.screenY-Le.screenY;Me.current=B8(q.current,{width:Le.from.width-2*ct,height:Le.from.height+(st.growsUp?-Xt:Xt)});const{frame:Dt,growsUp:On}=_("expanded");Yd(Dt),Bt({...st,frame:Dt,shape:Dt,animate:!1,growsUp:On})},un=me=>{ue.current?.id===me.pointerId&&(me.stopPropagation(),ue.current=null,H8(Me.current))},jr=me=>{me.stopPropagation(),Me.current=ZE.expanded,H8(Me.current),se("expanded")},Ce=me=>!!me.closest(".island-header")||!me.closest(".island-panel"),Ze=me=>{const Le=ye.current,st=me.target;Se.current=st;const ct=H.current==="expanded";if(me.button!==0||!Le||st.closest("button, input, label, .menu-options")||ct&&!Ce(st))return;const Xt=Le.frame.x+me.clientX,Dt=Le.frame.y+me.clientY,On=ct||H.current==="collapsed"&&!ht;X.current={id:me.pointerId,panel:ct,screenX:me.screenX,screenY:me.screenY,cursorX:Xt,cursorY:Dt,moved:!1,grabX:On?Xt-Le.frame.x:lo.width/2,grabY:On?Dt-Le.frame.y:lo.height/2},me.currentTarget.setPointerCapture(me.pointerId)},Vt=me=>{const Le=X.current;if(!Le||Le.id!==me.pointerId)return;const st=me.screenX-Le.screenX,ct=me.screenY-Le.screenY;if(!Le.moved&&Math.hypot(st,ct)<4)return;Le.moved||(Le.moved=!0,Ft("shrink","click","hover","leave"),m(!0),Le.panel||(H.current="collapsed"));const Xt=Le.panel?{width:ye.current.frame.width,height:ye.current.frame.height}:lo,Dt={x:Le.cursorX+st-Le.grabX,y:Le.cursorY+ct-Le.grabY,...Xt};Le.rect=Dt,Yd(Dt),Bt(Le.panel?{...ye.current,frame:Dt,shape:Dt,animate:!1}:{level:"collapsed",frame:Dt,shape:Dt,animate:!1,open:!1,growsUp:!1})},Mn=me=>{const Le=X.current;if(!Le||Le.id!==me.pointerId)return;if(X.current=null,!Le.moved||!Le.rect){if(Ft("click"),Le.panel)return;ot();return}m(!1);const st=Le.rect,ct=rM(F.current,{x:st.x+st.width/2,y:st.y+st.height/2})??q.current,Xt=$$(ct,Le.panel?H$(ct,st):st);Sv(ct.key,Xt),qe(ct,Xt),se(Le.panel?"expanded":"collapsed")},Un=me=>{if(H.current==="expanded"){Ft("click");const st=Se.current??me.target;Ce(st)&&!st.closest("button, [data-menu]")&&Ge("subtitle");return}if(!q.current)return;Ft("click");const Le={anchor:"notch"};Sv(q.current.key,Le),qe(q.current,Le),se("collapsed")},$s=()=>{const me=!y;ge.current=me,v(me),rH(me)},ha=Oe?`${Oe.question??""}\0${Oe.quote??""}`:"",Ei=U.key===ha?U.mode:"open",wl=me=>Fe({key:ha,mode:me}),da=aH(w,t?.translation),ci=t?.translation!=="unavailable",dr=me=>{me!=="source"&&t?.translation==="off"&&Qr(sn.translate,!0),k(me),lH(me)},rr=!Oe?.pending,ir=(me,Le)=>{if(!rr||!me.trim())return;const st=xe.images.length?xe.images:void 0,rawQuote=Y?[Y.text,Y.translation].filter(Boolean).join(`
+class pue extends Xb{constructor(e){super(e.rid),this.available=!0,this.currentVersion=e.currentVersion,this.version=e.version,this.date=e.date,this.body=e.body,this.rawJson=e.rawJson}async download(e,n){_x(n);const r=new nh;e&&(r.onmessage=e);const i=await oe("plugin:updater|download",{onEvent:r,rid:this.rid,...n});this.downloadedBytes=new Xb(i)}async install(e){if(!this.downloadedBytes)throw new Error("Update.install called before Update.download");await oe("plugin:updater|install",{updateRid:this.rid,bytesRid:this.downloadedBytes.rid,...e}),this.downloadedBytes=void 0}async downloadAndInstall(e,n){_x(n);const r=new nh;e&&(r.onmessage=e),await oe("plugin:updater|download_and_install",{onEvent:r,rid:this.rid,...n})}async close(){await this.downloadedBytes?.close(),await super.close()}}async function mue(t){_x(t);const e=await oe("plugin:updater|check",{...t});return e?new pue(e):null}function _x(t){t?.headers&&(t.headers=Array.from(new Headers(t.headers).entries()))}async function gue(){await oe("plugin:process|restart")}function yue({busy:t}){const[e,n]=E.useState(null),[r,i]=E.useState(!1);if(E.useEffect(()=>{let a=!1;return(async()=>{try{const c=await mue();if(!c||a)return;await c.downloadAndInstall(),a||n(c.version)}catch(c){console.warn("Update check failed",c)}})(),()=>{a=!0}},[]),!e)return null;const s=async()=>{i(!0),await gue()};return g.jsxs("div",{className:"update-banner",children:[g.jsx(qx,{size:16}),g.jsxs("span",{children:["Điệp Viên Study ",e," đã sẵn sàng. ",t?"Khởi động lại sau khi kết thúc cuộc họp.":"Khởi động lại để cập nhật."]}),g.jsx("button",{className:"pill-btn primary",disabled:t||r,onClick:()=>void s(),children:r?"Đang khởi động lại…":"Khởi động lại"})]})}const vue=()=>{try{const t=localStorage.getItem("theme");return t==="paper"?"paper":(t==="dark-gradient"||t==="night")?"dark-gradient":"light"}catch{return"light"}};function bue(){const t=j$(),[e,n]=E.useState(()=>{try{const p=new URLSearchParams(window.location.search).get("page");return["home","notes","translate","watch","decuong","btl","file","pdfword","typing","shadowing","settings"].includes(p)?p:"home"}catch{return"home"}}),[r,i]=E.useState(vue),s=()=>i(u=>u==="light"?"dark-gradient":u==="dark-gradient"?"paper":"light");E.useEffect(()=>{window.__dvsSetPage=n;window.__dvsSetTheme=i;const onMsg=ev=>{if(ev&&ev.data&&ev.data.type==="dvs-set-page"&&typeof ev.data.page==="string")n(ev.data.page)};window.addEventListener("message",onMsg);return()=>window.removeEventListener("message",onMsg)},[]);E.useEffect(()=>{document.documentElement.dataset.theme=r;try{localStorage.setItem("theme",r)}catch{}},[r]);const[a,c]=E.useState("all");return E.useEffect(()=>{t.savingNoteID&&(n("notes"),c(t.savingNoteGroupID??"all"))},[t.savingNoteID]),E.useEffect(()=>{a!=="all"&&!t.noteGroups.some(u=>u.id===a)&&c("all")},[t.noteGroups,a]),cH(t,()=>n("home")),g.jsxs("div",{className:"app-shell",children:[g.jsx(MB,{page:e,setPage:n,theme:r,toggleTheme:s,model:t,noteScope:a,setNoteScope:c}),g.jsxs("div",{className:"main-stage",children:[g.jsxs("div",{className:"atmosphere",children:[g.jsx("div",{className:"orb orb-blue"}),g.jsx("div",{className:"orb orb-pink"}),g.jsx("div",{className:"orb orb-lilac"})]}),g.jsx(yue,{busy:t.meetingActive||t.capturing||!!t.savingNoteID}),g.jsx("div",{className:"page-stage",children:e==="home"?g.jsx(wQ,{model:t,setPage:n}):e==="notes"?g.jsx(Dce,{model:t,scope:a}):e==="translate"?g.jsx(Lce,{model:t}):e==="watch"?g.jsx(fue,{model:t,setPage:n}):e==="decuong"?g.jsx(DvsDeCuongPage,{model:t,setPage:n}):e==="btl"?g.jsx(DvsDatLamBtlPage,{model:t,setPage:n}):e==="file"?g.jsx(Wce,{model:t,setPage:n}):e==="pdfword"?g.jsx(DvsPdfToWordPage,{model:t,setPage:n}):e==="typing"?g.jsx(KceTypingStudy,{model:t}):e==="shadowing"?g.jsx(DvsShadowingStudyPage,{model:t}):g.jsx(zce,{model:t,theme:r,setTheme:i})},e)]})]})}function Hz({speech:t,name:e="speech",open:n,onOpen:r,below:i,caption:s,size:a,onToggle:c,onVoice:u}){const d=t.loading?g.jsx(ei,{size:a,className:"speech-loading"}):t.enabled?g.jsx(Wf,{size:a}):g.jsx(yB,{size:a});return g.jsx(Uc,{name:e,open:n,onOpen:r,below:i,caption:s,value:t.enabled?t.voice:null,options:QE,on:t.enabled,icon:d,onChange:u,onClick:()=>c(!t.enabled),title:t.loading?"Đang tải giọng đọc…":t.enabled?"Tắt đọc bản dịch":"Đọc bản dịch tiếng Việt"})}const xue=t=>oe("island_set_frame",{x:Math.round(t.x),y:Math.round(t.y),width:Math.round(t.width),height:Math.round(t.height)}).catch(()=>{}),bE=t=>void oe("island_ignore_cursor",{ignore:t}).catch(()=>{});function xE(t){const[e,n]=E.useState(t),r=E.useRef(t);return E.useEffect(()=>{let i=0;const s=()=>{let a=r.current;if(!t.startsWith(a)){let u=0;for(;u<a.length&&a[u]===t[u];)u++;a=t.slice(0,u)}const c=t.length-a.length;c>0&&(a=t.slice(0,a.length+Math.max(1,Math.ceil(c/18)))),a!==r.current&&(r.current=a,n(a)),a!==t&&(i=requestAnimationFrame(s))};return i=requestAnimationFrame(s),()=>cancelAnimationFrame(i)},[t]),e}function wue({screen:t,screens:e,layout:n,lines:r,status:i,active:s,canStart:a,onStart:c,onStop:u,audioSource:d,onSource:f,display:m,translationAvailable:y,onDisplay:v,onExit:w,onDock:k,speech:S,voiced:C,onSpeech:A,onVoice:R}){const[O,B]=E.useState(tH),D=E.useRef(O),[j,$]=E.useState(()=>_p(t,h4()[t.key],O)),Y=E.useRef(null),[P,te]=E.useState(!1),[ne,xe]=E.useState(null),be=ke=>({name:ke,open:ne===ke,onOpen:Be=>xe(at=>Be?ke:at===ke?null:at)}),he=E.useRef(j),re=E.useRef(null),ce=E.useRef(null),J=E.useRef(!1),U=!!(S?.enabled&&!S.loading)?C?G$(r,C,m!=="source"):null:V$(r.filter(ke=>ke.text||ke.translation),m!=="source"),Fe=xE(U?.source??""),ye=xE(U?.translation??""),H=E.useRef(null),F=E.useRef(null);E.useLayoutEffect(()=>{for(const ke of[H.current,F.current])ke&&(ke.scrollTop=ke.scrollHeight)},[Fe,ye]);const q=ke=>{he.current=ke,$(ke),xue(ke)};E.useEffect(()=>{q(_p(t,h4()[t.key],D.current))},[t.key,n]),E.useEffect(()=>{let ke=!1,Be=!0;const at=setInterval(async()=>{if(ke||ce.current||Y.current||!re.current)return;ke=!0;const nt=await oe("island_cursor").catch(()=>null);if(ke=!1,!nt||!re.current)return;const ft=he.current,Ae=Nt=>{if(!Nt)return!1;const Bt=Nt.getBoundingClientRect();return nt[0]>=ft.x+Bt.left&&nt[0]<=ft.x+Bt.right&&nt[1]>=ft.y+Bt.top&&nt[1]<=ft.y+Bt.bottom},Oe=[...re.current.querySelectorAll("[data-menu]")].find(Nt=>Ae(Nt.querySelector("button")));Oe&&xe(Oe.dataset.menu);const ht=Ae(re.current)||Ae(re.current.querySelector(".menu-options"));ht!==Be&&(Be=ht,te(ht),ht||xe(null),bE(!ht))},90);return()=>{clearInterval(at),bE(!1)}},[]);const ee=ke=>{ke.button!==0||ke.target.closest("button, label, .menu-options")||(J.current=!1,ce.current={id:ke.pointerId,screenX:ke.screenX,screenY:ke.screenY,from:he.current},ke.currentTarget.setPointerCapture(ke.pointerId))},fe=ke=>{const Be=ce.current;!Be||Be.id!==ke.pointerId||(Be.rect={...Be.from,x:Be.from.x+ke.screenX-Be.screenX,y:Be.from.y+ke.screenY-Be.screenY},q(Be.rect))},ge=ke=>{const Be=ce.current;if(!Be||Be.id!==ke.pointerId||(ce.current=null,!Be.rect))return;J.current=!0;const at=rM(e,{x:Be.rect.x+Be.rect.width/2,y:Be.rect.y+Be.rect.height/2})??t;if(F$(at,Be.rect)){k(at);return}const nt=_p(at,{dx:Be.rect.x-at.frame.x,dy:Be.rect.y-at.frame.y});kv(at.key,nt.x-at.frame.x,nt.y-at.frame.y),q(nt)},X=ke=>{ke.button===0&&(ke.stopPropagation(),Y.current={id:ke.pointerId,screenX:ke.screenX,screenY:ke.screenY,from:he.current},ke.currentTarget.setPointerCapture(ke.pointerId))},Me=(ke,Be)=>{D.current=ke,B(ke);const at=_p(t,{dx:Be.x-t.frame.x,dy:Be.y+Be.height-sM(ke).height-t.frame.y},ke);return q(at),at},ue=ke=>{const Be=Y.current;if(!Be||Be.id!==ke.pointerId)return;ke.stopPropagation();const at=Math.max(ke.screenX-Be.screenX+Be.from.width,1);Be.rect=Me(iM(at/c4.width),Be.from)},Se=ke=>{const Be=Y.current;!Be||Be.id!==ke.pointerId||(ke.stopPropagation(),Y.current=null,P8(D.current),Be.rect&&kv(t.key,Be.rect.x-t.frame.x,Be.rect.y-t.frame.y))},Xe=ke=>{ke.stopPropagation();const Be=Me(1,he.current);P8(1),kv(t.key,Be.x-t.frame.x,Be.y-t.frame.y)},Qe=ke=>{J.current||ke.target.closest("button, [data-menu], .subtitle-resize")||k(t)};return g.jsx("div",{className:"subtitle-root",style:{"--subtitle-scale":O},children:g.jsxs("div",{className:`subtitle-box ${P?"hover":""}`,ref:re,onDoubleClick:Qe,onPointerDown:ee,onPointerMove:fe,onPointerUp:ge,onPointerCancel:ge,children:[g.jsxs("div",{className:"subtitle-controls",children:[g.jsx(Uc,{...be("source"),value:d,options:lM.map(ke=>({...ke,disabled:!s&&!a})),onChange:f,icon:s?g.jsx(V1,{size:12,fill:"currentColor"}):g.jsx(Tf,{size:14}),title:s?"Dừng nghe và lưu":"Nghe âm thanh máy · rê chuột để chọn micro",disabled:!s&&!a,onClick:s?u:c}),g.jsx(Uc,{...be("display"),value:m,options:aM.map(ke=>({...ke,disabled:ke.value!=="source"&&!y})),onChange:v,icon:g.jsx(gl,{size:14}),title:"Hiển thị: tiếng gốc, tiếng Việt hoặc song ngữ",on:m!=="source"}),S&&g.jsx(Hz,{...be("speech"),size:14,speech:S,onToggle:A,onVoice:R}),g.jsx("button",{className:"island-icon",onClick:w,title:`Quay lại island · nhấp đúp vào phụ đề để về ${t.notch?"notch":"giữa cạnh trên"}`,children:g.jsx(Kx,{size:14})})]}),U?m==="vietnamese"?g.jsx("div",{className:"subtitle-clip source",ref:H,children:ye?g.jsx("p",{className:`subtitle-source ${U.translationLags?"lagging":""}`,children:ye}):g.jsx("p",{className:"subtitle-source awaiting",children:Fe})}):g.jsxs(g.Fragment,{children:[g.jsx("div",{className:"subtitle-clip source",ref:H,children:g.jsx("p",{className:"subtitle-source",children:Fe})}),m==="both"&&g.jsx("div",{className:"subtitle-clip translation",ref:F,children:g.jsx("p",{className:`subtitle-translation ${U.translationLags?"lagging":""}`,children:ye})})]}):g.jsx("div",{className:"subtitle-clip source",children:g.jsx("p",{className:"subtitle-hint",children:i})}),g.jsx("span",{className:"subtitle-resize",title:"Kéo để phóng to hoặc thu nhỏ phụ đề · nhấp đúp để về cỡ mặc định",onPointerDown:X,onPointerMove:ue,onPointerUp:Se,onPointerCancel:Se,onDoubleClick:Xe})]})})}function kue({audio:t}){const e=(n,r,i,s,a,c)=>g.jsxs("label",{className:"menu-app",children:[g.jsxs("span",{children:[g.jsx("b",{children:r}),g.jsx("small",{children:i})]}),g.jsxs("span",{className:"island-switch",children:[g.jsx("input",{type:"checkbox",role:"switch","aria-label":c?`Nghe ${c.name}`:r,checked:s,onChange:u=>a(u.target.checked)}),g.jsx("i",{})]})]},n);return g.jsxs("span",{className:"menu-apps",children:[g.jsx("span",{className:"menu-caption",children:"Ứng dụng được nghe"}),e("all","Tất cả ứng dụng",t.excluded.length?`Đang bỏ qua ${t.excluded.length}`:"Đang nghe tất cả",!t.excluded.length,n=>n?t.listenToAll():t.leaveOutAll()),t.apps.length===0?g.jsx("span",{className:"menu-app-empty",children:"Chưa có ứng dụng nào đang phát tiếng."}):g.jsx("span",{className:"menu-app-list",children:t.apps.map(n=>e(n.id,n.name,t.isPlaying(n)?"Đang phát":"Im lặng",t.listening(n),r=>t.setListening(n,r),n))})]})}const wE=240,Sue={explain:Vx,translate:gl,vocab:zL},Tue=(t,e)=>e.x>=t.x-1&&e.y>=t.y-1&&e.x+e.width<=t.x+t.width+1&&e.y+e.height<=t.y+t.height+1,Cue=(t,e)=>JSON.stringify(t)===JSON.stringify(e),Eue=t=>({x:Math.round(t.x),y:Math.round(t.y),width:Math.round(t.width),height:Math.round(t.height)}),Yd=t=>oe("island_set_frame",{...Eue(t)}).catch(()=>{}),Qr=(t,e)=>void Yf("main",t,e).catch(()=>{});function Yb(){return g.jsxs("span",{className:"island-wave","aria-hidden":"true",children:[g.jsx("i",{}),g.jsx("i",{}),g.jsx("i",{}),g.jsx("i",{}),g.jsx("i",{})]})}function Mue({line:t,display:e,selected:n,onPick:r,onAsk:i}){const s=e!=="source"?t.translation:void 0,a=e==="vietnamese"&&s?"":t.text;return!a&&!s?null:g.jsxs("div",{className:`island-line ${t.interim?"interim":""} ${n?"selected":""}`,onClick:r,onDoubleClick:i,role:r?"button":void 0,children:[a&&g.jsx("p",{className:e==="vietnamese"?"island-awaiting":void 0,children:a}),s&&g.jsx("p",{className:"island-translation",children:s})]})}function Aue(){const[t,e]=E.useState(null),[n,r]=E.useState(Wx),[i,s]=E.useState(null),[a,c]=E.useState({anchor:"notch"}),[u,d]=E.useState(null),[f,m]=E.useState(!1),[y,v]=E.useState(nH),[w,k]=E.useState(sH),[S,C]=E.useState(null),A=E.useRef(null);A.current=S;const R=oM(S==="source"),O=me=>({name:me,open:S===me,onOpen:Le=>C(st=>Le?me:st===me?null:st)}),[B,D]=E.useState(null),j=E.useRef(null),$=E.useRef(void 0),[Y,P]=E.useState(null),[te,ne]=E.useState(""),xe=U3(),[be,he]=E.useState(J$),re=E.useRef(be),ce=()=>re.current==="subtitle",[J,De]=E.useState(0),[U,Fe]=E.useState({key:"",mode:"open"}),ye=E.useRef(null),H=E.useRef("collapsed"),F=E.useRef([]),q=E.useRef(null),ee=E.useRef(null);ee.current=Y;const fe=E.useRef({anchor:"notch"}),ge=E.useRef(y),X=E.useRef(null),Me=E.useRef(eH()),ue=E.useRef(null),Se=E.useRef(null),Xe=E.useRef(!1),Qe=E.useRef({shrink:void 0,click:void 0,hover:void 0,leave:void 0}),ke=E.useRef(!1),Be=()=>fe.current.anchor==="notch",at=()=>document.activeElement===nt.current&&!!(nt.current?.value.trim()||xe.images.length),nt=E.useRef(null),ft=E.useRef(null),Ae=t?.lines??[],Oe=t?.chat??null,ht=!!(i&&eM(i,a)&&!f),Nt=V3([Ae,u?.open,w],!!Y),Bt=me=>{ye.current=me,d(me)},Ft=(...me)=>me.forEach(Le=>clearTimeout(Qe.current[Le])),qe=(me,Le)=>{q.current=me,fe.current=Le,s(me),c(Le)},_=me=>{const Le=nM(q.current,fe.current);return me==="collapsed"?{frame:Le,growsUp:ye.current?.growsUp??!1}:P$(q.current,Le,B8(q.current,Me.current))},se=(me=H.current)=>{if(!q.current)return;Ft("shrink"),H.current=me;const{frame:Le,growsUp:st}=_(me);Yd(Le),Bt({level:me,frame:Le,shape:Le,animate:!1,open:me!=="collapsed",growsUp:st})},Ne=me=>{const Le=ye.current;if(!q.current||!Le||me===H.current&&!Le.animate)return;Ft("shrink"),H.current=me;const{frame:st,growsUp:ct}=_(me);Yd(st),Bt({level:me,frame:st,shape:st,animate:!1,open:me!=="collapsed",growsUp:ct})},Ge=me=>{re.current=me,he(me),Z$(me),Ft("shrink","click","hover","leave"),ke.current=!1,me==="subtitle"?(P(null),H.current="collapsed"):se("collapsed")},bt=()=>{P(null),Ne("collapsed"),setTimeout(()=>{H.current==="collapsed"&&oe("island_release").catch(()=>{})},wE+60)},ot=(me=!1)=>{Ne("expanded"),me&&(oe("island_focus").catch(()=>{}),setTimeout(()=>nt.current?.focus(),80))};E.useEffect(()=>{let me=!1;const Le=async()=>{const ct=await oe("island_screens").catch(()=>null);if(me||!ct?.length||Cue(F.current,ct))return;F.current=ct;const Xt=ct.find(Dt=>Dt.key===q.current?.key)??q$(ct,f4().last);qe(Xt,f4().screens[Xt.key]??{anchor:"notch"}),De(Dt=>Dt+1),!(X.current?.moved||re.current==="subtitle"&&ye.current)&&se(ye.current?H.current:"collapsed")};Le();const st=setInterval(()=>void Le(),4e3);return()=>{me=!0,clearInterval(st)}},[]),E.useEffect(()=>{u&&oe("island_set_visible",{visible:n}).catch(()=>{})},[n,!!u]),E.useEffect(()=>{const me=[Nn(sn.state,ct=>{Xe.current=!0,e(ct.payload)}),Nn(sn.enabled,ct=>r(ct.payload)),Nn(sn.shortcut,()=>{if(re.current==="subtitle"){Ge("island"),ot(!0);return}H.current==="expanded"&&document.hasFocus()?bt():ot(!0)}),H1().onFocusChanged(ct=>{ct.payload||oe("island_release").catch(()=>{}),!ct.payload&&re.current==="island"&&H.current==="expanded"&&Be()&&!ge.current&&!X.current&&(P(null),Ne("collapsed"))})];Qr(sn.hello);const Le=setInterval(()=>{Xe.current||Qr(sn.hello)},1e3),st=ct=>{ct.key!=="Escape"||re.current==="subtitle"||(ee.current?P(null):bt())};return window.addEventListener("keydown",st),()=>{window.removeEventListener("keydown",st),clearInterval(Le),me.forEach(ct=>void ct.then(Xt=>Xt())),Object.values(Qe.current).forEach(clearTimeout)}},[]),E.useLayoutEffect(()=>{ft.current&&(ft.current.scrollTop=ft.current.scrollHeight)},[Oe?.answer,Oe?.error,Oe?.pending,U]),E.useEffect(()=>{Y&&!Ae.some(me=>me.id===Y.id)&&P(null)},[Ae]);const Yt=me=>{const Le=me?.closest(".island-panel button, .island-panel [data-menu]")??null;if(Le!==j.current){j.current?.removeAttribute("data-hover");const pr=Le?.matches("button")?Le:Le?.querySelector("button");pr?.setAttribute("data-hover",""),j.current=pr??null}const st=me?.closest("[data-menu]")?.dataset.menu??null;st?(clearTimeout($.current),$.current=void 0,A.current!==st&&C(st)):A.current&&!$.current&&($.current=setTimeout(()=>{$.current=void 0,C(null)},300));const ct=st?null:me?.closest("[data-tip]"),Xt=ct?.closest(".island-panel");if(!ct||!Xt){D(pr=>pr&&null);return}const Dt=ct.getBoundingClientRect(),On=Xt.getBoundingClientRect(),hi=ct.dataset.tip,Yi=Dt.bottom-On.top+6,fr=Dt.left-On.left>On.width/2?{text:hi,top:Yi,right:On.right-Dt.right}:{text:hi,top:Yi,left:Dt.left-On.left};D(pr=>pr&&pr.text===fr.text&&pr.top===fr.top&&pr.left===fr.left&&pr.right===fr.right?pr:fr)};E.useEffect(()=>{let me=!1;const Le=setInterval(async()=>{if(me||!ye.current||X.current||ce())return;me=!0;const st=await oe("island_cursor").catch(()=>null);me=!1;const ct=ye.current;if(!st||!ct||ce())return;const[Xt,Dt]=st,On=ct.shape,hi=Xt>=On.x&&Xt<=On.x+On.width&&Dt>=On.y&&Dt<=On.y+On.height;Yt(hi&&H.current==="expanded"&&ct.open?document.elementFromPoint(Xt-ct.frame.x,Dt-ct.frame.y):null),hi!==ke.current&&(ke.current=hi,hi?(Ft("leave"),void 0):(Ft("hover"),H.current==="expanded"&&Be()&&!ge.current&&(Qe.current.leave=setTimeout(()=>{H.current==="expanded"&&Be()&&!ge.current&&!A.current&&!ke.current&&!X.current&&!ue.current&&!at()&&bt()},950))))},50);return()=>clearInterval(Le)},[]);const kn=me=>{const Le=ye.current;me.button!==0||!Le||(me.stopPropagation(),Ft("shrink","click","hover","leave"),ue.current={id:me.pointerId,screenX:me.screenX,screenY:me.screenY,from:{width:Le.frame.width,height:Le.frame.height}},me.currentTarget.setPointerCapture(me.pointerId))},zr=me=>{const Le=ue.current,st=ye.current;if(!Le||Le.id!==me.pointerId||!st||!q.current)return;me.stopPropagation();const ct=me.screenX-Le.screenX,Xt=me.screenY-Le.screenY;Me.current=B8(q.current,{width:Le.from.width-2*ct,height:Le.from.height+(st.growsUp?-Xt:Xt)});const{frame:Dt,growsUp:On}=_("expanded");Yd(Dt),Bt({...st,frame:Dt,shape:Dt,animate:!1,growsUp:On})},un=me=>{ue.current?.id===me.pointerId&&(me.stopPropagation(),ue.current=null,H8(Me.current))},jr=me=>{me.stopPropagation(),Me.current=ZE.expanded,H8(Me.current),se("expanded")},Ce=me=>!!me.closest(".island-header")||!me.closest(".island-panel"),Ze=me=>{const Le=ye.current,st=me.target;Se.current=st;const ct=H.current==="expanded";if(me.button!==0||!Le||st.closest("button, input, label, .menu-options")||ct&&!Ce(st))return;const Xt=Le.frame.x+me.clientX,Dt=Le.frame.y+me.clientY,On=ct||H.current==="collapsed"&&!ht;X.current={id:me.pointerId,panel:ct,screenX:me.screenX,screenY:me.screenY,cursorX:Xt,cursorY:Dt,moved:!1,grabX:On?Xt-Le.frame.x:lo.width/2,grabY:On?Dt-Le.frame.y:lo.height/2},me.currentTarget.setPointerCapture(me.pointerId)},Vt=me=>{const Le=X.current;if(!Le||Le.id!==me.pointerId)return;const st=me.screenX-Le.screenX,ct=me.screenY-Le.screenY;if(!Le.moved&&Math.hypot(st,ct)<4)return;Le.moved||(Le.moved=!0,Ft("shrink","click","hover","leave"),m(!0),Le.panel||(H.current="collapsed"));const Xt=Le.panel?{width:ye.current.frame.width,height:ye.current.frame.height}:lo,Dt={x:Le.cursorX+st-Le.grabX,y:Le.cursorY+ct-Le.grabY,...Xt};Le.rect=Dt,Yd(Dt),Bt(Le.panel?{...ye.current,frame:Dt,shape:Dt,animate:!1}:{level:"collapsed",frame:Dt,shape:Dt,animate:!1,open:!1,growsUp:!1})},Mn=me=>{const Le=X.current;if(!Le||Le.id!==me.pointerId)return;if(X.current=null,!Le.moved||!Le.rect){if(Ft("click"),Le.panel)return;ot();return}m(!1);const st=Le.rect,ct=rM(F.current,{x:st.x+st.width/2,y:st.y+st.height/2})??q.current,Xt=$$(ct,Le.panel?H$(ct,st):st);Sv(ct.key,Xt),qe(ct,Xt),se(Le.panel?"expanded":"collapsed")},Un=me=>{if(H.current==="expanded"){Ft("click");const st=Se.current??me.target;Ce(st)&&!st.closest("button, [data-menu]")&&Ge("subtitle");return}if(!q.current)return;Ft("click");const Le={anchor:"notch"};Sv(q.current.key,Le),qe(q.current,Le),se("collapsed")},$s=()=>{const me=!y;ge.current=me,v(me),rH(me)},ha=Oe?`${Oe.question??""}\0${Oe.quote??""}`:"",Ei=U.key===ha?U.mode:"open",wl=me=>Fe({key:ha,mode:me}),da=aH(w,t?.translation),ci=t?.translation!=="unavailable",dr=me=>{me!=="source"&&t?.translation==="off"&&Qr(sn.translate,!0),k(me),lH(me)},rr=!Oe?.pending,ir=(me,Le)=>{if(!rr||!me.trim())return;const st=xe.images.length?xe.images:void 0,rawQuote=Y?[Y.text,Y.translation].filter(Boolean).join(`
 `):te.trim()&&Le?te.trim():void 0,ct=rawQuote?{question:me,label:Le,quote:rawQuote,focusIds:Y?[Y.id]:void 0,images:st}:{question:me,label:Le,images:st};Qr(sn.ask,ct),ne(""),P(null),xe.clear()},Hs=()=>te.trim()?ir(te):xe.images.length?ir(q3,"Ảnh này nói gì?"):void 0;if(!u)return null;if(be==="subtitle"&&i)return g.jsx(wue,{screen:i,screens:F.current,layout:J,lines:Ae,status:t?.active?"Đang chờ lời nói…":"Điệp Viên Study chưa nghe · rê chuột vào đây và bấm nút ghi để nghe âm thanh máy",active:!!t?.active,canStart:!!t?.canStart,onStop:()=>Qr(sn.stop),onStart:()=>Qr(sn.source,"system"),audioSource:t?.source??null,onSource:me=>Qr(sn.source,me),display:da,translationAvailable:ci,onDisplay:dr,onExit:()=>Ge("island"),onDock:me=>{const Le={anchor:"notch"};Sv(me.key,Le),qe(me,Le),Ge("island")},speech:t?.speech??null,voiced:t?.voiced,onSpeech:me=>Qr(sn.speech,me),onVoice:me=>Qr(sn.voice,me)});const Ur={left:u.shape.x-u.frame.x,top:u.shape.y-u.frame.y,width:u.shape.width,height:u.shape.height,"--notch-height":`${i?.notch?.height??0}px`},ui=!!t?.capturing,Fr=t?.active?ui?"Đang nghe":"Tạm dừng":"Chưa nghe";return g.jsx("div",{className:`island-root ${ht?"at-notch":""} ${u.growsUp?"grows-up":""}`,children:g.jsxs("div",{className:`island-shape level-${u.level} ${u.animate?"animate":""} ${u.open?"open":""} ${f?"dragging":""}`,style:Ur,onPointerDown:Ze,onPointerMove:Vt,onPointerUp:Mn,onPointerCancel:Mn,onDoubleClick:Un,children:[!u.open&&g.jsxs("div",{className:"island-handle",title:"Điệp Viên Study · Bấm để mở rộng bảng dịch, kéo để di chuyển",children:[g.jsx("span",{className:"island-logo",children:g.jsx(t4,{size:20})}),!ht&&g.jsx("span",{className:"island-handle-label",children:ui&&Ae.length?Ae.at(-1).translation||Ae.at(-1).text:t?.active?"Đang nghe trực tiếp…":"Điệp Viên Dịch · Sẵn sàng"}),g.jsx("button",{type:"button",className:`island-pill-action ${t?.active?"active":""}`,title:t?.active?"Dừng nghe":"Bắt đầu nghe ngay",onPointerDown:me=>me.stopPropagation(),onClick:me=>{me.stopPropagation(),Qr(t?.active?sn.stop:sn.start)},children:t?.active?g.jsx(V1,{size:10,fill:"currentColor"}):g.jsx(Tf,{size:12})}),ui?g.jsx(Yb,{}):g.jsx("i",{className:`island-led ${ui?"listening":t?.active?"paused":""}`}),g.jsx(Co,{size:13,style:{color:"#cbd5e1",flex:"none"}})]}),u.open&&u.level==="expanded"&&g.jsxs("div",{className:"island-panel",onMouseMove:me=>Yt(me.target),onMouseLeave:()=>Yt(null),children:[g.jsxs("header",{className:"island-header",title:Be()?"Kéo để di chuyển · nhấp đúp để chuyển sang phụ đề":"Bấm để thu nhỏ · kéo để di chuyển · nhấp đúp để chuyển sang phụ đề",children:[g.jsx("span",{className:"island-header-logo",children:g.jsx(t4,{size:20})}),g.jsxs("div",{className:"island-title",children:[g.jsx("strong",{children:"Điệp Viên Study"}),g.jsxs("small",{children:[ui&&g.jsx(Yb,{}),Fr]})]}),g.jsx("span",{className:"row-spacer"}),g.jsx(Uc,{...O("display"),below:!0,value:da,options:aM.map(me=>({...me,disabled:me.value!=="source"&&!ci})),onChange:dr,icon:g.jsx(gl,{size:15}),title:"Hiển thị",caption:!0,on:da!=="source"}),t?.speech&&g.jsx(Hz,{...O("speech"),below:!0,caption:!0,size:15,speech:t.speech,onToggle:me=>Qr(sn.speech,me),onVoice:me=>Qr(sn.voice,me)}),g.jsx("button",{className:`island-icon ${y?"on":""}`,onClick:$s,"data-tip":y?"Bỏ ghim: tự thu gọn khi bấm ra ngoài":"Ghim: luôn mở","aria-pressed":y,children:g.jsx(lB,{size:15})}),g.jsx(Uc,{...O("source"),below:!0,caption:!0,value:t?.source??null,options:lM.map(me=>({...me,disabled:!t?.active&&!t?.canStart})),onChange:me=>Qr(sn.source,me),disabled:!t?.active&&!t?.canStart,title:t?.active?"Dừng nghe và lưu":"Bắt đầu nghe",icon:t?.active?g.jsx(V1,{size:12,fill:"currentColor"}):g.jsx(Tf,{size:15}),onClick:()=>Qr(t?.active?sn.stop:sn.start),children:G1&&t?.source!=="microphone"&&g.jsx(kue,{audio:R})}),g.jsx("button",{className:"island-icon",onClick:()=>Ge("subtitle"),"data-tip":"Chế độ phụ đề: chỉ hiện câu đang nói · hoặc nhấp đúp thanh trên",children:g.jsx(Xf,{size:15})}),g.jsx("button",{className:"island-icon",onClick:()=>void oe("island_open_main").catch(()=>{}),"data-tip":"Mở cửa sổ Điệp Viên Study",children:g.jsx(o8,{size:15})}),g.jsx("button",{className:"island-icon",onClick:bt,"data-tip":"Thu gọn (Esc)",children:g.jsx(c8,{size:16})})]}),B&&g.jsx("span",{className:"island-tip",role:"tooltip",style:{top:B.top,left:B.left,right:B.right},children:B.text}),t?.active||Ae.length?g.jsxs("div",{className:"island-lines",ref:Nt.ref,onScroll:Nt.onScroll,children:[Ae.map(me=>g.jsx(Mue,{line:me,display:da,selected:Y?.id===me.id,onPick:me.interim?void 0:()=>P(Le=>Le?.id===me.id?null:me),onAsk:me.interim?void 0:()=>{P(me),ot(!0)}},me.id)),!Ae.length&&g.jsx("p",{className:"island-hint",children:"Lời nói sẽ hiện ở đây ngay khi nhận diện được…"})]}):g.jsxs("div",{className:"island-idle",children:[g.jsx("p",{children:"Bấm Bắt đầu nghe để dịch trực tiếp âm thanh máy/micro, chọn Dịch PDF chuẩn bố cục, hoặc nhập bất kỳ câu/từ nào vào ô bên dưới để dịch & giải thích ngay."}),g.jsxs("div",{className:"island-idle-actions",children:[g.jsxs("button",{className:"island-button primary",onClick:()=>Qr(sn.start),children:[g.jsx(Tf,{size:15}),"Bắt đầu nghe"]}),g.jsxs("button",{className:"island-button",style:{background:"rgba(245,158,11,0.22)",borderColor:"rgba(251,191,36,0.5)",color:"#fde68a"},onClick:()=>void oe("translate_pdf_dialog",{service:"google",lang_in:"auto",lang_out:"vi"}).catch(()=>{}),children:[g.jsx(gl,{size:15}),"Dịch File PDF"]}),g.jsxs("button",{className:"island-button",onClick:()=>void oe("island_open_main").catch(()=>{}),children:[g.jsx(o8,{size:15}),"Mở App Chính"]})]}),t&&!t.canStart&&g.jsx("small",{children:t.status})]}),!Nt.following&&Ae.length>0&&g.jsxs("button",{className:"island-button island-latest",onClick:Nt.resume,children:[g.jsx(Hx,{size:13}),"Mới nhất"]}),Oe&&Ei!=="hidden"&&g.jsxs("div",{className:`island-answer ${Ei==="collapsed"?"collapsed":""}`,children:[g.jsxs("div",{className:"island-answer-head",onClick:()=>wl(Ei==="collapsed"?"open":"collapsed"),title:Ei==="collapsed"?"Mở câu trả lời":"Thu gọn câu trả lời",children:[g.jsxs("p",{className:"island-question",children:[!!Oe.images&&g.jsx(WL,{size:13,"aria-label":`${Oe.images} ảnh`}),Oe.question??"Câu trả lời"]}),Oe.pending&&Ei==="collapsed"&&g.jsx(Yb,{}),g.jsx("button",{className:"island-icon","aria-label":Ei==="collapsed"?"Mở câu trả lời":"Thu gọn câu trả lời",children:Ei==="collapsed"?g.jsx(Co,{size:14}):g.jsx(c8,{size:14})}),g.jsx("button",{className:"island-icon","aria-label":"Ẩn câu trả lời",title:"Ẩn câu trả lời",onClick:me=>{me.stopPropagation(),Oe.error?Qr(sn.dismiss):wl("hidden")},children:g.jsx(fs,{size:13})})]}),Ei==="open"&&g.jsx("div",{className:"island-answer-body",ref:ft,children:Oe.error?g.jsxs("p",{className:"island-error",children:[g.jsx(po,{size:14}),Oe.error]}):Oe.answer?g.jsx(Bs,{content:Oe.answer,streaming:Oe.pending}):Oe.pending&&g.jsx("p",{className:"island-hint",children:"Đang trả lời…"})})]}),Y&&g.jsxs("div",{className:"island-quote",children:[g.jsxs("span",{children:["“",Y.text||Y.translation,"”"]}),g.jsx("button",{className:"island-icon",onClick:()=>P(null),title:"Bỏ chọn",children:g.jsx(fs,{size:13})})]}),g.jsxs("div",{className:"island-quickbar",children:[W$.map(me=>{const Le=Sue[me.id];return g.jsxs("button",{type:"button",className:"island-chip",disabled:!rr||(!Y&&!te.trim()&&!Ae.length),onClick:()=>ir(me.question,me.label),children:[g.jsx(Le,{size:12}),me.label]},me.id)}),g.jsxs("button",{type:"button",className:"island-chip gold",onClick:()=>void oe("translate_pdf_dialog",{service:"google",lang_in:"auto",lang_out:"vi"}).catch(()=>{}),title:"Chọn file PDF để dịch giữ nguyên công thức Toán, bảng biểu & bố cục",children:[g.jsx(gl,{size:12}),"Dịch PDF"]}),(Oe?.answer||Ae.length>0)&&g.jsx("button",{type:"button",className:"island-chip",onClick:()=>{const txtCopy=Oe?.answer||(Y?Y.translation||Y.text:Ae.at(-1)?.translation||Ae.at(-1)?.text)||"";txtCopy&&navigator.clipboard?.writeText(txtCopy)},title:"Sao chép bản dịch / câu trả lời mới nhất",children:"Sao chép"})]}),g.jsx(F3,{state:xe}),g.jsxs("form",{className:"island-composer",onSubmit:me=>{me.preventDefault(),Hs()},onDragOver:xe.onDragOver,onDrop:xe.onDrop,children:[g.jsx("input",{ref:nt,value:te,onChange:me=>ne(me.target.value),onPaste:xe.onPaste,disabled:!!Oe?.pending,onFocus:()=>{document.hasFocus()||oe("island_focus").catch(()=>{})},placeholder:xe.images.length?"Hỏi hoặc dịch nội dung trong ảnh này…":Y?"Hỏi thêm về câu đã chọn…":`Nhập câu/từ cần dịch, hỏi AI, hoặc dán ảnh… (${Rm})`}),g.jsx("button",{className:"island-send",type:"submit",disabled:!rr||!te.trim()&&!xe.images.length,"aria-label":"Gửi câu hỏi",children:g.jsx(F1,{size:15})})]}),g.jsx("span",{className:`island-resize ${u.growsUp?"top":"bottom"}`,title:"Kéo để phóng to hoặc thu nhỏ · nhấp đúp để về cỡ mặc định",onPointerDown:kn,onPointerMove:zr,onPointerUp:un,onPointerCancel:un,onDoubleClick:jr})]})]})})}const Pz="__TAURI_INTERNALS__"in window&&H1().label==="island";Pz&&(document.documentElement.classList.add("island-host"),document.documentElement.dataset.theme="dark");TL.createRoot(document.getElementById("root")).render(g.jsx(hl.StrictMode,{children:Pz?g.jsx(Aue,{}):g.jsx(bue,{})}));

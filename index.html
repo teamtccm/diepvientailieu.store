@@ -205,7 +205,7 @@
 
 
 
-    <link rel="stylesheet" href="css/custom.css?v=14.0">
+    <link rel="stylesheet" href="css/custom.css?v=19.0">
 
 
 
@@ -230,7 +230,7 @@
       #liveProofToast.toast-visible { opacity: 1 !important; visibility: visible !important; pointer-events: auto !important; transform: translate3d(0, 0, 0) scale(1) !important; }
 
       @media (max-width: 767px) {
-        input, select, textarea { font-size: 16px !important; min-height: 44px !important; }
+        input:not([type="range"]):not([type="checkbox"]):not([type="radio"]), select, textarea { font-size: 16px !important; min-height: 44px !important; }
         textarea { min-height: 92px !important; }
         #docCheckoutModal > div, #courseCheckoutModal > div, #authModal > div {
           max-height: 92dvh !important;
@@ -336,7 +336,7 @@
 
                         </span>
 
-                        <span class="text-[9px] font-black px-1.5 py-0.5 bg-[#FFA000] text-slate-950 rounded tracking-wider uppercase whitespace-nowrap shadow-sm">
+                        <span class="hidden sm:inline-block text-[9px] font-black px-1.5 py-0.5 bg-[#FFA000] text-slate-950 rounded tracking-wider uppercase whitespace-nowrap shadow-sm">
 
                             STORE
 
@@ -420,11 +420,13 @@
 
                     <span id="headerAccountSyncIcon" class="inline-flex items-center justify-center"><span class="w-5 h-5 rounded-full bg-white flex items-center justify-center shadow-sm"><svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg></span></span>
 
-                    <span id="headerAccountSyncLabel" class="truncate max-w-[78px] sm:max-w-[160px]">Đăng nhập</span>
+                    <span id="headerAccountSyncLabel" class="truncate max-w-[74px] sm:max-w-[160px]">Đăng nhập</span>
 
                 </button>
 
-
+                <button id="mobileQuickMenuBtn" type="button" onclick="toggleMobileQuickMenu()" class="lg:hidden inline-flex items-center justify-center w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white shadow-sm transition shrink-0" aria-label="Menu tiện ích & Tra cứu đơn hàng">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
+                </button>
 
             </div>
 
@@ -2317,7 +2319,7 @@
 
 
 
-                    <div class="grid sm:grid-cols-2 lg:grid-cols-5 gap-4">
+                    <div class="dvtl-home-bento-grid grid sm:grid-cols-2 lg:grid-cols-5 gap-4">
 
 
 
@@ -2377,7 +2379,7 @@
 
 
 
-                                <span></span>
+                                <span aria-hidden="true">→</span>
 
 
 
@@ -2445,7 +2447,7 @@
 
 
 
-                                <span></span>
+                                <span aria-hidden="true">→</span>
 
 
 
@@ -2513,7 +2515,7 @@
 
 
 
-                                <span></span>
+                                <span aria-hidden="true">→</span>
 
 
 
@@ -2561,7 +2563,7 @@
 
 
 
-                                    Đề cương chỉ từ 39k - 59k/môn. Viết BTL từ 32k/trang, cọc chỉ 10% bắt đầu ngay.
+                                    Đề cương đồng giá 50k. Tiểu luận 250k · BTL 450k · Báo cáo 950k trọn gói, không tính theo trang.
 
 
 
@@ -2581,7 +2583,7 @@
 
 
 
-                                <span></span>
+                                <span aria-hidden="true">→</span>
 
 
 
@@ -3340,105 +3342,59 @@
                 <div id="courseCheckoutStep2">
 
                     <div class="p-4 sm:p-5 pt-3 space-y-3">
-
-                        <!-- VietQR + Bank Info -->
-
-                        <div class="bg-gradient-to-br from-[#0B1958] to-[#0D1677] rounded-2xl p-3.5 text-white text-xs">
-
-                            <div class="flex flex-col sm:flex-row items-center gap-3.5">
-
-                                <div class="w-40 h-40 bg-white p-1.5 rounded-xl shadow-md shrink-0 flex items-center justify-center">
-
-                                    <img id="courseQrImage" src="" alt="VietQR ACB" class="w-full h-full object-contain">
-
-                                </div>
-
-                                <div class="flex-1 w-full space-y-1.5">
-
-                                    <div class="inline-flex items-center gap-1 px-2.5 py-0.5 bg-white/15 text-amber-300 font-extrabold text-[10px] rounded-full uppercase">
-
-                                        CHUYỂN KHOẢN NGÂN HÀNG ACB
-
-                                    </div>
-
-                                    <div class="flex justify-between"><span class="text-slate-300">Ngân hàng:</span><strong id="courseBankName">ACB (Á Châu)</strong></div>
-
-                                    <div class="flex justify-between"><span class="text-slate-300">Số TK:</span><strong id="courseSTK" class="text-amber-300 tracking-wider">27820961</strong></div>
-
-                                    <div class="flex justify-between"><span class="text-slate-300">Chủ TK:</span><strong id="courseCTK">TRINH DUC THINH</strong></div>
-
-                                    <div class="flex justify-between"><span class="text-slate-300">Số tiền:</span><strong id="coursePayAmount" class="text-emerald-300">199.000 VNĐ</strong></div>
-
-                                    <div class="pt-1.5 border-t border-white/20 flex justify-between items-center">
-
-                                        <span class="text-slate-300">Nội dung CK:</span>
-
-                                        <div class="flex items-center gap-1.5">
-
-                                            <strong class="text-amber-300 font-mono text-xs" id="courseTransferNote">DVHSA01</strong>
-
-                                            <button type="button" onclick="copyToClipboard(document.getElementById('courseTransferNote').textContent)" class="text-[10px] bg-white/20 hover:bg-white/30 px-2 py-0.5 rounded text-white font-bold">Copy</button>
-
-                                        </div>
-
-                                    </div>
-
-                                </div>
-
+                        <!-- BƯỚC 1: NHẬP GMAIL NHẬN QUYỀN DRIVE TRƯỚC KHI QUÉT QR -->
+                        <div class="bg-slate-50 dark:bg-[#060E2C] border-2 border-blue-200 dark:border-blue-800 rounded-2xl p-3.5 space-y-2.5 text-xs">
+                            <div class="flex items-center justify-between">
+                                <span class="text-[11px] font-black uppercase tracking-wide text-[#0D1677] dark:text-amber-400">Bước 1 · Thông Tin Nhận Quyền Khóa Học</span>
+                                <span id="courseContactSavedChip" class="hidden text-[10px] font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-100 dark:bg-emerald-950 px-2 py-0.5 rounded-full">✓ Đã lưu tự động</span>
                             </div>
-
+                            <div id="courseSavedAccountBanner" class="hidden flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 text-[11px]">
+                                <div class="flex items-center gap-2 min-w-0">
+                                    <svg class="w-4 h-4 text-emerald-600 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                                    <div class="text-emerald-900 dark:text-emerald-200 truncate">
+                                        <span class="font-bold">Gmail nhận khóa học:</span>
+                                        <span id="courseSavedAccountText" class="font-black ml-1"></span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div id="courseEmailInputWrap">
+                                <label class="block text-[11.5px] font-bold text-slate-700 dark:text-slate-200 mb-1">Gmail nhận khóa học Google Drive: <span class="text-red-500">*</span></label>
+                                <input id="courseStudentEmail" type="email" autocomplete="email" inputmode="email" oninput="onCourseCheckoutContactInput()" onblur="onCourseCheckoutContactInput(true)" placeholder="VD: sinhvien@gmail.com (bắt buộc)" class="w-full px-3 py-2 bg-white dark:bg-[#0A143D] border border-slate-300 dark:border-white/20 rounded-xl text-xs text-slate-900 dark:text-white focus:border-[#0D1677] outline-none transition">
+                            </div>
+                            <div>
+                                <label class="block text-[11.5px] font-bold text-slate-700 dark:text-slate-200 mb-1">Số điện thoại Zalo hỗ trợ: <span class="text-red-500">*</span></label>
+                                <input id="courseStudentPhone" type="tel" autocomplete="tel" oninput="onCourseCheckoutContactInput()" onblur="onCourseCheckoutContactInput(true)" placeholder="VD: 0912345678" class="w-full px-3 py-2 bg-white dark:bg-[#0A143D] border border-slate-300 dark:border-white/20 rounded-xl text-xs text-slate-900 dark:text-white focus:border-[#0D1677] outline-none transition" inputmode="numeric" pattern="[0-9]*" maxlength="11">
+                            </div>
                         </div>
 
-
-
-                        <!-- Google Account Badge / Email & Required Phone -->
-
-                        <div class="bg-slate-50 dark:bg-[#060E2C] border border-slate-200 dark:border-white/15 rounded-2xl p-3.5 space-y-2.5 text-xs">
-
-                            <!-- Shown when ALREADY logged in with Google -->
-
-                            <div id="courseSavedAccountBanner" class="hidden flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 text-[11px]">
-
-                                <div class="flex items-center gap-2 min-w-0">
-
-                                    <svg class="w-4 h-4 text-emerald-600 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-
-                                    <div class="text-emerald-900 dark:text-emerald-200 truncate">
-
-                                        <span class="font-bold">Gmail nhận khóa học:</span>
-
-                                        <span id="courseSavedAccountText" class="font-black ml-1"></span>
-
-                                    </div>
-
+                        <!-- BƯỚC 2: VIETQR + BANK INFO (CÓ LỚP CHẮN AN TOÀN NẾU CHƯA ĐIỀN GMAIL) -->
+                        <div class="bg-gradient-to-br from-[#0B1958] to-[#0D1677] rounded-2xl p-3.5 text-white text-xs relative overflow-hidden">
+                            <div id="courseQrGuardOverlay" onclick="document.getElementById('courseStudentEmail')?.focus()" class="hidden absolute inset-0 z-20 bg-[#040A26]/85 backdrop-blur-[5px] flex flex-col items-center justify-center p-4 text-center cursor-pointer">
+                                <div class="w-10 h-10 rounded-full bg-[#FFA000] text-slate-950 flex items-center justify-center font-black text-lg mb-2 shadow-lg">1</div>
+                                <div class="text-sm font-black text-white">Nhập Gmail nhận khóa học ở Bước 1 trước</div>
+                                <div class="text-[11px] text-sky-200 mt-1">Mã QR sẽ mở ngay khi bạn nhập Gmail để hệ thống cấp quyền tự động không bị thất lạc.</div>
+                            </div>
+                            <div class="flex flex-col sm:flex-row items-center gap-3.5">
+                                <div class="w-40 h-40 bg-white p-1.5 rounded-xl shadow-md shrink-0 flex items-center justify-center">
+                                    <img id="courseQrImage" src="" alt="VietQR ACB" class="w-full h-full object-contain">
                                 </div>
-
+                                <div class="flex-1 w-full space-y-1.5">
+                                    <div class="inline-flex items-center gap-1 px-2.5 py-0.5 bg-white/15 text-amber-300 font-extrabold text-[10px] rounded-full uppercase">
+                                        BƯỚC 2 · QUÉT VIETQR NGÂN HÀNG ACB
+                                    </div>
+                                    <div class="flex justify-between"><span class="text-slate-300">Ngân hàng:</span><strong id="courseBankName">ACB (Á Châu)</strong></div>
+                                    <div class="flex justify-between"><span class="text-slate-300">Số TK:</span><strong id="courseSTK" class="text-amber-300 tracking-wider">27820961</strong></div>
+                                    <div class="flex justify-between"><span class="text-slate-300">Chủ TK:</span><strong id="courseCTK">TRINH DUC THINH</strong></div>
+                                    <div class="flex justify-between"><span class="text-slate-300">Số tiền:</span><strong id="coursePayAmount" class="text-emerald-300">199.000 VNĐ</strong></div>
+                                    <div class="pt-1.5 border-t border-white/20 flex justify-between items-center">
+                                        <span class="text-slate-300">Nội dung CK:</span>
+                                        <div class="flex items-center gap-1.5">
+                                            <strong class="text-amber-300 font-mono text-xs" id="courseTransferNote">DVHSA01</strong>
+                                            <button type="button" onclick="copyToClipboard(document.getElementById('courseTransferNote').textContent)" class="text-[10px] bg-white/20 hover:bg-white/30 px-2 py-0.5 rounded text-white font-bold">Copy</button>
+                                        </div>
+                                    </div>
+                                </div>
                             </div>
-
-
-
-                            <!-- Shown when NOT logged in with Google -->
-
-                            <div id="courseEmailInputWrap">
-
-                                <label class="block text-[11.5px] font-bold text-slate-700 dark:text-slate-200 mb-1">Email Gmail phân phát khóa học Google Drive: <span class="text-red-500">*</span></label>
-
-                                <input id="courseStudentEmail" type="email" oninput="onCourseCheckoutContactInput()" placeholder="Nhập Gmail nhận quyền Google Drive (bắt buộc)" class="w-full px-3 py-2 bg-white dark:bg-[#0A143D] border border-slate-300 dark:border-white/20 rounded-xl text-xs text-slate-900 dark:text-white focus:border-[#0D1677] outline-none transition">
-
-                            </div>
-
-
-
-                            <!-- ALWAYS REQUIRED: Phone / Zalo -->
-
-                            <div>
-
-                                <label class="block text-[11.5px] font-bold text-slate-700 dark:text-slate-200 mb-1">Số điện thoại Zalo để nhận hỗ trợ: <span class="text-red-500">*</span></label>
-
-                                <input id="courseStudentPhone" type="tel" oninput="onCourseCheckoutContactInput()" placeholder="Nhập số điện thoại Zalo (chỉ nhập chữ số)" class="w-full px-3 py-2 bg-white dark:bg-[#0A143D] border border-slate-300 dark:border-white/20 rounded-xl text-xs text-slate-900 dark:text-white focus:border-[#0D1677] outline-none transition" inputmode="numeric" pattern="[0-9]*" maxlength="11">
-
-                            </div>
-
                         </div>
 
 
@@ -3859,7 +3815,7 @@
 
 
 
-                                           placeholder="Nhập tên môn hoặc viết tắt (VD: TCC, KTL, Toán cao cấp, Triết, PLDC...)" 
+                                           placeholder="VD: Triết, PLĐC, KTCT, Toán..." 
 
 
 
@@ -4103,30 +4059,11 @@
 
 
 
-                        <h1 class="text-xl sm:text-2xl lg:text-3xl font-black mt-3 mb-2 font-condensed tracking-wide uppercase whitespace-nowrap overflow-hidden text-ellipsis">
-
-
-
-                            Đăng Ký Đặt Viết Bài Tập Lớn, Tiểu Luận & Báo Cáo
-
-
-
+                        <h1 class="text-xl sm:text-2xl lg:text-3xl font-black mt-3 mb-2 font-condensed tracking-wide uppercase leading-snug">
+                            Đăng Ký Đặt Viết Tiểu Luận, Bài Tập Lớn &amp; Báo Cáo
                         </h1>
-
-
-
-                        <p class="text-xs sm:text-sm text-slate-300">
-
-
-
-                            Điền thông tin đề bài bên dưới. Hệ thống sẽ tính toán chi phí và mã giao dịch cọc (10%) <br>
-
-
-
-                            để nhân viên hỗ trợ bắt đầu làm bài ngay!
-
-
-
+                        <p class="text-xs sm:text-sm text-slate-200 leading-relaxed max-w-2xl">
+                            Báo giá trọn gói minh bạch (không tính theo số trang) — chọn loại bài và kéo thanh mức điểm mong muốn để chốt chi phí tự động ngay lập tức.
                         </p>
 
 
@@ -4376,21 +4313,9 @@
 
 
                                     <select id="srvTypeSelect" class="w-full bg-slate-50 dark:bg-[#060E2C] border border-slate-300 dark:border-white/10 focus:border-[#0D1677] rounded-xl px-4 py-2.5 text-xs font-bold text-slate-800 dark:text-slate-100 outline-none transition cursor-pointer">
-
-
-
-                                        <option value="btl">Bài Tập Lớn (BTL) - 30k~35k/trang</option>
-
-
-
-                                        <option value="tieu_luan">Tiểu Luận Môn Học - 20k~25k/trang</option>
-
-
-
-                                        <option value="bao_cao">Báo Cáo Thực Tập - 40k~50k/trang</option>
-
-
-
+                                        <option value="tieu_luan">Tiểu Luận Môn Học — 250.000đ</option>
+                                        <option value="btl" selected>Bài Tập Lớn (BTL) — 450.000đ</option>
+                                        <option value="bao_cao">Báo Cáo Thực Tập — 950.000đ</option>
                                     </select>
 
 
@@ -4439,50 +4364,49 @@
 
 
 
-                            <!-- Số trang & Deadline -->
-
-
-
-                            <div class="grid sm:grid-cols-2 gap-4">
-
-
-
-                                <div>
-
-
-
-                                    <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">Số Trang Dự Kiến: <span class="text-red-500">*</span></label>
-
-
-
-                                    <input type="number" id="srvPagesInput" min="5" max="150" value="15" required class="w-full bg-slate-50 dark:bg-[#060E2C] border border-slate-300 dark:border-white/10 focus:border-[#0D1677] rounded-xl px-4 py-2.5 text-xs font-black text-[#0D1677] dark:text-amber-400 outline-none transition">
-
-
-
-                                    <span class="text-[10px] text-slate-400">Không tính trang bìa & mục lục</span>
-
-
-
+                            <!-- Thanh Kéo Mức Điểm Mong Muốn & Hạn Nộp (Không tính theo số trang) -->
+                            <div class="p-4 sm:p-5 rounded-2xl bg-gradient-to-br from-slate-50 via-blue-50/40 to-amber-50/40 dark:from-[#060E2C] dark:via-[#08133A] dark:to-[#0A1744] border border-blue-200/80 dark:border-white/15 space-y-3">
+                                <div class="flex flex-wrap items-center justify-between gap-2">
+                                    <label for="srvTargetScoreSlider" class="!mb-0 text-xs font-extrabold text-slate-800 dark:text-white flex items-center gap-1.5">
+                                        <svg class="w-4 h-4 text-[#0D1677] dark:text-amber-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                                        <span>Thanh Kéo Mức Điểm Mong Muốn:</span>
+                                    </label>
+                                    <span id="srvScoreLiveBadge" class="px-3 py-1 rounded-full text-[11px] font-black bg-[#0D1677] text-white shadow-sm transition-all">
+                                        Mức 7 – 8 Điểm · Giá Gốc (+0đ)
+                                    </span>
                                 </div>
 
-
-
-                                <div>
-
-
-
-                                    <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">Hạn Nộp (Deadline): <span class="text-red-500">*</span></label>
-
-
-
-                                    <input type="datetime-local" id="srvDeadlineInput" required class="w-full bg-slate-50 dark:bg-[#060E2C] border border-slate-300 dark:border-white/10 focus:border-[#0D1677] rounded-xl px-4 py-2.5 text-xs text-slate-800 dark:text-slate-100 outline-none transition">
-
-
-
+                                <div class="px-1">
+                                    <input type="range" id="srvTargetScoreSlider" min="7" max="9" step="1" value="8" class="dvtl-score-slider" style="--score-pct: 50%;" aria-label="Chọn mức điểm mong muốn">
+                                    <div class="flex justify-between text-[11px] font-bold text-slate-500 dark:text-slate-300 mt-1 select-none">
+                                        <button type="button" onclick="setServiceTargetScore(7)" class="hover:text-[#0D1677] dark:hover:text-amber-300 transition">7.0 Điểm</button>
+                                        <button type="button" onclick="setServiceTargetScore(8)" class="hover:text-[#0D1677] dark:hover:text-amber-300 transition">8.0 Điểm (Chuẩn)</button>
+                                        <button type="button" onclick="setServiceTargetScore(9)" class="text-amber-700 dark:text-amber-400 font-black hover:underline transition">9.0+ Điểm (A/A+)</button>
+                                    </div>
                                 </div>
 
+                                <div class="grid grid-cols-2 gap-2.5 pt-1">
+                                    <button type="button" id="btnScoreTierStd" onclick="setServiceTargetScore(8)" class="p-2.5 rounded-xl border-2 border-[#0D1677] bg-white dark:bg-[#0B1958] text-left transition shadow-sm">
+                                        <div class="flex items-center justify-between gap-1">
+                                            <span class="text-xs font-black text-[#0D1677] dark:text-white">7 – 8 Điểm</span>
+                                            <span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-slate-100 dark:bg-white/10 text-slate-700 dark:text-slate-200">+0đ</span>
+                                        </div>
+                                        <div class="text-[10.5px] text-slate-500 dark:text-slate-300 mt-0.5">Chuẩn bố cục &amp; trích dẫn</div>
+                                    </button>
+                                    <button type="button" id="btnScoreTierHigh" onclick="setServiceTargetScore(9)" class="p-2.5 rounded-xl border border-slate-200 dark:border-white/15 bg-white/70 dark:bg-[#060E2C]/80 text-left transition hover:border-amber-400">
+                                        <div class="flex items-center justify-between gap-1">
+                                            <span class="text-xs font-black text-slate-900 dark:text-amber-300">9 – 10 Điểm (A+)</span>
+                                            <span id="srvHighScoreDeltaChip" class="text-[10px] font-black px-1.5 py-0.5 rounded bg-amber-100 dark:bg-amber-500/20 text-amber-800 dark:text-amber-300">+100k</span>
+                                        </div>
+                                        <div class="text-[10.5px] text-slate-500 dark:text-slate-300 mt-0.5">Chuyên sâu &amp; số liệu thực tế</div>
+                                    </button>
+                                </div>
+                            </div>
 
-
+                            <!-- Hạn Nộp (Deadline) -->
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">Hạn Nộp Bài (Deadline): <span class="text-red-500">*</span></label>
+                                <input type="datetime-local" id="srvDeadlineInput" required class="w-full bg-slate-50 dark:bg-[#060E2C] border border-slate-300 dark:border-white/10 focus:border-[#0D1677] rounded-xl px-4 py-2.5 text-xs text-slate-800 dark:text-slate-100 outline-none transition">
                             </div>
 
 
@@ -4627,26 +4551,25 @@
 
 
 
+                            <!-- INLINE LIVE COST SUMMARY (HIỂN THỊ TRỰC TIẾP TRÊN MOBILE & DESKTOP) -->
+                            <div class="p-3.5 rounded-2xl bg-[#081347] text-white border border-amber-400/40 flex flex-wrap items-center justify-between gap-3 shadow-md">
+                                <div>
+                                    <div class="text-[10.5px] text-sky-200 font-semibold" id="srvInlineSummaryMeta">Bài Tập Lớn · Mục tiêu 7–8 điểm (Trọn gói)</div>
+                                    <div class="text-base sm:text-lg font-black text-white font-condensed tracking-wider mt-0.5">
+                                        Tổng trọn gói: <span id="srvInlineTotalText" class="text-[#FFA000]">450.000 VNĐ</span>
+                                    </div>
+                                </div>
+                                <div class="text-right bg-white/10 px-3 py-1.5 rounded-xl border border-white/15">
+                                    <div class="text-[10px] text-amber-200 font-bold uppercase">Cọc khởi động</div>
+                                    <div id="srvInlineDepositText" class="text-sm font-black text-emerald-300 font-condensed tracking-wider">50.000 VNĐ</div>
+                                </div>
+                            </div>
+
                             <!-- SUBMIT BUTTON -->
-
-
-
-                            <div class="pt-4">
-
-
-
+                            <div class="pt-2">
                                 <button type="submit" id="btnSubmitServiceOrder" class="w-full py-4 bg-[#FFA000] hover:bg-amber-500 text-slate-950 font-black text-sm rounded-2xl shadow-lg transition font-condensed tracking-wider uppercase">
-
-
-
-                                    GỬI YÊU CẦU ĐẶT BÀI
-
-
-
+                                    GỬI YÊU CẦU ĐẶT BÀI &amp; NHẬN MÃ CỌC
                                 </button>
-
-
-
                             </div>
 
 
@@ -4696,33 +4619,16 @@
 
 
                                 <div class="flex justify-between text-slate-600 dark:text-slate-300">
-
-
-
-                                    <span>Đơn giá theo trang:</span>
-
-
-
-                                    <strong id="calcPricePerP" class="text-slate-900 dark:text-white">32.000đ / trang</strong>
-
-
-
+                                    <span>Giá gói trọn gói (7–8 điểm):</span>
+                                    <strong id="calcPricePerP" class="text-slate-900 dark:text-white">450.000 VNĐ</strong>
                                 </div>
-
-
-
                                 <div class="flex justify-between text-slate-600 dark:text-slate-300">
-
-
-
-                                    <span>Tổng chi phí dự kiến:</span>
-
-
-
-                                    <strong id="calcTotalEst" class="text-base font-black text-slate-900 dark:text-white font-condensed tracking-wider">480.000 VNĐ</strong>
-
-
-
+                                    <span>Mức điểm chọn (<span id="calcScoreLabelRight" class="font-bold text-[#0D1677] dark:text-amber-300">7–8 điểm</span>):</span>
+                                    <strong id="calcScoreSurcharge" class="text-emerald-700 dark:text-emerald-400">+0đ</strong>
+                                </div>
+                                <div class="flex justify-between text-slate-600 dark:text-slate-300 pt-2 border-t border-slate-100 dark:border-white/10">
+                                    <span class="font-bold">Tổng trọn gói (không tính trang):</span>
+                                    <strong id="calcTotalEst" class="text-base font-black text-slate-900 dark:text-white font-condensed tracking-wider">450.000 VNĐ</strong>
                                 </div>
 
 
@@ -5067,18 +4973,12 @@
 
 
 
-                            <div class="mb-6 pb-6 border-b border-slate-100 dark:border-white/10">
-
-
-
-                                <div class="text-3xl font-black text-[#0D1677] dark:text-amber-400 font-condensed tracking-wider">30.000đ - 35.000đ</div>
-
-
-
-                                <div class="text-xs text-slate-400 font-semibold mt-1">/ trang (Tuỳ đề tài & độ khó)</div>
-
-
-
+                            <div class="mb-6 pb-5 border-b border-slate-100 dark:border-white/10">
+                                <div class="text-3xl font-black text-[#0D1677] dark:text-amber-400 font-condensed tracking-wider">450.000đ <span class="text-sm font-bold text-slate-400">/ trọn gói</span></div>
+                                <div class="text-xs text-slate-500 dark:text-slate-300 font-semibold mt-1">Mức 7–8 điểm (Không tính theo số trang)</div>
+                                <div class="mt-2 inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-50 dark:bg-amber-500/15 border border-amber-200 dark:border-amber-500/30 text-[11px] font-bold text-amber-800 dark:text-amber-300">
+                                    ★ Mục tiêu 9+ điểm (A+): 550.000đ (+100k)
+                                </div>
                             </div>
 
 
@@ -5103,7 +5003,7 @@
 
 
 
-                                <li class="flex items-center gap-2 text-slate-400"><span class="text-[#FFA000] font-bold">ℹ</span> <em>Không tính trang bìa và mục lục</em></li>
+                                <li class="flex items-center gap-2 text-slate-400"><span class="text-[#FFA000] font-bold">ℹ</span> <em>Trọn gói hoàn chỉnh từ A–Z, không phát sinh phí theo trang</em></li>
 
 
 
@@ -5115,9 +5015,7 @@
 
 
 
-                        <button onclick="switchView('service')" class="w-full py-3.5 bg-[#0D1677] hover:bg-[#1E40AF] text-white font-bold text-xs rounded-xl shadow-lg transition">
-
-
+                        <button onclick="selectServiceAndOpen('btl')" class="w-full py-3.5 bg-[#0D1677] hover:bg-[#1E40AF] text-white font-bold text-xs rounded-xl shadow-lg transition">
 
                             ĐẶT VIẾT BTL NGAY
 
@@ -5175,18 +5073,12 @@
 
 
 
-                            <div class="mb-6 pb-6 border-b border-slate-100 dark:border-white/10">
-
-
-
-                                <div class="text-3xl font-black text-amber-600 dark:text-amber-400 font-condensed tracking-wider">20.000đ - 25.000đ</div>
-
-
-
-                                <div class="text-xs text-slate-400 font-semibold mt-1">/ trang (Tuỳ đề tài & độ khó)</div>
-
-
-
+                            <div class="mb-6 pb-5 border-b border-slate-100 dark:border-white/10">
+                                <div class="text-3xl font-black text-amber-600 dark:text-amber-400 font-condensed tracking-wider">250.000đ <span class="text-sm font-bold text-slate-400">/ trọn gói</span></div>
+                                <div class="text-xs text-slate-500 dark:text-slate-300 font-semibold mt-1">Mức 7–8 điểm (Không tính theo số trang)</div>
+                                <div class="mt-2 inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-100/80 dark:bg-amber-500/20 border border-amber-300 dark:border-amber-500/40 text-[11px] font-bold text-amber-900 dark:text-amber-200">
+                                    ★ Mục tiêu 9+ điểm (A+): 300.000đ (+50k)
+                                </div>
                             </div>
 
 
@@ -5211,7 +5103,7 @@
 
 
 
-                                <li class="flex items-center gap-2 text-slate-400"><span class="text-[#FFA000] font-bold">ℹ</span> <em>Không tính trang bìa và mục lục</em></li>
+                                <li class="flex items-center gap-2 text-slate-400"><span class="text-[#FFA000] font-bold">ℹ</span> <em>Trọn gói hoàn chỉnh từ A–Z, không phát sinh phí theo trang</em></li>
 
 
 
@@ -5223,9 +5115,7 @@
 
 
 
-                        <button onclick="switchView('service')" class="w-full py-4 bg-[#FFA000] hover:bg-amber-500 text-slate-950 font-black text-xs rounded-xl shadow-lg transition">
-
-
+                        <button onclick="selectServiceAndOpen('tieu_luan')" class="w-full py-4 bg-[#FFA000] hover:bg-amber-500 text-slate-950 font-black text-xs rounded-xl shadow-lg transition">
 
                             ĐẶT VIẾT TIỂU LUẬN NGAY
 
@@ -5271,18 +5161,12 @@
 
 
 
-                            <div class="mb-6 pb-6 border-b border-slate-100 dark:border-white/10">
-
-
-
-                                <div class="text-3xl font-black text-[#0D1677] dark:text-amber-400 font-condensed tracking-wider">40.000đ - 50.000đ</div>
-
-
-
-                                <div class="text-xs text-slate-400 font-semibold mt-1">/ trang (Tuỳ đề tài & độ khó)</div>
-
-
-
+                            <div class="mb-6 pb-5 border-b border-slate-100 dark:border-white/10">
+                                <div class="text-3xl font-black text-[#0D1677] dark:text-amber-400 font-condensed tracking-wider">950.000đ <span class="text-sm font-bold text-slate-400">/ trọn gói</span></div>
+                                <div class="text-xs text-slate-500 dark:text-slate-300 font-semibold mt-1">Mức 7–8 điểm (Không tính theo số trang)</div>
+                                <div class="mt-2 inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-purple-50 dark:bg-purple-500/15 border border-purple-200 dark:border-purple-500/30 text-[11px] font-bold text-purple-800 dark:text-purple-300">
+                                    ★ Mục tiêu 9+ điểm (A+): 1.200.000đ (+250k)
+                                </div>
                             </div>
 
 
@@ -5307,7 +5191,7 @@
 
 
 
-                                <li class="flex items-center gap-2 text-slate-400"><span class="text-[#FFA000] font-bold">ℹ</span> <em>Không tính trang bìa và mục lục</em></li>
+                                <li class="flex items-center gap-2 text-slate-400"><span class="text-[#FFA000] font-bold">ℹ</span> <em>Trọn gói hoàn chỉnh từ A–Z, không phát sinh phí theo trang</em></li>
 
 
 
@@ -5319,9 +5203,7 @@
 
 
 
-                        <button onclick="switchView('service')" class="w-full py-3.5 bg-[#0D1677] hover:bg-[#1E40AF] text-white font-bold text-xs rounded-xl shadow-lg transition">
-
-
+                        <button onclick="selectServiceAndOpen('bao_cao')" class="w-full py-3.5 bg-[#0D1677] hover:bg-[#1E40AF] text-white font-bold text-xs rounded-xl shadow-lg transition">
 
                             ĐẶT VIẾT BÁO CÁO NGAY
 
@@ -6323,100 +6205,59 @@
 
 
 
-                <!-- QR & Bank Info Box -->
-
-                <div class="bg-[#040A26] text-white rounded-2xl p-3.5 mb-3 border border-white/10">
-
-                    <div class="flex flex-col sm:flex-row items-center gap-3.5">
-
-                        <div id="docQrContainer" class="w-40 h-40 bg-white p-1.5 rounded-xl shadow-inner shrink-0 flex items-center justify-center border border-blue-400 overflow-hidden">
-
-                            <img id="docQrImage" src="" alt="Mã QR ACB" class="w-full h-full object-contain">
-
-                        </div>
-
-                        <div class="flex-1 w-full bg-white/10 rounded-xl p-2.5 text-left text-xs space-y-1.5 font-mono">
-
-                            <div class="inline-flex items-center gap-1 px-2 py-0.5 bg-blue-500/20 text-blue-300 font-bold text-[9.5px] rounded-full uppercase font-sans">
-
-                                CHUYỂN KHOẢN NGÂN HÀNG ACB
-
-                            </div>
-
-                            <div class="flex justify-between"><span class="text-slate-400">Ngân hàng:</span><span id="checkoutBankName" class="font-bold text-blue-400">ACB</span></div>
-
-                            <div class="flex justify-between"><span class="text-slate-400">Số TK:</span><span id="checkoutSTK" class="font-bold text-white">27820961</span></div>
-
-                            <div class="flex justify-between"><span class="text-slate-400">Chủ TK:</span><span id="checkoutCTK" class="font-bold text-white">TRINH DUC THINH</span></div>
-
-                            <div class="flex justify-between"><span class="text-slate-400">Số tiền:</span><span id="checkoutPayAmount" class="font-bold text-emerald-400">50.000 VNĐ</span></div>
-
-                            <div class="flex justify-between items-center pt-1 border-t border-white/15">
-
-                                <span class="text-slate-400">Nội dung CK:</span>
-
-                                <div class="flex items-center gap-1.5">
-
-                                    <span id="checkoutMemoCode" class="font-bold text-[#FFA000]">DCKTL101</span>
-
-                                    <button type="button" onclick="copyToClipboard(document.getElementById('checkoutMemoCode').textContent)" class="text-[10px] bg-white/20 hover:bg-white/30 px-2 py-0.5 rounded text-white font-sans font-bold">Copy</button>
-
-                                </div>
-
-                            </div>
-
-                        </div>
-
+                <!-- BƯỚC 1: NHẬP GMAIL NHẬN TÀI LIỆU GOOGLE DRIVE TRƯỚC KHI QUÉT QR -->
+                <div class="bg-slate-50 dark:bg-[#060E2C] border-2 border-blue-200 dark:border-blue-800 rounded-2xl p-3.5 mb-3 space-y-2.5 text-xs">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[11px] font-black uppercase tracking-wide text-[#0D1677] dark:text-amber-400">Bước 1 · Nhập Gmail Nhận File Drive</span>
+                        <span id="docContactSavedChip" class="hidden text-[10px] font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-100 dark:bg-emerald-950 px-2 py-0.5 rounded-full">✓ Đã lưu tự động</span>
                     </div>
-
+                    <div id="docGoogleLoggedBanner" class="hidden flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800">
+                        <div class="flex items-center gap-2 min-w-0">
+                            <svg class="w-4 h-4 text-emerald-600 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                            <div class="truncate text-emerald-900 dark:text-emerald-200">
+                                <span class="font-bold text-[11px]">Gmail nhận tài liệu:</span>
+                                <strong id="docSavedAccountText" class="ml-1 text-[11.5px]"></strong>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="docEmailInputWrap">
+                        <label class="block font-bold text-slate-700 dark:text-slate-200 text-xs sm:text-[11.5px] mb-1">Gmail nhận tài liệu Google Drive: <span class="text-red-500">*</span></label>
+                        <input type="email" id="checkoutEmailInput" autocomplete="email" inputmode="email" oninput="onDocCheckoutContactInput()" onblur="onDocCheckoutContactInput(true)" placeholder="VD: sinhvien@gmail.com (bắt buộc)" class="w-full bg-white dark:bg-[#0A143D] border border-slate-300 dark:border-white/20 focus:border-[#0D1677] rounded-xl px-3.5 py-2.5 text-base sm:text-xs text-slate-900 dark:text-white outline-none">
+                    </div>
+                    <div>
+                        <label class="block font-bold text-slate-700 dark:text-slate-200 text-xs sm:text-[11.5px] mb-1">Số điện thoại Zalo hỗ trợ: <span class="text-red-500">*</span></label>
+                        <input type="tel" id="checkoutPhoneInput" autocomplete="tel" oninput="onDocCheckoutContactInput()" onblur="onDocCheckoutContactInput(true)" placeholder="VD: 0912345678" class="w-full bg-white dark:bg-[#0A143D] border border-slate-300 dark:border-white/20 focus:border-[#0D1677] rounded-xl px-3.5 py-2.5 text-base sm:text-xs text-slate-900 dark:text-white outline-none" inputmode="numeric" pattern="[0-9]*" maxlength="11">
+                    </div>
                 </div>
 
-
-
-                <!-- Google Account / Email & Required Phone Box -->
-
-                <div class="bg-slate-50 dark:bg-[#060E2C] border border-slate-200 dark:border-white/15 rounded-2xl p-3.5 mb-3 space-y-2.5 text-xs">
-
-                    <!-- Shown when ALREADY logged in with Google -->
-
-                    <div id="docGoogleLoggedBanner" class="hidden flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800">
-
-                        <div class="flex items-center gap-2 min-w-0">
-
-                            <svg class="w-4 h-4 text-emerald-600 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-
-                            <div class="truncate text-emerald-900 dark:text-emerald-200">
-
-                                <span class="font-bold text-[11px]">Gmail nhận tài liệu:</span>
-
-                                <strong id="docSavedAccountText" class="ml-1 text-[11.5px]"></strong>
-
-                            </div>
-
+                <!-- BƯỚC 2: QR & BANK INFO BOX (CÓ LỚP CHẮN AN TOÀN KHI CHƯA NHẬP GMAIL) -->
+                <div class="bg-[#040A26] text-white rounded-2xl p-3.5 mb-3 border border-white/10 relative overflow-hidden">
+                    <div id="docQrGuardOverlay" onclick="document.getElementById('checkoutEmailInput')?.focus()" class="hidden absolute inset-0 z-20 bg-[#040A26]/88 backdrop-blur-[5px] flex flex-col items-center justify-center p-4 text-center cursor-pointer">
+                        <div class="w-10 h-10 rounded-full bg-[#FFA000] text-slate-950 flex items-center justify-center font-black text-lg mb-2 shadow-lg">1</div>
+                        <div class="text-sm font-black text-white">Nhập Gmail nhận file ở Bước 1 trước</div>
+                        <div class="text-[11px] text-sky-200 mt-1">Mã QR thanh toán 50.000đ sẽ hiện ngay sau khi bạn điền Gmail nhận link Google Drive.</div>
+                    </div>
+                    <div class="flex flex-col sm:flex-row items-center gap-3.5">
+                        <div id="docQrContainer" class="w-40 h-40 bg-white p-1.5 rounded-xl shadow-inner shrink-0 flex items-center justify-center border border-blue-400 overflow-hidden">
+                            <img id="docQrImage" src="" alt="Mã QR ACB" class="w-full h-full object-contain">
                         </div>
-
+                        <div class="flex-1 w-full bg-white/10 rounded-xl p-2.5 text-left text-xs space-y-1.5 font-mono">
+                            <div class="inline-flex items-center gap-1 px-2 py-0.5 bg-blue-500/20 text-blue-300 font-bold text-[9.5px] rounded-full uppercase font-sans">
+                                BƯỚC 2 · QUÉT VIETQR NGÂN HÀNG ACB
+                            </div>
+                            <div class="flex justify-between"><span class="text-slate-400">Ngân hàng:</span><span id="checkoutBankName" class="font-bold text-blue-400">ACB</span></div>
+                            <div class="flex justify-between"><span class="text-slate-400">Số TK:</span><span id="checkoutSTK" class="font-bold text-white">27820961</span></div>
+                            <div class="flex justify-between"><span class="text-slate-400">Chủ TK:</span><span id="checkoutCTK" class="font-bold text-white">TRINH DUC THINH</span></div>
+                            <div class="flex justify-between"><span class="text-slate-400">Số tiền:</span><span id="checkoutPayAmount" class="font-bold text-emerald-400">50.000 VNĐ</span></div>
+                            <div class="flex justify-between items-center pt-1 border-t border-white/15">
+                                <span class="text-slate-400">Nội dung CK:</span>
+                                <div class="flex items-center gap-1.5">
+                                    <span id="checkoutMemoCode" class="font-bold text-[#FFA000]">DCKTL101</span>
+                                    <button type="button" onclick="copyToClipboard(document.getElementById('checkoutMemoCode').textContent)" class="text-[10px] bg-white/20 hover:bg-white/30 px-2 py-0.5 rounded text-white font-sans font-bold">Copy</button>
+                                </div>
+                            </div>
+                        </div>
                     </div>
-
-
-
-                    <!-- Shown when NOT logged in with Google -->
-
-                    <div id="docEmailInputWrap">
-
-                        <label class="block font-bold text-slate-700 dark:text-slate-200 text-xs sm:text-[11.5px] mb-1.5">Email Gmail phân phát tài liệu Google Drive: <span class="text-red-500">*</span></label>
-
-                        <input type="email" id="checkoutEmailInput" autocomplete="email" inputmode="email" oninput="onDocCheckoutContactInput()" placeholder="Nhập Gmail nhận link Google Drive (bắt buộc)" class="w-full bg-white dark:bg-[#0A143D] border border-slate-300 dark:border-white/20 focus:border-[#0D1677] rounded-xl px-3.5 py-2.5 text-base sm:text-xs text-slate-900 dark:text-white outline-none">
-
-                    </div>
-
-                    <div>
-
-                        <label class="block font-bold text-slate-700 dark:text-slate-200 text-xs sm:text-[11.5px] mb-1.5">Số điện thoại Zalo để nhận hỗ trợ: <span class="text-red-500">*</span></label>
-
-                        <input type="tel" id="checkoutPhoneInput" autocomplete="tel" oninput="onDocCheckoutContactInput()" placeholder="Nhập số điện thoại Zalo (chỉ nhập chữ số)" class="w-full bg-white dark:bg-[#0A143D] border border-slate-300 dark:border-white/20 focus:border-[#0D1677] rounded-xl px-3.5 py-2.5 text-base sm:text-xs text-slate-900 dark:text-white outline-none" inputmode="numeric" pattern="[0-9]*" maxlength="11">
-
-                    </div>
-
                 </div>
 
 
@@ -6643,7 +6484,7 @@
 
 
 
-            <p class="text-xs text-slate-500 dark:text-slate-400 mb-6">Nhập Số điện thoại hoặc Mã đơn hàng của bạn để kiểm tra</p>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">Nhập <strong>Mã đơn hàng</strong> (VD: <code>COCBTL...</code>, <code>DC...</code>, <code>KH...</code>) hoặc <strong>Email Gmail</strong> để tra cứu trực tuyến</p>
 
 
 
@@ -6651,11 +6492,11 @@
 
 
 
-                <input type="text" id="trackingQueryInput" placeholder="Nhập SĐT hoặc mã đơn (vd: DVTL_...)" class="flex-1 bg-slate-50 dark:bg-[#060E2C] border border-slate-300 dark:border-white/10 rounded-xl px-4 py-2.5 text-xs text-slate-800 dark:text-slate-100 outline-none">
+                <input type="text" id="trackingQueryInput" onkeydown="if(event.key==='Enter')searchOrderTracking()" placeholder="VD: COCBTL8614 hoặc email@gmail.com" class="flex-1 bg-slate-50 dark:bg-[#060E2C] border border-slate-300 dark:border-white/10 rounded-xl px-3.5 py-2.5 text-xs text-slate-800 dark:text-slate-100 outline-none">
 
 
 
-                <button onclick="searchOrderTracking()" class="px-5 py-2.5 bg-[#0D1677] hover:bg-[#1E40AF] text-white font-black text-xs rounded-xl">
+                <button onclick="searchOrderTracking()" class="px-4 py-2.5 bg-[#0D1677] hover:bg-[#1E40AF] text-white font-black text-xs rounded-xl whitespace-nowrap shrink-0">
 
 
 
@@ -6671,7 +6512,7 @@
 
 
 
-            <div id="trackingResultContainer" class="max-h-64 overflow-y-auto space-y-3 text-xs">
+            <div id="trackingResultContainer" class="max-h-[58vh] overflow-y-auto space-y-3 text-xs">
 
 
 
@@ -6967,16 +6808,52 @@ function doPost(e) {
 
 
 
-    <div id="dvtlFloatingSupportStack" class="fixed bottom-[72px] lg:bottom-6 right-2.5 sm:right-6 z-40 flex flex-col gap-2.5 scale-90 sm:scale-100 origin-bottom-right">
-        <button type="button" onclick="var m=document.getElementById('dvsZaloGroupModal');if(m){m.classList.remove('hidden');m.classList.add('flex');}" class="w-14 h-14 rounded-full flex items-center justify-center shadow-2xl hover:scale-110 transition border-2 border-white overflow-hidden bg-white cursor-pointer" title="Tham gia Nhóm Zalo · Tổng Kho Khóa Học">
+    <div id="dvtlFloatingSupportStack" class="fixed bottom-[70px] lg:bottom-6 right-2.5 sm:right-6 z-40 flex flex-col items-end gap-2 transition-all duration-200 origin-bottom-right">
+        <button type="button" onclick="var m=document.getElementById('dvsZaloGroupModal');if(m){m.classList.remove('hidden');m.classList.add('flex');}" class="dvtl-support-child w-12 h-12 md:w-14 md:h-14 rounded-full flex items-center justify-center shadow-xl hover:scale-110 transition border-2 border-white overflow-hidden bg-white cursor-pointer" title="Tham gia Nhóm Zalo Hỗ Trợ">
             <img src="images/zalo_icon.png" alt="Zalo" class="w-full h-full object-cover">
         </button>
 
-        <a href="https://m.me/diepvientailieu" target="_blank" rel="noopener noreferrer" class="w-14 h-14 bg-blue-500 hover:bg-blue-600 text-white rounded-full flex items-center justify-center shadow-2xl hover:scale-110 transition pulse-glow-yellow border-2 border-white" title="Nhắn tin Messenger Page Điệp Viên Tài Liệu">
-            <svg class="w-7 h-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+        <a href="https://m.me/diepvientailieu" target="_blank" rel="noopener noreferrer" class="dvtl-support-child w-12 h-12 md:w-14 md:h-14 bg-blue-500 hover:bg-blue-600 text-white rounded-full flex items-center justify-center shadow-xl hover:scale-110 transition md:pulse-glow-yellow border-2 border-white" title="Nhắn tin Messenger Page Điệp Viên Tài Liệu">
+            <svg class="w-6 h-6 md:w-7 md:h-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/>
             </svg>
         </a>
+
+        <button type="button" id="dvtlMobileSupportFab" onclick="document.getElementById('dvtlFloatingSupportStack').classList.toggle('mob-support-expanded')" class="md:hidden h-10 px-3 rounded-full bg-[#0D1677] text-white border border-amber-400/70 shadow-lg flex items-center gap-1.5 text-[11px] font-extrabold active:scale-95 transition" aria-label="Mở kênh hỗ trợ Zalo & Fanpage">
+            <svg class="w-4 h-4 text-[#FFA000] shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.3"><path stroke-linecap="round" stroke-linejoin="round" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/></svg>
+            <span>Hỗ trợ</span>
+        </button>
+    </div>
+
+    <!-- Mobile Quick-Menu Bottom Sheet (Tra cứu đơn, Bảng giá, Cam kết, Hỏi đáp, Giao diện) -->
+    <div id="mobileQuickMenuDrawer" class="lg:hidden fixed inset-0 z-[110] hidden items-end justify-center bg-slate-950/75 backdrop-blur-sm" onclick="if(event.target===this)toggleMobileQuickMenu(false)">
+        <div class="w-full max-w-md bg-white dark:bg-[#0A143D] rounded-t-3xl p-5 pb-7 border-t border-slate-200 dark:border-white/15 shadow-2xl space-y-3" onclick="event.stopPropagation()">
+            <div class="flex items-center justify-between pb-2 border-b border-slate-100 dark:border-white/10">
+                <div class="text-sm font-black text-slate-900 dark:text-white uppercase font-condensed tracking-wider">Menu Nhanh &amp; Tra Cứu Đơn Hàng</div>
+                <button type="button" onclick="toggleMobileQuickMenu(false)" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-white/10 text-slate-600 dark:text-slate-300 font-black flex items-center justify-center">&times;</button>
+            </div>
+            <button type="button" onclick="toggleMobileQuickMenu(false);openTrackingModal();" class="w-full p-3.5 rounded-2xl bg-[#0D1677] text-white font-extrabold text-xs flex items-center justify-between shadow-md">
+                <span class="flex items-center gap-2.5">
+                    <svg class="w-4 h-4 text-[#FFA000]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                    <span>Tra Cứu Mã Đơn / Tiến Độ BTL</span>
+                </span>
+                <span class="text-[#FFA000]">Mở →</span>
+            </button>
+            <div class="grid grid-cols-2 gap-2.5 text-xs font-bold">
+                <button type="button" onclick="toggleMobileQuickMenu(false);switchView('pricing');" class="p-3 rounded-xl bg-slate-50 dark:bg-[#060E2C] border border-slate-200 dark:border-white/10 text-slate-800 dark:text-slate-100 text-left flex items-center justify-between">
+                    <span>Bảng Giá Dịch Vụ</span><span>→</span>
+                </button>
+                <button type="button" onclick="toggleMobileQuickMenu(false);switchView('guarantee_feedback');" class="p-3 rounded-xl bg-slate-50 dark:bg-[#060E2C] border border-slate-200 dark:border-white/10 text-slate-800 dark:text-slate-100 text-left flex items-center justify-between">
+                    <span>Cam Kết &amp; Uy Tín</span><span>→</span>
+                </button>
+                <button type="button" onclick="toggleMobileQuickMenu(false);switchView('faq');" class="p-3 rounded-xl bg-slate-50 dark:bg-[#060E2C] border border-slate-200 dark:border-white/10 text-slate-800 dark:text-slate-100 text-left flex items-center justify-between">
+                    <span>Hỏi Đáp (FAQ)</span><span>→</span>
+                </button>
+                <button type="button" onclick="toggleMobileQuickMenu(false);toggleWebDarkMode();" class="p-3 rounded-xl bg-slate-50 dark:bg-[#060E2C] border border-slate-200 dark:border-white/10 text-slate-800 dark:text-slate-100 text-left flex items-center justify-between">
+                    <span>Đổi Nền Sáng / Tối</span><span>◐</span>
+                </button>
+            </div>
+        </div>
     </div>
 
     <div id="dvsZaloGroupModal" class="fixed inset-0 z-[120] hidden items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm" onclick="if(event.target===this){this.classList.add('hidden');this.classList.remove('flex');}">
@@ -7289,7 +7166,7 @@ function doPost(e) {
 
 
 
-    <script src="js/app.js?v=17.5"></script>
+    <script src="js/app.js?v=19.0"></script>
 
 
 
@@ -7321,106 +7198,113 @@ function doPost(e) {
 
 
 
-        function searchOrderTracking() {
-
-
-
-            const q = document.getElementById('trackingQueryInput').value.trim().toLowerCase();
-
-
-
+        async function searchOrderTracking() {
+            const rawQ = (document.getElementById('trackingQueryInput')?.value || '').trim();
+            const q = rawQ.toLowerCase();
             const container = document.getElementById('trackingResultContainer');
-
-
-
-            if(!q) {
-
-
-
-                container.innerHTML = '<div class="text-center py-4 text-slate-400">Vui lòng nhập SĐT hoặc mã đơn để tra cứu.</div>';
-
-
-
+            if (!q) {
+                container.innerHTML = '<div class="text-center py-4 text-slate-400">Vui lòng nhập Mã đơn hoặc Gmail để tra cứu.</div>';
                 return;
+            }
+            container.innerHTML = '<div class="text-center py-5 text-slate-500 font-semibold">↻ Đang tra cứu dữ liệu thời gian thực từ hệ thống...</div>';
 
+            const cards = [];
+            const webhook = (typeof state !== 'undefined' && state.webhookUrl) ? state.webhookUrl : '';
+            const esc = (s) => String(s || '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
+            try {
+                if (webhook && q.includes('@')) {
+                    const r = await fetch(`${webhook}?action=getCustomerSync&email=${encodeURIComponent(q)}`, { cache: 'no-store' });
+                    const d = await r.json();
+                    if (d && Array.isArray(d.btlOrders)) {
+                        d.btlOrders.forEach(b => {
+                            const rem = Number(b.remainAmt || 0);
+                            cards.push(`
+                                <div class="p-3.5 bg-slate-50 dark:bg-[#060E2C] rounded-2xl border border-slate-200 dark:border-white/15 space-y-1.5">
+                                    <div class="flex items-center justify-between gap-2 font-black text-slate-900 dark:text-white">
+                                        <span>#${esc(b.orderCode)}</span>
+                                        <span class="px-2 py-0.5 rounded-full text-[10.5px] bg-blue-100 dark:bg-blue-950 text-[#0D1677] dark:text-amber-300">${esc(b.status)}</span>
+                                    </div>
+                                    <div class="text-slate-700 dark:text-slate-200 font-semibold">${esc(b.topic)}</div>
+                                    ${b.deadline ? `<div class="text-[11px] text-slate-500 dark:text-slate-400">Hạn / Lịch thanh toán: <strong>${esc(b.deadline)}</strong></div>` : ''}
+                                    ${rem > 0 ? `<div class="text-[11.5px] font-bold text-amber-700 dark:text-amber-400">Còn thu: ${rem.toLocaleString('vi-VN')}đ (Nội dung CK: <code>${esc(b.remainCode || '')}</code>)</div>` : ''}
+                                    ${b.driveUrl && !b.driveUrl.endsWith('/folders/') ? `<a href="${esc(b.driveUrl)}" target="_blank" rel="noopener" class="inline-block mt-1 px-3 py-1.5 rounded-lg bg-emerald-600 text-white font-bold text-[11px]">Mở File Google Drive →</a>` : ''}
+                                </div>
+                            `);
+                        });
+                    }
+                    if (d && Array.isArray(d.docOrders)) {
+                        d.docOrders.forEach(doc => {
+                            cards.push(`
+                                <div class="p-3.5 bg-slate-50 dark:bg-[#060E2C] rounded-2xl border border-slate-200 dark:border-white/15 space-y-1">
+                                    <div class="flex items-center justify-between font-black text-slate-900 dark:text-white">
+                                        <span>#${esc(doc.orderCode || doc.sku)}</span>
+                                        <span class="text-emerald-600 dark:text-emerald-400 text-[11px]">✓ Đã mở khóa</span>
+                                    </div>
+                                    <div class="text-slate-700 dark:text-slate-200 font-semibold">${esc(doc.itemName || doc.name || doc.sku)}</div>
+                                    ${doc.driveUrl ? `<a href="${esc(doc.driveUrl)}" target="_blank" rel="noopener" class="inline-block mt-1 px-3 py-1.5 rounded-lg bg-[#0D1677] text-white font-bold text-[11px]">Mở Tài Liệu Drive →</a>` : ''}
+                                </div>
+                            `);
+                        });
+                    }
+                } else if (webhook && /^[a-z0-9_-]{5,24}$/i.test(rawQ)) {
+                    const r = await fetch(`${webhook}?action=verify&orderCode=${encodeURIComponent(rawQ.toUpperCase())}`, { cache: 'no-store' });
+                    const d = await r.json();
+                    if (d && d.status && d.status !== 'NOT_FOUND') {
+                        const rem = Number(d.remainAmt || 0);
+                        const hasRealDrive = d.fullDriveUrl || (d.driveUrl && !String(d.driveUrl).endsWith('/folders/'));
+                        cards.push(`
+                            <div class="p-3.5 bg-slate-50 dark:bg-[#060E2C] rounded-2xl border border-blue-200 dark:border-white/15 space-y-1.5">
+                                <div class="flex items-center justify-between gap-2 font-black text-slate-900 dark:text-white">
+                                    <span>#${esc(d.orderCode || rawQ.toUpperCase())}</span>
+                                    <span class="px-2.5 py-0.5 rounded-full text-[10.5px] ${d.paid ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">${esc(d.status)}</span>
+                                </div>
+                                ${d.topic || d.itemName ? `<div class="text-slate-700 dark:text-slate-200 font-semibold line-clamp-3">${esc(d.topic || d.itemName)}</div>` : ''}
+                                ${d.deadline ? `<div class="text-[11px] text-slate-500 dark:text-slate-400">Hạn / Ngày thanh toán: <strong>${esc(d.deadline)}</strong></div>` : ''}
+                                ${rem > 0 ? `
+                                    <div class="p-2.5 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 text-[11px] space-y-1.5">
+                                        <div class="font-bold text-amber-900 dark:text-amber-300">Số tiền còn thu: <span class="text-sm font-black">${rem.toLocaleString('vi-VN')} VNĐ</span></div>
+                                        <div>Nội dung CK: <strong class="font-mono">${esc(d.remainCode || '')}</strong> (ACB · 27820961 · TRINH DUC THINH)</div>
+                                        ${d.remainQrUrl ? `<img src="${esc(d.remainQrUrl)}" alt="VietQR Thu Nốt" class="w-36 h-36 mx-auto rounded-lg bg-white p-1 border border-slate-200">` : ''}
+                                    </div>
+                                ` : ''}
+                                ${hasRealDrive && (d.btlDelivered || d.orderType !== 'BTL') ? `<a href="${esc(d.fullDriveUrl || d.driveUrl)}" target="_blank" rel="noopener" class="inline-block mt-1 px-3 py-1.5 rounded-lg bg-emerald-600 text-white font-bold text-[11px]">Mở Tài Liệu Google Drive →</a>` : ''}
+                            </div>
+                        `);
+                    }
+                }
+            } catch (_) {}
 
+            if (cards.length === 0) {
+                const localOrders = ((typeof state !== 'undefined' && state.orderHistory) ? state.orderHistory : []).filter(o => {
+                    const code = String(o.orderId || o.orderCode || '').toLowerCase();
+                    const ph = String(o.phone || o.customer?.phone || '').toLowerCase();
+                    const em = String(o.email || o.customer?.email || '').toLowerCase();
+                    return code.includes(q) || (ph && ph.includes(q)) || (em && em.includes(q));
+                });
+                localOrders.forEach(o => {
+                    const code = o.orderId || o.orderCode || 'ORDER';
+                    const cName = o.name || o.customer?.name || 'Khách hàng';
+                    const cContact = o.phone || o.customer?.phone || o.email || o.customer?.email || '';
+                    const title = o.itemName || o.item?.docName || o.assignment?.subject || o.assignment?.topic || 'Đơn hàng Điệp Viên';
+                    cards.push(`
+                        <div class="p-3 bg-slate-50 dark:bg-[#060E2C] rounded-xl border border-slate-200 dark:border-white/10">
+                            <div class="flex justify-between font-bold text-slate-900 dark:text-white">
+                                <span>#${esc(code)}</span>
+                                <span class="text-emerald-600 dark:text-emerald-400">Đã Ghi Nhận</span>
+                            </div>
+                            <div class="text-slate-500 dark:text-slate-400 mt-1">${esc(cName)}${cContact ? ' · ' + esc(cContact) : ''}</div>
+                            <div class="text-[#0D1677] dark:text-amber-400 font-semibold mt-0.5">${esc(title)}</div>
+                        </div>
+                    `);
+                });
             }
 
-
-
-            const orders = (state.orderHistory || []).filter(o => 
-
-
-
-                (o.orderId && o.orderId.toLowerCase().includes(q)) || 
-
-
-
-                (o.customer && o.customer.phone && o.customer.phone.includes(q))
-
-
-
-            );
-
-
-
-            if(orders.length === 0) {
-
-
-
-                container.innerHTML = '<div class="text-center py-4 text-red-500">Không tìm thấy đơn hàng nào khớp với thông tin. Bạn hãy liên hệ Zalo shop để được nhân viên kiểm tra trực tiếp nhé!</div>';
-
-
-
+            if (cards.length === 0) {
+                container.innerHTML = '<div class="text-center py-4 text-red-500">Không tìm thấy đơn hàng khớp thông tin. Bạn kiểm tra lại Mã đơn / Gmail hoặc nhắn Zalo &amp; Fanpage shop hỗ trợ ngay nhé!</div>';
                 return;
-
-
-
             }
-
-
-
-            container.innerHTML = orders.map(o => `
-
-
-
-                <div class="p-3 bg-slate-50 dark:bg-[#060E2C] rounded-xl border border-slate-200 dark:border-white/10">
-
-
-
-                    <div class="flex justify-between font-bold text-slate-900 dark:text-white">
-
-
-
-                        <span>#${o.orderId}</span>
-
-
-
-                        <span class="text-emerald-600 dark:text-emerald-400"> Đã Ghi Nhận</span>
-
-
-
-                    </div>
-
-
-
-                    <div class="text-slate-500 dark:text-slate-400 mt-1">Khách hàng: ${o.customer.name} · ${o.customer.phone}</div>
-
-
-
-                    <div class="text-[#0D1677] dark:text-amber-400 font-semibold mt-0.5">${o.type === 'DOCUMENT_ORDER' ? '<svg class="inline-block w-4 h-4 shrink-0 align-[-2px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><path d="M9 7h6"/><path d="M9 11h4"/></svg> Mua Đề Cương: ' + o.item.docName : '<svg class="inline-block w-4 h-4 shrink-0 align-[-2px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg> Đặt Bài: ' + o.assignment.subject}</div>
-
-
-
-                </div>
-
-
-
-            `).join('');
-
-
-
+            container.innerHTML = cards.join('');
         }
 
 

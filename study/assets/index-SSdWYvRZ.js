@@ -4494,13 +4494,12 @@ function wQ({model:t,setPage:e}){
           g.jsx("div",{className:"inner-ring"}),
           g.jsxs("button",{type:"button",className:"start-button dvs-watermark-btn dvs-web-orb-btn",onClick:()=>{const u="https://diepvientailieu.store";if(window.__DVS_IS_WEB_PWA__){window.location.href="../";return;}fetch("/__tauri_invoke__",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({cmd:"open_link",args:{url:u},window:"main"})}).then(r=>{if(!r.ok)window.open(u,"_blank");}).catch(()=>window.open(u,"_blank"))},"aria-label":"Trở về website diepvientailieu.store",children:[
             g.jsx("span",{className:"dvs-start-emblem","aria-hidden":"true"}),
-            g.jsx("strong",{className:"dvs-orb-domain",children:"diepvientailieu.store"}),
-            g.jsx("span",{className:"dvs-orb-cta",children:"Về Website Store"})
+            g.jsx("strong",{className:"dvs-orb-domain",children:"diepvientailieu.store"})
           ]})
         ]}),
         g.jsxs("div",{className:"idle-copy",children:[
-          g.jsx("h2",{children:"Hệ sinh thái Điệp Viên Tài Liệu & Công cụ AI"}),
-          g.jsx("p",{children:"Bấm vào vòng tròn bên trên để mở trang chủ diepvientailieu.store hoặc chọn công cụ học tập AI bên dưới."})
+          g.jsx("h2",{children:"Hệ sinh thái Điệp Viên Study & Công cụ AI"}),
+          g.jsx("p",{children:"Bấm vào biểu tượng tròn bên trên để trở về cửa hàng hoặc chọn công cụ học tập AI bên dưới."})
         ]}),
         g.jsx(fH,{model:t,setPage:e}),
         !t.ready&&g.jsxs("small",{className:"accent-text",children:[g.jsx(kf,{size:13}),t.status]}),
@@ -5935,7 +5934,7 @@ function DvsDiepVienCheckoutModal({
                   style: { margin: 0 },
                   children: [
                     g.jsx("span", {
-                      style: { fontWeight: 700, color: "#0f172a" },
+                      style: { fontWeight: 700, color: "var(--ink)" },
                       children: "Số điện thoại Zalo để nhận hỗ trợ *"
                     }),
                     g.jsx("input", {
@@ -7087,7 +7086,7 @@ function fue({model:t, setPage:e}) {
 
     const fullTranscriptText = transcriptSegments.map(s => `${s.timeLabel} · ${s.speaker}: ${s.cleanText}`).join("\n\n");
 
-    const currentLessonDisplayTitle = activeDriveFile ? activeDriveFile.name : activeLesson.title;
+    const currentLessonDisplayTitle = activeDriveFile ? activeDriveFile.name : (driveFolderStack.length > 0 ? driveFolderStack[driveFolderStack.length - 1].name : (activeSubUnit?.title || activeCourse.title));
     const defaultWelcomeChat = [
       {
         id: `welcome-${noteId}`,
@@ -7272,23 +7271,29 @@ function fue({model:t, setPage:e}) {
                         g.jsxs("div", {
                           style: { display: "flex", alignItems: "center", justifyContent: "space-between", gap: "10px", flexWrap: "wrap" },
                           children: [
-                            g.jsxs("div", {
-                              style: { display: "flex", flexDirection: "column", gap: "2px", minWidth: 0, flex: 1 },
-                              children: [
-                                g.jsx("strong", {
-                                  style: { fontSize: "14.5px", fontWeight: 800, color: "#F8FAFC", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" },
-                                  children: activeDriveFile
-                                    ? activeDriveFile.name
-                                    : (driveFolderStack.length > 0 ? driveFolderStack[driveFolderStack.length - 1].name : activeCourse.title)
-                                }),
-                                g.jsx("small", {
-                                  style: { fontSize: "11.5px", color: "#94A3B8", fontWeight: 600, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" },
-                                  children: driveFolderStack.length > 0
-                                    ? driveFolderStack.map(x => x.name).join("  ›  ")
-                                    : `${activeCourse.instructor} · ${activeCourse.categoryLabel || "Khóa Học"}`
-                                })
-                              ]
-                            }),
+                            (() => {
+                              const primaryTitle = activeDriveFile
+                                ? activeDriveFile.name
+                                : (driveFolderStack.length > 0 ? driveFolderStack[driveFolderStack.length - 1].name : (activeSubUnit?.title || activeCourse.title));
+                              const subTrail = driveFolderStack.length > 1
+                                ? driveFolderStack.map(x => x.name).join("  ›  ")
+                                : (activeCourse.instructor && !primaryTitle.includes(activeCourse.instructor)
+                                    ? `${activeCourse.instructor} · ${activeCourse.categoryLabel || "Khóa học Drive"}`
+                                    : (activeCourse.categoryLabel || "Bài giảng & tài liệu Google Drive"));
+                              return g.jsxs("div", {
+                                style: { display: "flex", flexDirection: "column", gap: "2px", minWidth: 0, flex: 1 },
+                                children: [
+                                  g.jsx("strong", {
+                                    className: "dvs-stage-heading-title",
+                                    children: primaryTitle
+                                  }),
+                                  g.jsx("small", {
+                                    className: "dvs-stage-heading-sub",
+                                    children: subTrail
+                                  })
+                                ]
+                              });
+                            })(),
                             g.jsxs("div", {
                               style: { display: "flex", alignItems: "center", gap: "8px", flexShrink: 0 },
                               children: [
@@ -7388,44 +7393,25 @@ function fue({model:t, setPage:e}) {
                                       className: "dvs-stage-play-emblem-btn",
                                       onClick: autoFindAndPlayFirstVideo,
                                       disabled: findingFirstLesson,
-                                      "aria-label": "Phát ngay bài học đầu tiên",
+                                      "aria-label": "Phát bài giảng đầu tiên",
                                       children: findingFirstLesson
-                                        ? g.jsx("svg", { width: 26, height: 26, viewBox: "0 0 24 24", fill: "none", stroke: "#081347", strokeWidth: 2.5, className: "spin", children: g.jsx("path", { d: "M21 12a9 9 0 1 1-6.219-8.56" }) })
-                                        : g.jsx("svg", { width: 28, height: 28, viewBox: "0 0 24 24", fill: "#081347", children: g.jsx("path", { d: "M8 5v14l11-7z" }) })
+                                        ? g.jsx("svg", { width: 22, height: 22, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 2.4, className: "spin", children: g.jsx("path", { d: "M21 12a9 9 0 1 1-6.219-8.56" }) })
+                                        : g.jsx("svg", { width: 24, height: 24, viewBox: "0 0 24 24", fill: "currentColor", children: g.jsx("path", { d: "M8 5v14l11-7z" }) })
                                     }),
                                     g.jsx("strong", {
                                       className: "dvs-stage-standby-title",
                                       children: findingFirstLesson
-                                        ? "Đang tìm & mở bài giảng video đầu tiên trên Drive..."
-                                        : "Khung Trình Chiếu Video & Tài Liệu Trực Tuyến"
+                                        ? "Đang tải bài giảng đầu tiên từ Google Drive..."
+                                        : "Chọn bài giảng ở danh mục để phát trực tiếp"
                                     }),
-                                    g.jsx("p", {
-                                      className: "dvs-stage-standby-sub",
-                                      children: "Chọn chuyên đề ở danh sách bên cạnh/dưới hoặc bấm nút bên dưới để tự động mở bài giảng đầu tiên từ Google Drive."
-                                    }),
-                                    g.jsxs("div", {
-                                      className: "dvs-stage-standby-actions",
+                                    g.jsx("button", {
+                                      type: "button",
+                                      className: "dvs-stage-cta-primary",
+                                      onClick: autoFindAndPlayFirstVideo,
+                                      disabled: findingFirstLesson,
                                       children: [
-                                        g.jsxs("button", {
-                                          type: "button",
-                                          className: "dvs-stage-cta-primary",
-                                          onClick: autoFindAndPlayFirstVideo,
-                                          disabled: findingFirstLesson,
-                                          children: [
-                                            g.jsx("svg", { width: 14, height: 14, viewBox: "0 0 24 24", fill: "currentColor", children: g.jsx("polygon", { points: "6 4 20 12 6 20 6 4" }) }),
-                                            g.jsx("span", { children: findingFirstLesson ? "Đang mở bài học..." : "Phát ngay bài học đầu tiên" })
-                                          ]
-                                        }),
-                                        g.jsxs("a", {
-                                          href: curFolderAuthUrl,
-                                          target: "_blank",
-                                          rel: "noopener noreferrer",
-                                          className: "dvs-stage-cta-secondary",
-                                          children: [
-                                            g.jsxs("svg", { width: 14, height: 14, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 2.2, strokeLinecap: "round", strokeLinejoin: "round", children: [g.jsx("path", { d: "M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" }), g.jsx("polyline", { points: "15 3 21 3 21 9" }), g.jsx("line", { x1: 10, y1: 14, x2: 21, y2: 3 })] }),
-                                            g.jsx("span", { children: "Mở thư mục Drive" })
-                                          ]
-                                        })
+                                        g.jsx("svg", { width: 13, height: 13, viewBox: "0 0 24 24", fill: "currentColor", children: g.jsx("polygon", { points: "6 4 20 12 6 20 6 4" }) }),
+                                        g.jsx("span", { children: findingFirstLesson ? "Đang mở..." : "Mở nhanh bài đầu tiên" })
                                       ]
                                     })
                                   ]

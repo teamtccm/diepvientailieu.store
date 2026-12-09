@@ -205,7 +205,7 @@
 
 
 
-    <link rel="stylesheet" href="css/custom.css?v=19.0">
+    <link rel="stylesheet" href="css/custom.css?v=20.0">
 
 
 
@@ -4364,42 +4364,23 @@
 
 
 
-                            <!-- Thanh Kéo Mức Điểm Mong Muốn & Hạn Nộp (Không tính theo số trang) -->
-                            <div class="p-4 sm:p-5 rounded-2xl bg-gradient-to-br from-slate-50 via-blue-50/40 to-amber-50/40 dark:from-[#060E2C] dark:via-[#08133A] dark:to-[#0A1744] border border-blue-200/80 dark:border-white/15 space-y-3">
-                                <div class="flex flex-wrap items-center justify-between gap-2">
-                                    <label for="srvTargetScoreSlider" class="!mb-0 text-xs font-extrabold text-slate-800 dark:text-white flex items-center gap-1.5">
-                                        <svg class="w-4 h-4 text-[#0D1677] dark:text-amber-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-                                        <span>Thanh Kéo Mức Điểm Mong Muốn:</span>
+                            <!-- Mức Điểm Mong Muốn (Thanh kéo tối giản, đồng bộ đúng chất form gốc) -->
+                            <div>
+                                <div class="flex items-center justify-between gap-2 mb-1.5">
+                                    <label for="srvTargetScoreSlider" class="!mb-0 block text-xs font-bold text-slate-700 dark:text-slate-300">
+                                        Mức Điểm Mong Muốn:
                                     </label>
-                                    <span id="srvScoreLiveBadge" class="px-3 py-1 rounded-full text-[11px] font-black bg-[#0D1677] text-white shadow-sm transition-all">
-                                        Mức 7 – 8 Điểm · Giá Gốc (+0đ)
+                                    <span id="srvScoreLiveBadge" class="text-xs font-extrabold text-[#0D1677] dark:text-amber-400">
+                                        7 – 8 Điểm (Giá gốc)
                                     </span>
                                 </div>
-
-                                <div class="px-1">
+                                <div class="bg-slate-50 dark:bg-[#060E2C] border border-slate-300 dark:border-white/15 rounded-xl px-4 py-3">
                                     <input type="range" id="srvTargetScoreSlider" min="7" max="9" step="1" value="8" class="dvtl-score-slider" style="--score-pct: 50%;" aria-label="Chọn mức điểm mong muốn">
-                                    <div class="flex justify-between text-[11px] font-bold text-slate-500 dark:text-slate-300 mt-1 select-none">
-                                        <button type="button" onclick="setServiceTargetScore(7)" class="hover:text-[#0D1677] dark:hover:text-amber-300 transition">7.0 Điểm</button>
-                                        <button type="button" onclick="setServiceTargetScore(8)" class="hover:text-[#0D1677] dark:hover:text-amber-300 transition">8.0 Điểm (Chuẩn)</button>
-                                        <button type="button" onclick="setServiceTargetScore(9)" class="text-amber-700 dark:text-amber-400 font-black hover:underline transition">9.0+ Điểm (A/A+)</button>
+                                    <div class="flex items-center justify-between text-[11px] font-semibold text-slate-500 dark:text-slate-400 mt-1.5 select-none">
+                                        <button type="button" id="tickScore7" onclick="setServiceTargetScore(7)" class="hover:text-[#0D1677] dark:hover:text-white transition">7 điểm</button>
+                                        <button type="button" id="tickScore8" onclick="setServiceTargetScore(8)" class="text-[#0D1677] dark:text-white font-extrabold transition">8 điểm (Chuẩn)</button>
+                                        <button type="button" id="tickScore9" onclick="setServiceTargetScore(9)" class="hover:text-amber-600 dark:hover:text-amber-400 transition">9 – 10 điểm (<span id="srvHighScoreDeltaChip">+100k</span>)</button>
                                     </div>
-                                </div>
-
-                                <div class="grid grid-cols-2 gap-2.5 pt-1">
-                                    <button type="button" id="btnScoreTierStd" onclick="setServiceTargetScore(8)" class="p-2.5 rounded-xl border-2 border-[#0D1677] bg-white dark:bg-[#0B1958] text-left transition shadow-sm">
-                                        <div class="flex items-center justify-between gap-1">
-                                            <span class="text-xs font-black text-[#0D1677] dark:text-white">7 – 8 Điểm</span>
-                                            <span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-slate-100 dark:bg-white/10 text-slate-700 dark:text-slate-200">+0đ</span>
-                                        </div>
-                                        <div class="text-[10.5px] text-slate-500 dark:text-slate-300 mt-0.5">Chuẩn bố cục &amp; trích dẫn</div>
-                                    </button>
-                                    <button type="button" id="btnScoreTierHigh" onclick="setServiceTargetScore(9)" class="p-2.5 rounded-xl border border-slate-200 dark:border-white/15 bg-white/70 dark:bg-[#060E2C]/80 text-left transition hover:border-amber-400">
-                                        <div class="flex items-center justify-between gap-1">
-                                            <span class="text-xs font-black text-slate-900 dark:text-amber-300">9 – 10 Điểm (A+)</span>
-                                            <span id="srvHighScoreDeltaChip" class="text-[10px] font-black px-1.5 py-0.5 rounded bg-amber-100 dark:bg-amber-500/20 text-amber-800 dark:text-amber-300">+100k</span>
-                                        </div>
-                                        <div class="text-[10.5px] text-slate-500 dark:text-slate-300 mt-0.5">Chuyên sâu &amp; số liệu thực tế</div>
-                                    </button>
                                 </div>
                             </div>
 
@@ -7166,7 +7147,7 @@ function doPost(e) {
 
 
 
-    <script src="js/app.js?v=19.0"></script>
+    <script src="js/app.js?v=20.0"></script>
 
 
 

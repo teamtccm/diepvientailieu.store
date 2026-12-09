@@ -942,41 +942,7 @@ window.folderUrlWithAuth = function (rawUrl, emailStr) {
           el.setAttribute("data-dvs-hidden-app-mode", "1");
     }
     });
-      // Bộ chọn 3 Giao diện (Sáng / Tối / Trung tính) & nút Trở về Website Store trong Sidebar (Desktop + Mobile Drawer)
-      const side = document.querySelector("aside.sidebar");
-      if (side) {
-        if (!document.getElementById("dvsSidebarThemeBar")) {
-          const themeBar = document.createElement("div");
-          themeBar.id = "dvsSidebarThemeBar";
-          themeBar.innerHTML =
-            '<button type="button" data-dvs-theme="light">Sáng</button>' +
-            '<button type="button" data-dvs-theme="dark-gradient">Tối</button>' +
-            '<button type="button" data-dvs-theme="paper">Trung tính</button>';
-          themeBar.querySelectorAll("button[data-dvs-theme]").forEach(btn => {
-            btn.addEventListener("click", () => {
-              const targetTh = btn.getAttribute("data-dvs-theme") || "light";
-              document.documentElement.dataset.theme = targetTh;
-              try { localStorage.setItem("theme", targetTh); } catch (_) {}
-              if (typeof window.__dvsSetTheme === "function") {
-                window.__dvsSetTheme(targetTh);
-              }
-              themeBar.querySelectorAll("button").forEach(b => b.classList.toggle("active", b.getAttribute("data-dvs-theme") === targetTh));
-            });
-          });
-          side.appendChild(themeBar);
-        }
-        const curTh = document.documentElement.dataset.theme || "light";
-        document.querySelectorAll("#dvsSidebarThemeBar button[data-dvs-theme]").forEach(b => {
-          b.classList.toggle("active", b.getAttribute("data-dvs-theme") === curTh);
-        });
-        if (!document.getElementById("dvsDesktopBackToWebBtn")) {
-          const backBtn = document.createElement("a");
-          backBtn.id = "dvsDesktopBackToWebBtn";
-          backBtn.href = "../";
-          backBtn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:6px;"><polyline points="15 18 9 12 15 6"></polyline></svg>Về Website Store';
-          side.appendChild(backBtn);
-        }
-      }
+      // Giữ nguyên Sidebar gốc tinh gọn của App (đã có nút Sáng/Tối tròn ở trên đầu & không chèn thêm khối đáy gây cắt nút Tài khoản)
       // Đồng bộ trạng thái active cho thanh Bottom Navigation & ẩn thanh dưới khi đang mở Phòng Học Video
       const inClassroom = Boolean(document.querySelector(".dvs-course-player-wrap"));
       document.body.classList.toggle("dvs-in-classroom", inClassroom);

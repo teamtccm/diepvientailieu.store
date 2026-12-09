@@ -2098,31 +2098,29 @@ function initServiceCalculator() {
             scoreSlider.classList.toggle("score-tier-high", q.isHigh9);
         }
 
-        // Update live badge & tier buttons
+        // Update clean inline score text & active tick
         const badge = document.getElementById("srvScoreLiveBadge");
         if (badge) {
             if (q.isHigh9) {
-                badge.textContent = `Mức 9 – 10 Điểm (A+) · +${q.cfg.bonus9.toLocaleString("vi-VN")}đ`;
-                badge.className = "px-3 py-1 rounded-full text-[11px] font-black bg-[#FFA000] text-slate-950 shadow-sm transition-all";
+                badge.textContent = `9 – 10 Điểm (+${q.cfg.bonus9.toLocaleString("vi-VN")}đ)`;
+                badge.className = "text-xs font-extrabold text-amber-600 dark:text-amber-400";
             } else {
-                badge.textContent = `Mức 7 – 8 Điểm · Giá Gốc (+0đ)`;
-                badge.className = "px-3 py-1 rounded-full text-[11px] font-black bg-[#0D1677] text-white shadow-sm transition-all";
+                badge.textContent = `${q.score === 7 ? "7" : "7 – 8"} Điểm (Giá gốc)`;
+                badge.className = "text-xs font-extrabold text-[#0D1677] dark:text-sky-300";
             }
         }
 
         const deltaChip = document.getElementById("srvHighScoreDeltaChip");
         if (deltaChip) deltaChip.textContent = `+${Math.round(q.cfg.bonus9 / 1000)}k`;
 
-        const btnStd = document.getElementById("btnScoreTierStd");
-        const btnHigh = document.getElementById("btnScoreTierHigh");
-        if (btnStd && btnHigh) {
-            btnStd.className = !q.isHigh9
-                ? "p-2.5 rounded-xl border-2 border-[#0D1677] dark:border-sky-400 bg-white dark:bg-[#0B1958] text-left transition shadow-sm"
-                : "p-2.5 rounded-xl border border-slate-200 dark:border-white/15 bg-white/70 dark:bg-[#060E2C]/80 text-left transition hover:border-[#0D1677]";
-            btnHigh.className = q.isHigh9
-                ? "p-2.5 rounded-xl border-2 border-[#FFA000] bg-amber-50/90 dark:bg-amber-950/40 text-left transition shadow-sm"
-                : "p-2.5 rounded-xl border border-slate-200 dark:border-white/15 bg-white/70 dark:bg-[#060E2C]/80 text-left transition hover:border-amber-400";
-        }
+        [7, 8, 9].forEach(val => {
+            const tick = document.getElementById(`tickScore${val}`);
+            if (!tick) return;
+            const active = Math.round(q.score) === val;
+            tick.className = active
+                ? (val === 9 ? "text-amber-600 dark:text-amber-400 font-extrabold transition" : "text-[#0D1677] dark:text-white font-extrabold transition")
+                : "text-slate-400 dark:text-slate-500 hover:text-slate-700 dark:hover:text-slate-200 font-semibold transition";
+        });
 
         // Update Right-Column Breakdown
         const baseEl = document.getElementById("calcPricePerP");

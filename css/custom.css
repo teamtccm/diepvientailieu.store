@@ -224,14 +224,38 @@
     margin-top: 12px !important;
     padding-top: 10px !important;
   }
-  /* Collapsible non-intrusive support dock on mobile */
+  /* Luôn hiển thị 2 bong bóng chat tròn Zalo & Fanpage trên điện thoại (chỉ tạm ẩn khi đang gõ phím hoặc mở popup thanh toán) */
+  #dvtlFloatingSupportStack {
+    bottom: calc(68px + env(safe-area-inset-bottom, 0px)) !important;
+    right: 12px !important;
+  }
   body.dvtl-input-focused #dvtlFloatingSupportStack,
   body.dvtl-modal-open #dvtlFloatingSupportStack {
     opacity: 0 !important;
     pointer-events: none !important;
-    transform: translateY(14px) scale(0.9) !important;
+    transform: translateY(12px) scale(0.92) !important;
   }
-  #dvtlFloatingSupportStack:not(.mob-support-expanded) .dvtl-support-child {
+  /* Chống hở chữ bên dưới thanh điều hướng đáy khi cuộn trên iOS Safari / Google App */
+  #mobileBottomNav {
+    bottom: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    background-color: #081347 !important;
+    transform: translate3d(0, 0, 0);
+    -webkit-backface-visibility: hidden;
+  }
+  #mobileBottomNav::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 100%;
+    height: 120px;
+    background-color: #081347;
+    pointer-events: none;
+  }
+  /* Tối ưu thẻ câu hỏi FAQ trên màn hình dọc điện thoại: thu gọn nút phụ thành icon mũi tên để câu hỏi rộng thoáng */
+  [id^="faqBtnLabel_"] {
     display: none !important;
   }
 }

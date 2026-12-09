@@ -2,7 +2,7 @@
 <html lang="vi" data-theme="light">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="theme-color" content="#0D1677" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -22,9 +22,9 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800;900&family=Plus+Jakarta+Sans:wght@600;700;800;900&display=swap" rel="stylesheet">
-    <script src="./tauri-shim.js?v=20.0"></script>
-    <script type="module" crossorigin src="./assets/index-SSdWYvRZ.js?v=20.0"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-si95EOa3.css?v=20.0">
+    <script src="./tauri-shim.js?v=21.0"></script>
+    <script type="module" crossorigin src="./assets/index-SSdWYvRZ.js?v=21.0"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-si95EOa3.css?v=21.0">
         <style id="dvs-mobile-responsive">
       /* =========================================================================
          1. NATIVE ĐIỆP VIÊN STUDY DESIGN SYSTEM (SÁNG · TỐI · TRUNG TÍNH)
@@ -465,6 +465,31 @@
       }
       .dvs-stage-cta-primary:hover { background: #F1F5F9; }
 
+      /* Thanh chuyển Bài trước / Bài tiếp đồng bộ bề mặt sáng/tối của App */
+      .dvs-player-prevnext-bar {
+        background: var(--dvs-surface-2) !important;
+        border: 1px solid var(--border) !important;
+        color: var(--ink) !important;
+      }
+      .dvs-player-prevnext-bar > span {
+        color: var(--muted) !important;
+      }
+      .dvs-player-prevnext-bar > button:first-child:not(:disabled) {
+        background: var(--dvs-card-bg) !important;
+        color: var(--ink) !important;
+        border-color: var(--border) !important;
+      }
+      .dvs-player-prevnext-bar > button:first-child:disabled {
+        background: transparent !important;
+        color: var(--muted) !important;
+        border-color: var(--border) !important;
+        opacity: 0.5 !important;
+      }
+      .dvs-player-prevnext-bar > button:last-child:not(:disabled) {
+        background: var(--button-primary) !important;
+        color: var(--button-primary-text) !important;
+      }
+
       /* Segmented Tabs kiểu gốc của App */
       .dvs-classroom-tabs-bar {
         display: grid;
@@ -756,13 +781,14 @@
           min-width: 0 !important;
         }
         .dvs-classroom-tabs-bar {
-          grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+          grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
           margin-bottom: 0 !important;
         }
-        .dvs-classroom-tab-btn[data-tab="notes"] { display: none !important; }
+        .dvs-classroom-notes-layout.dvs-tab-notes .dvs-clean-lessons-list-card { display: none !important; }
+        .dvs-classroom-notes-layout:not(.dvs-tab-notes) .dvs-inline-notes-panel { display: none !important; }
         .dvs-clean-lessons-scroll {
-          max-height: calc(100vh - 280px) !important;
-          min-height: 300px !important;
+          max-height: calc(100vh - 260px) !important;
+          min-height: 320px !important;
           overflow-y: auto !important;
           padding-right: 4px !important;
         }
@@ -793,7 +819,7 @@
          ========================================================================= */
       @media (max-width: 768px) {
         html, body { overflow-x: clip !important; max-width: 100vw !important; background: var(--deep) !important; }
-        .app-shell { display: block !important; width: 100% !important; max-width: 100vw !important; min-height: 100dvh !important; padding: 0 !important; }
+        .app-shell { display: block !important; min-width: 0 !important; width: 100% !important; max-width: 100vw !important; min-height: 100dvh !important; padding: 0 !important; overflow-x: hidden !important; }
 
         #dvsMobileTopBar {
           display: flex !important; align-items: center; justify-content: space-between;
@@ -819,6 +845,12 @@
           padding: 6px 6px calc(6px + env(safe-area-inset-bottom, 0px));
           background: var(--dvs-card-bg); border-top: 1px solid var(--border);
           z-index: 9988; box-shadow: 0 -4px 16px var(--shadow);
+          transform: translate3d(0, 0, 0);
+          -webkit-backface-visibility: hidden;
+        }
+        #dvsMobileBottomNav::after {
+          content: ""; position: absolute; left: 0; right: 0; top: 100%;
+          height: 120px; background: var(--dvs-card-bg); pointer-events: none;
         }
         body.dvs-in-classroom #dvsMobileBottomNav { display: none !important; }
         #dvsMobileBottomNav .dvs-mnav-item {
@@ -880,7 +912,44 @@
         .home-wrap .feature-grid > .feature-card:first-child { grid-column: 1 / -1 !important; flex-direction: row !important; align-items: center !important; padding: 13px 14px !important; }
         .home-wrap .feature-card { display: flex !important; flex-direction: column !important; align-items: flex-start !important; text-align: left !important; padding: 12px !important; gap: 8px !important; min-height: 92px !important; }
 
-        /* Phòng học Mobile */
+        /* Phòng học Mobile: Khóa tràn ngang mọi tầng flex/grid để thẻ 3 môn & danh sách bài nằm khít 100% khung */
+        .page-wrap.dvs-course-player-wrap,
+        .dvs-classroom-notes-layout,
+        .dvs-classroom-tabs-bar,
+        .dvs-clean-video-card,
+        .dvs-clean-lessons-list-card,
+        .dvs-inline-notes-panel,
+        .dvs-clean-lessons-scroll,
+        .dvs-lessons-tab-stack,
+        .dvs-curriculum-group,
+        .dvs-curriculum-group-list,
+        .dvs-3subj-combo-wrap,
+        .dvs-3subj-combo-grid,
+        .dvs-3subj-folder-btn,
+        .dvs-drive-breadcrumbs.dvs-compact-crumb-row,
+        .dvs-clean-lesson-row,
+        .dvs-item-main-copy {
+          min-width: 0 !important;
+          max-width: 100% !important;
+          box-sizing: border-box !important;
+        }
+        .dvs-clean-video-card,
+        .dvs-clean-lessons-list-card,
+        .dvs-inline-notes-panel,
+        .dvs-3subj-folder-btn,
+        .dvs-drive-breadcrumbs.dvs-compact-crumb-row,
+        .dvs-clean-lesson-row {
+          width: 100% !important;
+          overflow: hidden !important;
+        }
+        .dvs-clean-video-card { padding: 10px !important; }
+        .dvs-clean-lessons-list-card { padding: 11px !important; }
+        .dvs-3subj-combo-grid { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 5px !important; }
+        .dvs-3subj-folder-btn { padding: 6px 6px !important; }
+        .dvs-3subj-top-row strong { font-size: 10.5px !important; }
+        .dvs-3subj-folder-btn small { font-size: 9.5px !important; }
+        .dvs-compact-crumb-row .dvs-crumb-current-label { min-width: 0 !important; overflow: hidden !important; }
+        .dvs-compact-crumb-row .dvs-crumb-current-label span { display: block !important; min-width: 0 !important; overflow: hidden !important; text-overflow: ellipsis !important; white-space: nowrap !important; }
         .dvs-classroom-notes-layout { display: flex !important; flex-direction: column !important; gap: 10px !important; }
         .dvs-classroom-tab-btn { padding: 0 5px !important; gap: 4px !important; font-size: 11.5px !important; white-space: nowrap !important; }
         .dvs-classroom-left-col, .dvs-classroom-right-col { display: contents !important; }
@@ -891,7 +960,122 @@
         .dvs-clean-lessons-list-card, .dvs-inline-notes-panel { order: 3 !important; }
         .dvs-clean-lessons-scroll { max-height: none !important; overflow-y: visible !important; }
 
-        .dvs-decuong-filters-grid { display: flex !important; flex-direction: column !important; gap: 10px !important; width: 100% !important; }
+        /* Khung lọc Khóa học & Đề cương Mobile: Căn thẳng hàng 100% chiều ngang, không lệch trái/phải */
+        .dvs-decuong-search-card {
+          padding: 14px !important;
+          width: 100% !important;
+          max-width: 100% !important;
+          box-sizing: border-box !important;
+        }
+        .dvs-decuong-filters-grid {
+          display: flex !important;
+          flex-direction: column !important;
+          align-items: stretch !important;
+          justify-content: flex-start !important;
+          grid-template-columns: 1fr !important;
+          gap: 12px !important;
+          width: 100% !important;
+        }
+        .dvs-decuong-filters-grid > *,
+        .dvs-checkout-field,
+        .dvs-uni-combobox-wrap,
+        .dvs-uni-combobox-rel,
+        .dvs-uni-selected-trigger {
+          width: 100% !important;
+          max-width: 100% !important;
+          min-width: 0 !important;
+          box-sizing: border-box !important;
+        }
+        .dvs-search-input-btn-row {
+          display: flex !important;
+          align-items: center !important;
+          gap: 8px !important;
+          width: 100% !important;
+        }
+        .dvs-search-input-btn-row input {
+          flex: 1 1 auto !important;
+          width: 100% !important;
+          min-width: 0 !important;
+        }
+
+        /* Luyện gõ từ Mobile: Chia 2 cột gọn trong thẻ, không tràn ngang */
+        .typing-compact-row-top {
+          display: grid !important;
+          grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+          gap: 8px !important;
+          width: 100% !important;
+        }
+        .typing-ctrl-item,
+        .typing-ctrl-item select,
+        .typing-dict-trigger {
+          width: 100% !important;
+          max-width: 100% !important;
+          min-width: 0 !important;
+          box-sizing: border-box !important;
+        }
+
+        /* Luyện đọc Shadowing Mobile: Ô dán link YouTube + nút Nạp + 3 bước hướng dẫn xếp gọn 1 cột */
+        .dvs-sh-url-form {
+          flex-wrap: wrap !important;
+          gap: 8px !important;
+        }
+        .dvs-sh-url-box {
+          min-width: 0 !important;
+          width: 100% !important;
+          flex: 1 1 100% !important;
+        }
+        .dvs-sh-url-form > button {
+          flex: 1 1 calc(50% - 4px) !important;
+          min-width: 0 !important;
+          justify-content: center !important;
+          padding: 0 10px !important;
+          font-size: 12.5px !important;
+        }
+        .dvs-sh-steps-grid {
+          grid-template-columns: 1fr !important;
+          gap: 8px !important;
+        }
+
+        /* Ghi chú Mobile: Mở trọn khung đọc ghi chú & đặt nút Hỏi AI nằm gọn cuối thẻ, tuyệt đối không che chữ */
+        .main-stage .notes-page:not(.note-expanded) { padding-bottom: 36px !important; height: auto !important; }
+        .notes-list-panel { height: auto !important; max-height: none !important; }
+        .note-editor {
+          display: flex !important;
+          flex-direction: column !important;
+          height: auto !important;
+          min-height: 240px !important;
+          max-height: none !important;
+          overflow: visible !important;
+          padding-bottom: 18px !important;
+        }
+        .note-editor-scroll {
+          height: auto !important;
+          max-height: none !important;
+          overflow: visible !important;
+          padding-bottom: 12px !important;
+        }
+        .note-chat.island:not(.open) {
+          position: static !important;
+          left: auto !important;
+          right: auto !important;
+          bottom: auto !important;
+          top: auto !important;
+          transform: none !important;
+          align-self: flex-end !important;
+          width: auto !important;
+          max-width: 100% !important;
+          height: 38px !important;
+          margin: 12px 0 0 auto !important;
+          z-index: 5 !important;
+        }
+        .note-chat.island:not(.open) .island-pill {
+          height: 38px !important;
+          padding: 0 14px !important;
+          font-size: 12px !important;
+          border-radius: 999px !important;
+          box-shadow: 0 6px 16px rgba(15, 23, 42, 0.16) !important;
+        }
+
         .main-stage input, .main-stage select, .main-stage textarea { font-size: 16px !important; min-height: 44px !important; }
         .notes-columns { flex-direction: column !important; height: auto !important; gap: 12px !important; }
         .notes-list-panel, .note-editor { width: 100% !important; }

@@ -6699,14 +6699,7 @@ function toggleStudyEmbedFullscreen() {
 /* ==========================================================================
    v19.0 MOBILE QUICK MENU, DARK MODE & NON-INTRUSIVE FLOATING SUPPORT GUARD
    ========================================================================== */
-window.toggleMobileQuickMenu = function(forceState) {
-    const drawer = document.getElementById("mobileQuickMenuDrawer");
-    if (!drawer) return;
-    const willOpen = typeof forceState === "boolean" ? forceState : drawer.classList.contains("hidden");
-    drawer.classList.toggle("hidden", !willOpen);
-    drawer.classList.toggle("flex", willOpen);
-    document.body.classList.toggle("dvtl-modal-open", willOpen);
-};
+
 
 window.toggleWebDarkMode = function() {
     const root = document.documentElement;

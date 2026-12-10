@@ -1164,17 +1164,17 @@
           padding: 10px 0 14px !important;
           margin: 0 auto !important;
         }
-        .home-wrap .start-visual, .home-wrap .dvs-web-orb-visual { display: grid !important; place-items: center !important; width: 158px !important; height: 158px !important; margin: 0 auto !important; }
-        .home-wrap .dvs-web-orb-visual .outer-ring { width: 158px !important; height: 158px !important; }
-        .home-wrap .dvs-web-orb-visual .middle-ring { width: 146px !important; height: 146px !important; }
-        .home-wrap .dvs-web-orb-visual .inner-ring { width: 136px !important; height: 136px !important; }
+        .home-wrap .start-visual, .home-wrap .dvs-web-orb-visual { display: grid !important; place-items: center !important; width: 174px !important; height: 174px !important; margin: 0 auto !important; }
+        .home-wrap .dvs-web-orb-visual .outer-ring { width: 174px !important; height: 174px !important; }
+        .home-wrap .dvs-web-orb-visual .middle-ring { width: 162px !important; height: 162px !important; }
+        .home-wrap .dvs-web-orb-visual .inner-ring { width: 152px !important; height: 152px !important; }
         .home-wrap .dvs-web-orb-visual .start-button.dvs-watermark-btn.dvs-web-orb-btn {
-          width: 130px !important; height: 130px !important;
-          padding: 10px 10px 16px !important; gap: 4px !important;
+          width: 144px !important; height: 144px !important;
+          padding: 10px 8px 18px !important; gap: 4px !important;
           justify-content: center !important; align-items: center !important;
         }
-        .home-wrap .dvs-web-orb-visual .dvs-start-emblem { width: 46px !important; height: 46px !important; }
-        .home-wrap .dvs-web-orb-visual .dvs-orb-domain { font-size: 9.5px !important; letter-spacing: -0.01em !important; max-width: 112px !important; text-align: center !important; }
+        .home-wrap .dvs-web-orb-visual .dvs-start-emblem { width: 48px !important; height: 48px !important; }
+        .home-wrap .dvs-web-orb-visual .dvs-orb-domain { font-size: 9.5px !important; letter-spacing: -0.02em !important; max-width: 100% !important; text-align: center !important; white-space: nowrap !important; }
         .home-wrap .idle-copy { display: none !important; }
 
         .home-wrap .feature-grid { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 9px !important; width: 100% !important; }
@@ -1285,20 +1285,22 @@
           min-width: 0 !important;
         }
 
-        /* Luyện gõ từ Mobile: Tabs gọn 1 dòng & Chia 2 cột gọn trong thẻ */
+        /* Luyện gõ từ Mobile: Tabs vừa khít màn 375px & Chia 2 cột gọn trong thẻ */
         .typing-wrap .dvs-clean-tabs {
           display: flex !important;
           flex-wrap: nowrap !important;
+          justify-content: space-between !important;
           overflow-x: auto !important;
           scrollbar-width: none !important;
-          gap: 6px !important;
+          gap: 4px !important;
+          padding: 4px !important;
         }
         .typing-wrap .dvs-clean-tabs::-webkit-scrollbar { display: none !important; }
         .typing-wrap .dvs-clean-tabs button {
-          flex: 0 0 auto !important;
+          flex: 1 0 auto !important;
           white-space: nowrap !important;
-          font-size: 12px !important;
-          padding: 8px 12px !important;
+          font-size: 11.5px !important;
+          padding: 7px 8px !important;
         }
         .typing-compact-row-top {
           display: grid !important;
@@ -1353,20 +1355,20 @@
         }
 
         /* Cài đặt Mobile: Xếp 1 cột để hiện trọn tên nguồn âm thanh & ngôn ngữ không bị cắt "... " */
-        .settings-controls .control-grid {
+        .meeting-controls .control-grid {
           grid-template-columns: 1fr !important;
           gap: 10px !important;
         }
-        .settings-controls .controls-title {
+        .meeting-controls .controls-title {
           flex-wrap: wrap !important;
           gap: 6px !important;
         }
-        .settings-controls .translate-toggle {
+        .meeting-controls .translate-toggle {
           flex-direction: row !important;
           align-items: center !important;
           gap: 12px !important;
         }
-        .settings-controls .translate-toggle > div {
+        .meeting-controls .translate-toggle > div {
           display: flex !important;
           flex-direction: column !important;
           gap: 3px !important;

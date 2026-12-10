@@ -1263,7 +1263,7 @@ function KceTypingStudy(){
                     processTypedCharRef.current&&processTypedCharRef.current(c);
                   }
                 },
-                placeholder:"Chạm để bật bàn phím & gõ...",
+                placeholder:"Chạm để bật bàn phím...",
                 className:"dvs-mobile-typing-input",
                 "aria-label":"Nhập ký tự luyện gõ từ trên điện thoại"
               }),

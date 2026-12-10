@@ -1666,7 +1666,8 @@ function openDocCheckoutModal(docId, customTitle = null) {
     if (!uniInfo) uniInfo = UNIVERSITIES[0];
 
     const nat = typeof getNaturalWebDocStats === "function" ? getNaturalWebDocStats(doc, 0) : { pages: doc.pages || 28, price: doc.price || 50000 };
-    const docDisplayName = customTitle || `Đề Cương ${doc.baseName} (${uniInfo.code})`;
+    const cleanBaseTitle = String(doc.baseName || "").replace(/^\s*đề\s*cương\s+/i, "").trim();
+    const docDisplayName = customTitle || `Đề Cương ${cleanBaseTitle} (${uniInfo.code})`;
 
     state.selectedDoc = {
         ...doc,
@@ -1750,7 +1751,7 @@ function getInstantCachedBankAccount() {
         }
     } catch (_) {}
     currentActiveAccount = {
-        bankName: (typeof PAYMENT_INFO !== "undefined" && PAYMENT_INFO.bankName) ? PAYMENT_INFO.bankName : "VCB",
+        bankName: (typeof PAYMENT_INFO !== "undefined" && PAYMENT_INFO.bankName) ? PAYMENT_INFO.bankName : "Vietcombank",
         bankCode: (typeof PAYMENT_INFO !== "undefined" && PAYMENT_INFO.bankCode) ? PAYMENT_INFO.bankCode : "VCB",
         accountNumber: (typeof PAYMENT_INFO !== "undefined" && PAYMENT_INFO.accountNumber) ? PAYMENT_INFO.accountNumber : "1074592167",
         accountName: (typeof PAYMENT_INFO !== "undefined" && PAYMENT_INFO.accountName) ? PAYMENT_INFO.accountName : "TRINH DUC THINH",

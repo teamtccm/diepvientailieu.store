@@ -6507,7 +6507,6 @@ function fue({model:t, setPage:e}) {
   const [isGeneratingSummary, setIsGeneratingSummary] = E.useState(false);
   const [videoFallbackIframe, setVideoFallbackIframe] = E.useState(false);
   const iframeContainerRef = E.useRef(null);
-  const [frameBoxWidth, setFrameBoxWidth] = E.useState(0);
   const [iframeLoading, setIframeLoading] = E.useState(false);
   const iframeLoadTimerRef = E.useRef(null);
   E.useEffect(() => {
@@ -6519,7 +6518,7 @@ function fue({model:t, setPage:e}) {
     if (iframeLoadTimerRef.current) clearTimeout(iframeLoadTimerRef.current);
     iframeLoadTimerRef.current = setTimeout(() => {
       setIframeLoading(false);
-    }, 6500);
+    }, 5000);
     return () => {
       if (iframeLoadTimerRef.current) clearTimeout(iframeLoadTimerRef.current);
     };
@@ -6528,29 +6527,8 @@ function fue({model:t, setPage:e}) {
     if (iframeLoadTimerRef.current) clearTimeout(iframeLoadTimerRef.current);
     iframeLoadTimerRef.current = setTimeout(() => {
       setIframeLoading(false);
-    }, 380);
+    }, 220);
   }, []);
-  E.useEffect(() => {
-    const el = iframeContainerRef.current;
-    if (!el) return;
-    const measure = () => {
-      try {
-        const w = Math.round(el.getBoundingClientRect().width || 0);
-        if (w > 0) setFrameBoxWidth(prev => (Math.abs(prev - w) >= 2 ? w : prev));
-      } catch {}
-    };
-    measure();
-    let ro = null;
-    if (typeof ResizeObserver !== "undefined") {
-      ro = new ResizeObserver(measure);
-      ro.observe(el);
-    }
-    window.addEventListener("resize", measure);
-    return () => {
-      if (ro) ro.disconnect();
-      window.removeEventListener("resize", measure);
-    };
-  }, [viewMode, activeDriveFile?.id]);
   const [mobileClassroomTab, setMobileClassroomTab] = E.useState("lessons");
   const [chaptersExpanded, setChaptersExpanded] = E.useState(false);
   const [subUnitsExpanded, setSubUnitsExpanded] = E.useState(false);
@@ -7588,9 +7566,6 @@ function fue({model:t, setPage:e}) {
                       ? folderUrlWithAuth(activeDriveFile.url || `https://drive.google.com/file/d/${activeDriveFile.id}/view`, userEmail)
                       : curFolderAuthUrl;
 
-                    const useScaledDriveVideo = Boolean(activeKind === "video" && frameBoxWidth > 0 && frameBoxWidth < 660);
-                    const driveVideoScale = useScaledDriveVideo ? (frameBoxWidth / 700) : 1;
-
                     return g.jsxs("section", {
                       ref: playerCardRef,
                       className: `glass-card strong dvs-clean-video-card ${activeDriveFile ? "has-active-video" : "has-standby-stage"}`,
@@ -7707,10 +7682,8 @@ function fue({model:t, setPage:e}) {
                                       src: getDriveEmbedPreviewUrl(activeDriveFile, userEmail),
                                       title: activeDriveFile.name || "Bài giảng Google Drive",
                                       onLoad: handleDriveIframeLoaded,
-                                      style: useScaledDriveVideo
-                                        ? { position: "absolute", top: 0, left: 0, width: "700px", height: "405px", border: "none", background: "#000000", display: "block", transform: `scale(${driveVideoScale})`, transformOrigin: "0 0" }
-                                        : { width: "100%", height: "100%", border: "none", background: "#000000", display: "block" },
-                                      allow: "autoplay; fullscreen; encrypted-media; picture-in-picture",
+                                      style: { width: "100%", height: "100%", border: "none", background: "#000000", display: "block" },
+                                      allow: "autoplay; fullscreen",
                                       loading: "eager"
                                     }))
                               : activeKind === "document"

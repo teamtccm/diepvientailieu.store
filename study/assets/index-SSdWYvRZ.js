@@ -7419,7 +7419,7 @@ function fue({model:t, setPage:e}) {
                       style: { textDecoration: "none" },
                       children: [
                         g.jsxs("svg", { width: 14, height: 14, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 2.2, strokeLinecap: "round", strokeLinejoin: "round", children: [g.jsx("path", { d: "M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" }), g.jsx("polyline", { points: "15 3 21 3 21 9" }), g.jsx("line", { x1: 10, y1: 14, x2: 21, y2: 3 })] }),
-                        g.jsx("span", { children: "Mở Drive" })
+                        g.jsx("span", { children: "Kho Drive" })
                       ]
                     });
                   })()
@@ -7457,6 +7457,7 @@ function fue({model:t, setPage:e}) {
                       style: { padding: "12px 14px", display: "flex", flexDirection: "column", gap: "10px" },
                       children: [
                         g.jsxs("div", {
+                          className: "dvs-video-card-head",
                           style: { display: "flex", alignItems: "center", justifyContent: "space-between", gap: "10px", flexWrap: "wrap" },
                           children: [
                             (() => {
@@ -7483,6 +7484,7 @@ function fue({model:t, setPage:e}) {
                               });
                             })(),
                             g.jsxs("div", {
+                              className: "dvs-video-card-actions",
                               style: { display: "flex", alignItems: "center", gap: "8px", flexShrink: 0 },
                               children: [
                                 activeKind === "video" && !videoFallbackIframe && !window.__DVS_IS_WEB_PWA__ && g.jsxs("button", {
@@ -7519,7 +7521,7 @@ function fue({model:t, setPage:e}) {
                                   className: "dvs-stage-ext-anchor",
                                   children: [
                                     g.jsxs("svg", { width: 12, height: 12, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 2.3, strokeLinecap: "round", strokeLinejoin: "round", children: [g.jsx("path", { d: "M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" }), g.jsx("polyline", { points: "15 3 21 3 21 9" }), g.jsx("line", { x1: 10, y1: 14, x2: 21, y2: 3 })] }),
-                                    g.jsx("span", { children: "Mở Drive" })
+                                    g.jsx("span", { children: "Kho Drive" })
                                   ]
                                 }),
                                 g.jsx("span", {
@@ -7573,7 +7575,8 @@ function fue({model:t, setPage:e}) {
                                     src: getDriveEmbedPreviewUrl(activeDriveFile, userEmail),
                                     title: activeDriveFile.name || "Bài giảng Google Drive",
                                     style: { width: "100%", height: "100%", border: "none", background: "#000000", display: "block" },
-                                    allow: "fullscreen"
+                                    allow: "autoplay; fullscreen; picture-in-picture; encrypted-media",
+                                    allowFullScreen: true
                                   }))
                             : activeKind === "document"
                               ? g.jsx("iframe", {
@@ -7581,7 +7584,8 @@ function fue({model:t, setPage:e}) {
                                   src: getDriveEmbedPreviewUrl(activeDriveFile, userEmail),
                                   title: activeDriveFile.name || "Tài liệu Google Drive",
                                   style: { width: "100%", height: "100%", border: "none", background: "#FFFFFF", display: "block" },
-                                  allow: "fullscreen"
+                                  allow: "autoplay; fullscreen; picture-in-picture",
+                                  allowFullScreen: true
                                 })
                               : g.jsxs("div", {
                                   className: "dvs-stage-standby-box",

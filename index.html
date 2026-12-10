@@ -205,7 +205,7 @@
 
 
 
-    <link rel="stylesheet" href="css/custom.css?v=23.0">
+    <link rel="stylesheet" href="css/custom.css?v=24.0">
 
 
 
@@ -465,7 +465,10 @@
 
             <div class="flex items-center gap-1.5 flex-shrink-0">
 
-
+                <button id="headerTrackOrderBtn" type="button" onclick="openTrackingModal()" class="inline-flex items-center gap-1 px-2.5 py-1.5 bg-white/10 hover:bg-white/20 border border-white/25 text-white font-extrabold text-[11px] rounded-full shadow-sm transition whitespace-nowrap" title="Tra cứu tiến độ đơn hàng & lấy link tài liệu">
+                    <svg class="w-3.5 h-3.5 shrink-0 text-amber-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                    <span>Tra cứu</span>
+                </button>
 
                 <button id="headerDownloadAppBtn" onclick="openStudyWebExperience('home')" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 bg-white/10 hover:bg-white/20 border border-amber-400/70 text-white font-black text-[11px] rounded-full shadow-md transition whitespace-nowrap" title="Học Tại Web — Mở không gian học tập trực tuyến">
 
@@ -6474,15 +6477,15 @@
 
 
 
-    <div id="trackingModal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm">
+    <div id="trackingModal" class="fixed inset-0 z-[110] hidden flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm" onclick="if(event.target===this)closeTrackingModal()">
 
 
 
-        <div class="bg-white dark:bg-[#0A143D] rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl border border-slate-200 dark:border-white/10 relative">
+        <div class="bg-white dark:bg-[#0A143D] rounded-3xl max-w-lg w-full p-5 sm:p-8 shadow-2xl border border-slate-200 dark:border-white/10 relative" onclick="event.stopPropagation()">
 
 
 
-            <button onclick="closeTrackingModal()" class="absolute top-5 right-5 w-8 h-8 rounded-full bg-slate-100 dark:bg-white/10 hover:bg-slate-200 text-slate-600 dark:text-slate-300 font-black flex items-center justify-center transition">&times;</button>
+            <button onclick="closeTrackingModal()" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-slate-100 dark:bg-white/10 hover:bg-slate-200 text-slate-600 dark:text-slate-300 font-black flex items-center justify-center transition">&times;</button>
 
 
 
@@ -6490,15 +6493,15 @@
 
 
 
-            <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">Nhập <strong>Mã đơn hàng</strong> (VD: <code>COCBTL...</code>, <code>DC...</code>, <code>KH...</code>) hoặc <strong>Email Gmail</strong> để tra cứu trực tuyến</p>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">Nhập <strong>Mã đơn</strong> (<code>COCBTL...</code>, <code>DC...</code>, <code>KH...</code>), <strong>Số điện thoại</strong> hoặc <strong>Gmail</strong> để kiểm tra trực tiếp</p>
 
 
 
-            <div class="flex gap-2 mb-6">
+            <div class="flex gap-2 mb-5">
 
 
 
-                <input type="text" id="trackingQueryInput" onkeydown="if(event.key==='Enter')searchOrderTracking()" placeholder="VD: COCBTL8614 hoặc email@gmail.com" class="flex-1 bg-slate-50 dark:bg-[#060E2C] border border-slate-300 dark:border-white/10 rounded-xl px-3.5 py-2.5 text-xs text-slate-800 dark:text-slate-100 outline-none">
+                <input type="text" id="trackingQueryInput" onkeydown="if(event.key==='Enter')searchOrderTracking()" placeholder="VD: 0962698215, COCBTL8614 hoặc email@gmail.com" class="flex-1 bg-slate-50 dark:bg-[#060E2C] border border-slate-300 dark:border-white/10 rounded-xl px-3.5 py-2.5 text-xs text-slate-800 dark:text-slate-100 outline-none">
 
 
 
@@ -7136,7 +7139,7 @@ function doPost(e) {
 
 
 
-    <script src="js/app.js?v=23.0"></script>
+    <script src="js/app.js?v=24.0"></script>
 
 
 
@@ -7172,106 +7175,86 @@ function doPost(e) {
             const rawQ = (document.getElementById('trackingQueryInput')?.value || '').trim();
             const q = rawQ.toLowerCase();
             const container = document.getElementById('trackingResultContainer');
-            if (!q) {
-                container.innerHTML = '<div class="text-center py-4 text-slate-400">Vui lòng nhập Mã đơn hoặc Gmail để tra cứu.</div>';
+            if (!q || q.length < 4) {
+                container.innerHTML = '<div class="text-center py-4 text-slate-400">Vui lòng nhập Mã đơn, Số điện thoại hoặc Gmail (tối thiểu 4 ký tự).</div>';
                 return;
             }
-            container.innerHTML = '<div class="text-center py-5 text-slate-500 font-semibold">↻ Đang tra cứu dữ liệu thời gian thực từ hệ thống...</div>';
+            container.innerHTML = '<div class="text-center py-5 text-slate-500 font-semibold">↻ Đang đồng bộ tiến độ đơn hàng trực tuyến...</div>';
 
             const cards = [];
+            const seenCodes = new Set();
             const webhook = (typeof state !== 'undefined' && state.webhookUrl) ? state.webhookUrl : '';
             const esc = (s) => String(s || '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
             try {
-                if (webhook && q.includes('@')) {
-                    const r = await fetch(`${webhook}?action=getCustomerSync&email=${encodeURIComponent(q)}`, { cache: 'no-store' });
+                if (webhook) {
+                    const r = await fetch(`${webhook}?action=lookupOrders&q=${encodeURIComponent(rawQ)}`, { cache: 'no-store' });
                     const d = await r.json();
-                    if (d && Array.isArray(d.btlOrders)) {
-                        d.btlOrders.forEach(b => {
-                            const rem = Number(b.remainAmt || 0);
+                    if (d && Array.isArray(d.orders)) {
+                        d.orders.forEach(item => {
+                            if (item.orderCode) seenCodes.add(String(item.orderCode).toUpperCase());
+                            const rem = Number(item.remainAmt || 0);
+                            const badgeCls = item.stateKey === 'delivered'
+                                ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300'
+                                : (item.stateKey === 'deposited'
+                                    ? 'bg-blue-100 text-[#0D1677] dark:bg-blue-950 dark:text-amber-300'
+                                    : 'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300');
+                            const hasRealDrive = item.driveUrl && !String(item.driveUrl).endsWith('/folders/');
                             cards.push(`
                                 <div class="p-3.5 bg-slate-50 dark:bg-[#060E2C] rounded-2xl border border-slate-200 dark:border-white/15 space-y-1.5">
-                                    <div class="flex items-center justify-between gap-2 font-black text-slate-900 dark:text-white">
-                                        <span>#${esc(b.orderCode)}</span>
-                                        <span class="px-2 py-0.5 rounded-full text-[10.5px] bg-blue-100 dark:bg-blue-950 text-[#0D1677] dark:text-amber-300">${esc(b.status)}</span>
+                                    <div class="flex items-center justify-between gap-2 flex-wrap">
+                                        <span class="font-black text-slate-900 dark:text-white">#${esc(item.orderCode)} <span class="text-[10.5px] font-bold text-slate-500 dark:text-slate-400">· ${esc(item.category || '')}</span></span>
+                                        <span class="px-2.5 py-0.5 rounded-full text-[10.5px] font-extrabold ${badgeCls}">${esc(item.statusLabel)}</span>
                                     </div>
-                                    <div class="text-slate-700 dark:text-slate-200 font-semibold">${esc(b.topic)}</div>
-                                    ${b.deadline ? `<div class="text-[11px] text-slate-500 dark:text-slate-400">Hạn / Lịch thanh toán: <strong>${esc(b.deadline)}</strong></div>` : ''}
-                                    ${rem > 0 ? `<div class="text-[11.5px] font-bold text-amber-700 dark:text-amber-400">Còn thu: ${rem.toLocaleString('vi-VN')}đ (Nội dung CK: <code>${esc(b.remainCode || '')}</code>)</div>` : ''}
-                                    ${b.driveUrl && !b.driveUrl.endsWith('/folders/') ? `<a href="${esc(b.driveUrl)}" target="_blank" rel="noopener" class="inline-block mt-1 px-3 py-1.5 rounded-lg bg-emerald-600 text-white font-bold text-[11px]">Mở File Google Drive →</a>` : ''}
+                                    <div class="text-slate-800 dark:text-slate-100 font-bold leading-snug line-clamp-2">${esc(item.title)}</div>
+                                    <div class="text-[11px] text-slate-500 dark:text-slate-400 flex flex-wrap gap-x-3 gap-y-0.5">
+                                        <span>Khách: <strong>${esc(item.customerName)}</strong>${item.maskedPhone ? ' (' + esc(item.maskedPhone) + ')' : ''}</span>
+                                        ${item.deadline ? `<span>Thời hạn: <strong>${esc(item.deadline)}</strong></span>` : ''}
+                                    </div>
+                                    ${rem > 0 ? `
+                                        <div class="p-2.5 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 text-[11px] space-y-1.5 mt-1">
+                                            <div class="flex items-center justify-between">
+                                                <span class="font-semibold text-slate-600 dark:text-slate-300">Đã cọc: <strong>${Number(item.depositAmt || 0).toLocaleString('vi-VN')}đ</strong></span>
+                                                <span class="font-extrabold text-amber-900 dark:text-amber-300">Còn thu: ${rem.toLocaleString('vi-VN')}đ</span>
+                                            </div>
+                                            <div>Nội dung CK: <strong class="font-mono bg-amber-200/70 dark:bg-black/40 px-1.5 py-0.5 rounded">${esc(item.remainCode || '')}</strong> · ACB <code>27820961</code></div>
+                                            ${item.remainQrUrl ? `<img src="${esc(item.remainQrUrl)}" alt="VietQR Thu Nốt" class="w-36 h-36 mx-auto rounded-lg bg-white p-1 border border-slate-200">` : ''}
+                                        </div>
+                                    ` : ''}
+                                    ${hasRealDrive ? `<a href="${esc(item.driveUrl)}" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 mt-1 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-[11.5px] shadow-sm">Mở Tài Liệu Google Drive →</a>` : ''}
                                 </div>
                             `);
                         });
-                    }
-                    if (d && Array.isArray(d.docOrders)) {
-                        d.docOrders.forEach(doc => {
-                            cards.push(`
-                                <div class="p-3.5 bg-slate-50 dark:bg-[#060E2C] rounded-2xl border border-slate-200 dark:border-white/15 space-y-1">
-                                    <div class="flex items-center justify-between font-black text-slate-900 dark:text-white">
-                                        <span>#${esc(doc.orderCode || doc.sku)}</span>
-                                        <span class="text-emerald-600 dark:text-emerald-400 text-[11px]">✓ Đã mở khóa</span>
-                                    </div>
-                                    <div class="text-slate-700 dark:text-slate-200 font-semibold">${esc(doc.itemName || doc.name || doc.sku)}</div>
-                                    ${doc.driveUrl ? `<a href="${esc(doc.driveUrl)}" target="_blank" rel="noopener" class="inline-block mt-1 px-3 py-1.5 rounded-lg bg-[#0D1677] text-white font-bold text-[11px]">Mở Tài Liệu Drive →</a>` : ''}
-                                </div>
-                            `);
-                        });
-                    }
-                } else if (webhook && /^[a-z0-9_-]{5,24}$/i.test(rawQ)) {
-                    const r = await fetch(`${webhook}?action=verify&orderCode=${encodeURIComponent(rawQ.toUpperCase())}`, { cache: 'no-store' });
-                    const d = await r.json();
-                    if (d && d.status && d.status !== 'NOT_FOUND') {
-                        const rem = Number(d.remainAmt || 0);
-                        const hasRealDrive = d.fullDriveUrl || (d.driveUrl && !String(d.driveUrl).endsWith('/folders/'));
-                        cards.push(`
-                            <div class="p-3.5 bg-slate-50 dark:bg-[#060E2C] rounded-2xl border border-blue-200 dark:border-white/15 space-y-1.5">
-                                <div class="flex items-center justify-between gap-2 font-black text-slate-900 dark:text-white">
-                                    <span>#${esc(d.orderCode || rawQ.toUpperCase())}</span>
-                                    <span class="px-2.5 py-0.5 rounded-full text-[10.5px] ${d.paid ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">${esc(d.status)}</span>
-                                </div>
-                                ${d.topic || d.itemName ? `<div class="text-slate-700 dark:text-slate-200 font-semibold line-clamp-3">${esc(d.topic || d.itemName)}</div>` : ''}
-                                ${d.deadline ? `<div class="text-[11px] text-slate-500 dark:text-slate-400">Hạn / Ngày thanh toán: <strong>${esc(d.deadline)}</strong></div>` : ''}
-                                ${rem > 0 ? `
-                                    <div class="p-2.5 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 text-[11px] space-y-1.5">
-                                        <div class="font-bold text-amber-900 dark:text-amber-300">Số tiền còn thu: <span class="text-sm font-black">${rem.toLocaleString('vi-VN')} VNĐ</span></div>
-                                        <div>Nội dung CK: <strong class="font-mono">${esc(d.remainCode || '')}</strong> (ACB · 27820961 · TRINH DUC THINH)</div>
-                                        ${d.remainQrUrl ? `<img src="${esc(d.remainQrUrl)}" alt="VietQR Thu Nốt" class="w-36 h-36 mx-auto rounded-lg bg-white p-1 border border-slate-200">` : ''}
-                                    </div>
-                                ` : ''}
-                                ${hasRealDrive && (d.btlDelivered || d.orderType !== 'BTL') ? `<a href="${esc(d.fullDriveUrl || d.driveUrl)}" target="_blank" rel="noopener" class="inline-block mt-1 px-3 py-1.5 rounded-lg bg-emerald-600 text-white font-bold text-[11px]">Mở Tài Liệu Google Drive →</a>` : ''}
-                            </div>
-                        `);
                     }
                 }
             } catch (_) {}
 
-            if (cards.length === 0) {
-                const localOrders = ((typeof state !== 'undefined' && state.orderHistory) ? state.orderHistory : []).filter(o => {
-                    const code = String(o.orderId || o.orderCode || '').toLowerCase();
-                    const ph = String(o.phone || o.customer?.phone || '').toLowerCase();
-                    const em = String(o.email || o.customer?.email || '').toLowerCase();
-                    return code.includes(q) || (ph && ph.includes(q)) || (em && em.includes(q));
-                });
-                localOrders.forEach(o => {
-                    const code = o.orderId || o.orderCode || 'ORDER';
-                    const cName = o.name || o.customer?.name || 'Khách hàng';
-                    const cContact = o.phone || o.customer?.phone || o.email || o.customer?.email || '';
-                    const title = o.itemName || o.item?.docName || o.assignment?.subject || o.assignment?.topic || 'Đơn hàng Điệp Viên';
-                    cards.push(`
-                        <div class="p-3 bg-slate-50 dark:bg-[#060E2C] rounded-xl border border-slate-200 dark:border-white/10">
-                            <div class="flex justify-between font-bold text-slate-900 dark:text-white">
-                                <span>#${esc(code)}</span>
-                                <span class="text-emerald-600 dark:text-emerald-400">Đã Ghi Nhận</span>
-                            </div>
-                            <div class="text-slate-500 dark:text-slate-400 mt-1">${esc(cName)}${cContact ? ' · ' + esc(cContact) : ''}</div>
-                            <div class="text-[#0D1677] dark:text-amber-400 font-semibold mt-0.5">${esc(title)}</div>
+            const localOrders = ((typeof state !== 'undefined' && state.orderHistory) ? state.orderHistory : []).filter(o => {
+                const code = String(o.orderId || o.orderCode || '').toUpperCase();
+                if (code && seenCodes.has(code)) return false;
+                const ph = String(o.phone || o.customer?.phone || '').toLowerCase();
+                const em = String(o.email || o.customer?.email || '').toLowerCase();
+                return code.toLowerCase().includes(q) || (ph && ph.includes(q)) || (em && em.includes(q));
+            });
+            localOrders.forEach(o => {
+                const code = o.orderId || o.orderCode || 'ORDER';
+                const cName = o.name || o.customer?.name || 'Khách hàng';
+                const cContact = o.phone || o.customer?.phone || o.email || o.customer?.email || '';
+                const title = o.itemName || o.item?.docName || o.assignment?.subject || o.assignment?.topic || 'Đơn hàng Điệp Viên';
+                cards.push(`
+                    <div class="p-3 bg-slate-50 dark:bg-[#060E2C] rounded-xl border border-slate-200 dark:border-white/10">
+                        <div class="flex justify-between font-bold text-slate-900 dark:text-white">
+                            <span>#${esc(code)}</span>
+                            <span class="text-emerald-600 dark:text-emerald-400">Đã Ghi Nhận</span>
                         </div>
-                    `);
-                });
-            }
+                        <div class="text-slate-500 dark:text-slate-400 mt-1">${esc(cName)}${cContact ? ' · ' + esc(cContact) : ''}</div>
+                        <div class="text-[#0D1677] dark:text-amber-400 font-semibold mt-0.5">${esc(title)}</div>
+                    </div>
+                `);
+            });
 
             if (cards.length === 0) {
-                container.innerHTML = '<div class="text-center py-4 text-red-500">Không tìm thấy đơn hàng khớp thông tin. Bạn kiểm tra lại Mã đơn / Gmail hoặc nhắn Zalo &amp; Fanpage shop hỗ trợ ngay nhé!</div>';
+                container.innerHTML = '<div class="text-center py-4 text-red-500">Không tìm thấy đơn hàng khớp thông tin. Bạn kiểm tra lại Mã đơn / SĐT / Gmail hoặc nhắn Zalo &amp; Fanpage shop hỗ trợ ngay nhé!</div>';
                 return;
             }
             container.innerHTML = cards.join('');

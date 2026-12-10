@@ -582,18 +582,33 @@ window.folderUrlWithAuth = function (rawUrl, emailStr) {
         return data;
     }
       if (cmd === "dvtl_create_order") {
-        const res = await fetch(WEBHOOK_URL, { method: "POST", body: JSON.stringify({ action: "createOrder", ...args }) });
+        const ordTypeNorm = String(args.orderType || "").toLowerCase() === "course" ? "Khóa Học" : String(args.orderType || "Khóa Học");
+        const payload = {
+          action: "createOrder",
+          ...args,
+          orderType: ordTypeNorm,
+          name: String(args.customerName || args.name || "Học Viên Điệp Viên"),
+          email: String(args.customerEmail || args.email || "").trim().toLowerCase(),
+          phone: String(args.customerPhone || args.phone || "").trim(),
+          sku: String(args.itemId || args.sku || ""),
+          itemName: String(args.itemName || args.itemId || ""),
+          amount: Number(args.amount || args.price || 0),
+          driveId: String(args.driveId || "")
+        };
+        const res = await fetch(WEBHOOK_URL, { method: "POST", body: JSON.stringify(payload) });
         return await res.json();
     }
       if (cmd === "dvtl_check_payment") {
+        const ordTypeNorm = String(args.orderType || "").toLowerCase() === "course" ? "Khóa Học" : String(args.orderType || "");
         const qs = new URLSearchParams({
           action: "verify",
           orderCode: String(args.orderCode || ""),
-          email: String(args.customerEmail || args.email || ""),
+          email: String(args.customerEmail || args.email || "").trim().toLowerCase(),
           name: String(args.customerName || args.name || ""),
           phone: String(args.customerPhone || args.phone || ""),
-          orderType: String(args.orderType || ""),
-          itemId: String(args.itemId || ""),
+          orderType: ordTypeNorm,
+          sku: String(args.itemId || args.sku || ""),
+          itemId: String(args.itemId || args.sku || ""),
           itemName: String(args.itemName || ""),
           amount: String(args.amount || 0),
           driveId: String(args.driveId || "")

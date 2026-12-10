@@ -5555,7 +5555,7 @@ function DvsDiepVienCheckoutModal({
   }, [mode, itemInfo.sku, targetBtl?.orderCode, orderSeed]);
 
   const transferMemo = orderCode;
-  const qrUrl = `https://img.vietqr.io/image/ACB-27820961-compact2.png?amount=${itemInfo.amount}&addInfo=${encodeURIComponent(transferMemo)}&accountName=TRINH%20DUC%20THINH`;
+  const qrUrl = `https://img.vietqr.io/image/VCB-1074592167-compact2.png?amount=${itemInfo.amount}&addInfo=${encodeURIComponent(transferMemo)}&accountName=TRINH%20DUC%20THINH`;
 
   const verifyInFlightRef = E.useRef(false);
 
@@ -5682,7 +5682,7 @@ function DvsDiepVienCheckoutModal({
       localStorage.setItem("dvs_cust_email", cleanEmail);
     } catch {}
     setSubmitting(true);
-    setPayNotice("Đang kiểm tra biến động số dư ngân hàng ACB (27820961 - TRINH DUC THINH)...");
+    setPayNotice("Đang kiểm tra biến động số dư ngân hàng Vietcombank (1074592167 - TRINH DUC THINH)...");
     try {
       await oe("dvtl_create_order", {
         orderType: mode,
@@ -5744,7 +5744,7 @@ function DvsDiepVienCheckoutModal({
       }
     } catch {
       setSubmitting(false);
-      setPayNotice("Đang chờ xác nhận giao dịch từ ngân hàng ACB. Vui lòng thử bấm kiểm tra lại sau 10 giây.");
+      setPayNotice("Đang chờ xác nhận giao dịch từ ngân hàng Vietcombank. Vui lòng thử bấm kiểm tra lại sau 10 giây.");
     }
   };
 
@@ -6055,12 +6055,12 @@ function DvsDiepVienCheckoutModal({
             g.jsxs("div", {
               className: "dvs-qr-img-col",
               children: [
-                g.jsx("span", { className: "dvs-qr-bank-pill", children: "CHUYỂN KHOẢN NGÂN HÀNG ACB" }),
+                g.jsx("span", { className: "dvs-qr-bank-pill", children: "CHUYỂN KHOẢN NGÂN HÀNG VIETCOMBANK" }),
                 g.jsx("div", {
                   className: "dvs-qr-img-frame",
                   children: g.jsx("img", {
                     src: qrUrl,
-                    alt: "Mã VietQR ACB",
+                    alt: "Mã VietQR Vietcombank",
                     className: "dvs-vietqr-img"
                   })
                 })
@@ -6087,11 +6087,11 @@ function DvsDiepVienCheckoutModal({
                         g.jsxs("div", {
                           className: "dvs-qr-copy-inline",
                           children: [
-                            g.jsx("strong", { children: "27820961" }),
+                            g.jsx("strong", { children: "1074592167" }),
                             g.jsx("button", {
                               type: "button",
                               className: "copy-btn",
-                              onClick: () => handleCopy("27820961", "stk"),
+                              onClick: () => handleCopy("1074592167", "stk"),
                               children: copiedField === "stk" ? "Đã copy" : "Copy"
                             })
                           ]

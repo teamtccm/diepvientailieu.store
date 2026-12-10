@@ -5911,12 +5911,12 @@ const APP_DOWNLOAD_LINKS = {
 "macosZipViewUrl": "https://drive.google.com/file/d/1WMGpwANae4qOCM9hQ8FTI5poZwVfP2lf/view?usp=sharing"
 };
 const PAYMENT_INFO = {
-bankName: "ACB",
-bankCode: "ACB",
+bankName: "VCB",
+bankCode: "VCB",
 accountName: "TRINH DUC THINH",
-accountNumber: "27820961",
-provider: "Ngân hàng ACB - Chuyển khoản 24/7",
-qrBaseUrl: "https://img.vietqr.io/image/ACB-27820961-compact2.png"
+accountNumber: "1074592167",
+provider: "Ngân hàng Vietcombank - Chuyển khoản 24/7",
+qrBaseUrl: "https://img.vietqr.io/image/VCB-1074592167-compact2.png"
 };
 const RECENT_PURCHASES_STREAM = [
 { name: "Nguyễn Minh H***", school: "NEU", item: "Mở Khóa Trọn Bộ Full Cả App Điệp Viên Study (399K)", time: "Vừa xong" },
@@ -5929,7 +5929,7 @@ const RECENT_PURCHASES_STREAM = [
 const FAQ_DATABASE = [
 {
 question: "1. Mua Đề cương ôn tập (50.000đ) xong thì tôi nhận và mở tài liệu như thế nào?",
-answer: "Ngay sau khi bạn quét mã VietQR ngân hàng ACB hoàn tất chuyển khoản đúng nội dung đơn hàng, hệ thống đối soát tự động 24/7 trong 10 - 30 giây sẽ gửi Email bàn giao kèm đường dẫn Google Drive về đúng địa chỉ Gmail bạn đã đăng ký.\n\nĐồng thời, hệ thống cấp quyền truy cập trực tiếp trên Google Drive và đồng bộ vào mục Đề cương môn học trên App Điệp Viên Study để bạn học và tra cứu ngay lập tức."
+answer: "Ngay sau khi bạn quét mã VietQR ngân hàng Vietcombank hoàn tất chuyển khoản đúng nội dung đơn hàng, hệ thống đối soát tự động 24/7 trong 10 - 30 giây sẽ gửi Email bàn giao kèm đường dẫn Google Drive về đúng địa chỉ Gmail bạn đã đăng ký.\n\nĐồng thời, hệ thống cấp quyền truy cập trực tiếp trên Google Drive và đồng bộ vào mục Đề cương môn học trên App Điệp Viên Study để bạn học và tra cứu ngay lập tức."
 },
 {
 question: "2. Khóa học Lẻ 69K, Combo Tổ hợp & ĐGNL 199K và Full Trọn Bộ 399K học trên App và Google Drive ra sao?",

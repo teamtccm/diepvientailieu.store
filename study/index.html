@@ -1169,12 +1169,12 @@
         .home-wrap .dvs-web-orb-visual .middle-ring { width: 162px !important; height: 162px !important; }
         .home-wrap .dvs-web-orb-visual .inner-ring { width: 152px !important; height: 152px !important; }
         .home-wrap .dvs-web-orb-visual .start-button.dvs-watermark-btn.dvs-web-orb-btn {
-          width: 144px !important; height: 144px !important;
-          padding: 10px 8px 18px !important; gap: 4px !important;
+          width: 146px !important; height: 146px !important;
+          padding: 8px 8px 28px !important; gap: 2px !important;
           justify-content: center !important; align-items: center !important;
         }
-        .home-wrap .dvs-web-orb-visual .dvs-start-emblem { width: 48px !important; height: 48px !important; }
-        .home-wrap .dvs-web-orb-visual .dvs-orb-domain { font-size: 9.5px !important; letter-spacing: -0.02em !important; max-width: 100% !important; text-align: center !important; white-space: nowrap !important; }
+        .home-wrap .dvs-web-orb-visual .dvs-start-emblem { width: 46px !important; height: 46px !important; }
+        .home-wrap .dvs-web-orb-visual .dvs-orb-domain { font-size: 9px !important; letter-spacing: -0.02em !important; max-width: 100% !important; text-align: center !important; white-space: nowrap !important; }
         .home-wrap .idle-copy { display: none !important; }
 
         .home-wrap .feature-grid { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 9px !important; width: 100% !important; }
@@ -1354,9 +1354,11 @@
           gap: 8px !important;
         }
 
-        /* Cài đặt Mobile: Xếp 1 cột để hiện trọn tên nguồn âm thanh & ngôn ngữ không bị cắt "... " */
+        /* Cài đặt Mobile: Xếp dọc 1 cột (vì .control-grid là flex row) để hiện trọn tên nguồn âm thanh & ngôn ngữ */
         .meeting-controls .control-grid {
-          grid-template-columns: 1fr !important;
+          display: flex !important;
+          flex-direction: column !important;
+          align-items: stretch !important;
           gap: 10px !important;
         }
         .meeting-controls .controls-title {
@@ -1364,8 +1366,10 @@
           gap: 6px !important;
         }
         .meeting-controls .translate-toggle {
+          display: flex !important;
           flex-direction: row !important;
           align-items: center !important;
+          justify-content: space-between !important;
           gap: 12px !important;
         }
         .meeting-controls .translate-toggle > div {

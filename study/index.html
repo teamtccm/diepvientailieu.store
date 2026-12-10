@@ -22,9 +22,9 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800;900&family=Plus+Jakarta+Sans:wght@600;700;800;900&display=swap" rel="stylesheet">
-    <script src="./tauri-shim.js?v=22.0"></script>
-    <script type="module" crossorigin src="./assets/index-SSdWYvRZ.js?v=22.0"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-si95EOa3.css?v=22.0">
+    <script src="./tauri-shim.js?v=25.0"></script>
+    <script type="module" crossorigin src="./assets/index-SSdWYvRZ.js?v=25.0"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-si95EOa3.css?v=25.0">
         <style id="dvs-mobile-responsive">
       /* =========================================================================
          1. NATIVE ĐIỆP VIÊN STUDY DESIGN SYSTEM (SÁNG · TỐI · TRUNG TÍNH)
@@ -420,6 +420,7 @@
         border-radius: 99px !important;
       }
       .dvs-stage-ext-anchor,
+      .dvs-stage-reload-btn,
       .dvs-stage-fs-btn {
         display: inline-flex;
         align-items: center;
@@ -436,6 +437,8 @@
         text-decoration: none;
         cursor: pointer;
       }
+      .dvs-stage-reload-btn:hover,
+      .dvs-stage-fs-btn:hover { background: var(--dvs-row-hover); }
       .dvs-stage-fs-btn.active {
         background: var(--button-primary) !important;
         color: var(--button-primary-text) !important;
@@ -501,6 +504,7 @@
       }
       .dvs-clean-video-card.dvs-theater-fs .dvs-uni-code-pill { display: none !important; }
       .dvs-clean-video-card.dvs-theater-fs .dvs-stage-ext-anchor,
+      .dvs-clean-video-card.dvs-theater-fs .dvs-stage-reload-btn,
       .dvs-clean-video-card.dvs-theater-fs .dvs-stage-fs-btn {
         background: rgba(255, 255, 255, 0.14) !important;
         color: #FFFFFF !important;
@@ -1130,7 +1134,8 @@
         }
         .main-stage .page-scroll, .main-stage .page-stage { padding: 10px 10px 24px !important; box-sizing: border-box !important; }
         body.dvs-in-classroom .main-stage { padding: 52px 0 0 !important; }
-        body.dvs-in-classroom .main-stage .page-scroll { padding: 8px 8px 24px !important; }
+        body.dvs-in-classroom .main-stage .page-scroll { padding: 6px 0 28px !important; }
+        body.dvs-in-classroom .main-stage .page-wrap { padding: 0 !important; }
 
         .main-stage .page-wrap,
         .main-stage .page-wrap.narrow,
@@ -1217,17 +1222,42 @@
           -webkit-overflow-scrolling: touch !important;
         }
         aside.sidebar .brand-row { margin-bottom: 10px !important; }
-        aside.sidebar .sidebar-nav { gap: 4px !important; }
-        aside.sidebar .nav-item { min-height: 36px !important; padding: 6px 11px !important; font-size: 13.5px !important; }
+        aside.sidebar:not(.sidebar-collapsed) .sidebar-nav {
+          overflow: visible !important;
+          flex-shrink: 0 !important;
+          gap: 3px !important;
+        }
+        aside.sidebar .nav-item {
+          flex-shrink: 0 !important;
+          min-height: 36px !important;
+          padding: 6px 11px !important;
+          font-size: 13.5px !important;
+        }
         aside.sidebar .folder-caption { margin: 12px 0 6px !important; }
 
-        /* Phòng học Mobile chuẩn tỷ lệ 16:9: Tiêu đề bài giảng rộng 100% không bị bóp "Phâ 1...", không bị Topbar che khi scrollIntoView */
-        .dvs-student-topbar { padding: 8px 10px !important; margin-bottom: 10px !important; gap: 6px !important; scroll-margin-top: 64px !important; }
-        .dvs-back-catalog-btn { height: 31px !important; padding: 0 9px !important; font-size: 11.5px !important; }
-        .dvs-open-drive-btn { height: 31px !important; padding: 0 9px !important; font-size: 11.5px !important; flex-shrink: 0 !important; }
+        /* Phòng học Mobile full edge-to-edge 375px + Chạm nút học mượt */
+        .dvs-student-topbar {
+          padding: 8px 10px !important;
+          margin: 0 8px 8px !important;
+          width: calc(100% - 16px) !important;
+          gap: 6px !important;
+          scroll-margin-top: 64px !important;
+          box-sizing: border-box !important;
+        }
+        .dvs-back-catalog-btn { height: 32px !important; padding: 0 9px !important; font-size: 11.5px !important; touch-action: manipulation !important; }
+        .dvs-open-drive-btn { height: 32px !important; padding: 0 9px !important; font-size: 11.5px !important; flex-shrink: 0 !important; touch-action: manipulation !important; }
         .dvs-student-course-heading { font-size: 13.5px !important; }
 
-        .dvs-clean-video-card:not(.dvs-theater-fs) { padding: 10px !important; gap: 8px !important; scroll-margin-top: 64px !important; }
+        .dvs-clean-video-card:not(.dvs-theater-fs) {
+          width: 100% !important;
+          margin: 0 !important;
+          padding: 10px 0 10px !important;
+          gap: 8px !important;
+          border-radius: 0 !important;
+          border-left: none !important;
+          border-right: none !important;
+          scroll-margin-top: 64px !important;
+        }
         .dvs-clean-video-card:not(.dvs-theater-fs) .dvs-video-card-head {
           display: flex !important;
           flex-direction: column !important;
@@ -1235,6 +1265,8 @@
           gap: 7px !important;
           width: 100% !important;
           min-width: 0 !important;
+          padding: 0 10px !important;
+          box-sizing: border-box !important;
         }
         .dvs-clean-video-card:not(.dvs-theater-fs) .dvs-video-card-head > div:first-child {
           width: 100% !important;
@@ -1243,7 +1275,7 @@
         }
         .dvs-clean-video-card:not(.dvs-theater-fs) .dvs-video-card-actions {
           display: grid !important;
-          grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+          grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
           gap: 6px !important;
           width: 100% !important;
         }
@@ -1251,18 +1283,51 @@
           display: none !important;
         }
         .dvs-clean-video-card:not(.dvs-theater-fs) .dvs-stage-fs-btn,
+        .dvs-clean-video-card:not(.dvs-theater-fs) .dvs-stage-reload-btn,
         .dvs-clean-video-card:not(.dvs-theater-fs) .dvs-stage-ext-anchor {
           width: 100% !important;
-          height: 32px !important;
+          height: 34px !important;
           justify-content: center !important;
           font-size: 11.5px !important;
+          white-space: nowrap !important;
+          padding: 0 6px !important;
           box-sizing: border-box !important;
+          touch-action: manipulation !important;
         }
         .dvs-clean-video-card:not(.dvs-theater-fs) .dvs-direct-video-frame {
-          aspect-ratio: 16 / 9 !important;
-          min-height: 202px !important;
-          max-height: 320px !important;
-          border-radius: 10px !important;
+          width: 100% !important;
+          height: clamp(238px, 62vw, 320px) !important;
+          min-height: 238px !important;
+          max-height: 340px !important;
+          aspect-ratio: auto !important;
+          border-radius: 0 !important;
+          border-left: none !important;
+          border-right: none !important;
+        }
+        .dvs-clean-video-card:not(.dvs-theater-fs) .dvs-player-prevnext-bar {
+          margin: 0 10px !important;
+          width: calc(100% - 20px) !important;
+          box-sizing: border-box !important;
+        }
+        .dvs-player-prevnext-bar button {
+          min-height: 38px !important;
+          touch-action: manipulation !important;
+        }
+        .dvs-course-card,
+        .dvs-course-enter-btn,
+        .dvs-clean-lesson-row,
+        .dvs-classroom-tab-btn,
+        #dvsMobileBottomNav .dvs-mnav-item {
+          touch-action: manipulation !important;
+          -webkit-tap-highlight-color: transparent !important;
+        }
+        .dvs-course-enter-btn {
+          min-height: 38px !important;
+          padding: 0 16px !important;
+          white-space: nowrap !important;
+        }
+        .dvs-clean-lesson-row {
+          min-height: 52px !important;
         }
         .dvs-stage-heading-title {
           font-size: 14px !important;
@@ -1281,6 +1346,14 @@
           overflow: hidden !important;
           text-overflow: ellipsis !important;
           white-space: nowrap !important;
+        }
+        .dvs-classroom-tabs-bar,
+        .dvs-clean-lessons-list-card,
+        .dvs-inline-notes-panel {
+          margin-left: 8px !important;
+          margin-right: 8px !important;
+          width: calc(100% - 16px) !important;
+          box-sizing: border-box !important;
         }
         .dvs-clean-lessons-list-card { padding: 11px !important; }
         .dvs-3subj-combo-grid { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 5px !important; }

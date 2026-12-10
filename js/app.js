@@ -1907,13 +1907,18 @@ function startDocPaymentPolling(orderCode, email) {
 
     setTimeout(() => checkDocPaymentStatus(orderCode, email, false), 1500);
 
-    const docDeadline = Date.now() + 15 * 60 * 1000;
+    const docDeadline = Date.now() + 60 * 1000;
     if (window._docTimerInterval) clearInterval(window._docTimerInterval);
+    if (timerEl) timerEl.classList.remove("hidden");
     const updateDocTimer = () => {
         const remainSec = Math.max(0, Math.ceil((docDeadline - Date.now()) / 1000));
         const mins = Math.floor(remainSec / 60);
         const secs = remainSec % 60;
-        if (timerEl) timerEl.textContent = `Thời gian giữ mã thanh toán: ${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+        if (timerEl) timerEl.textContent = `Tự động đóng sau: ${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+        if (remainSec <= 0) {
+            if (window._docTimerInterval) { clearInterval(window._docTimerInterval); window._docTimerInterval = null; }
+            closeDocCheckoutModal();
+        }
     };
     updateDocTimer();
     window._docTimerInterval = setInterval(updateDocTimer, 1000);
@@ -4422,13 +4427,18 @@ function startCoursePaymentPolling(orderCode, courseTitle, email) {
 
     setTimeout(() => checkCoursePaymentStatus(orderCode, courseTitle, email, false), 1500);
 
-    const courseDeadline = Date.now() + 15 * 60 * 1000;
+    const courseDeadline = Date.now() + 60 * 1000;
     if (window._courseTimerInterval) clearInterval(window._courseTimerInterval);
+    if (timerEl) timerEl.classList.remove("hidden");
     const updateCourseTimer = () => {
         const remainSec = Math.max(0, Math.ceil((courseDeadline - Date.now()) / 1000));
         const mins = Math.floor(remainSec / 60);
         const secs = remainSec % 60;
-        if (timerEl) timerEl.textContent = `Thời gian giữ mã thanh toán: ${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+        if (timerEl) timerEl.textContent = `Tự động đóng sau: ${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+        if (remainSec <= 0) {
+            if (window._courseTimerInterval) { clearInterval(window._courseTimerInterval); window._courseTimerInterval = null; }
+            closeCourseCheckoutModal();
+        }
     };
     updateCourseTimer();
     window._courseTimerInterval = setInterval(updateCourseTimer, 1000);
@@ -5266,6 +5276,19 @@ function closeGlobalPaymentSuccessModal() {
 }
 
 function showGlobalPaymentSuccessModal({ orderCode = "", email = "", itemTitle = "", serviceType = "DỊCH VỤ", driveUrl = "", extraNote = "", allowReopenKey = "" } = {}) {
+    try {
+        if (typeof docPollingInterval !== "undefined" && docPollingInterval) { clearInterval(docPollingInterval); docPollingInterval = null; }
+        if (typeof coursePollingInterval !== "undefined" && coursePollingInterval) { clearInterval(coursePollingInterval); coursePollingInterval = null; }
+        if (typeof servicePollingInterval !== "undefined" && servicePollingInterval) { clearInterval(servicePollingInterval); servicePollingInterval = null; }
+        if (window._docTimerInterval) { clearInterval(window._docTimerInterval); window._docTimerInterval = null; }
+        if (window._courseTimerInterval) { clearInterval(window._courseTimerInterval); window._courseTimerInterval = null; }
+        if (window._serviceTimerInterval) { clearInterval(window._serviceTimerInterval); window._serviceTimerInterval = null; }
+    } catch (_) {}
+
+    try { if (typeof closeDocCheckoutModal === "function") closeDocCheckoutModal(); } catch (_) {}
+    try { if (typeof closeCourseCheckoutModal === "function") closeCourseCheckoutModal(); } catch (_) {}
+    try { if (typeof closeSuccessModal === "function") closeSuccessModal(); } catch (_) {}
+
     const cleanOrder = String(orderCode || "").trim();
     const dedupeKey = allowReopenKey || `${serviceType}::${cleanOrder}`;
     if (cleanOrder && window._dvtlHandledPaymentSuccessKeys.has(dedupeKey)) {
@@ -5274,17 +5297,6 @@ function showGlobalPaymentSuccessModal({ orderCode = "", email = "", itemTitle =
     if (cleanOrder) {
         window._dvtlHandledPaymentSuccessKeys.add(dedupeKey);
     }
-
-    try {
-        if (typeof docPollingInterval !== "undefined" && docPollingInterval) { clearInterval(docPollingInterval); docPollingInterval = null; }
-        if (typeof coursePollingInterval !== "undefined" && coursePollingInterval) { clearInterval(coursePollingInterval); coursePollingInterval = null; }
-        if (typeof servicePollingInterval !== "undefined" && servicePollingInterval) { clearInterval(servicePollingInterval); servicePollingInterval = null; }
-        if (window._courseTimerInterval) { clearInterval(window._courseTimerInterval); window._courseTimerInterval = null; }
-    } catch (_) {}
-
-    try { if (typeof closeDocCheckoutModal === "function") closeDocCheckoutModal(); } catch (_) {}
-    try { if (typeof closeCourseCheckoutModal === "function") closeCourseCheckoutModal(); } catch (_) {}
-    try { if (typeof closeSuccessModal === "function") closeSuccessModal(); } catch (_) {}
 
     try {
         if (typeof switchView === "function") switchView("home");
@@ -5379,6 +5391,10 @@ function closeSuccessModal() {
         clearInterval(servicePollingInterval);
         servicePollingInterval = null;
     }
+    if (window._serviceTimerInterval) {
+        clearInterval(window._serviceTimerInterval);
+        window._serviceTimerInterval = null;
+    }
     const modal = document.getElementById("successModal");
     if (modal) modal.classList.add("hidden");
 }
@@ -5426,9 +5442,10 @@ function openSuccessModal(type, orderData) {
                 <img id="serviceDepositQrImg" src="${qrSrc}" alt="VietQR Đặt Cọc 10% BTL" class="w-44 h-44 mx-auto rounded-xl border border-slate-200 bg-white p-1.5 shadow-sm mb-2 object-contain">
                 <div class="text-xs font-black text-[#0D1677] dark:text-amber-400">Số tiền cọc (10%): ${depAmount.toLocaleString("vi-VN")} VNĐ</div>
                 <div class="text-[11px] font-mono text-slate-600 dark:text-slate-300 mt-0.5">Nội dung CK: <strong>${memo}</strong></div>
-                <div id="serviceVerifyStatusText" class="text-[11px] text-amber-700 dark:text-amber-300 font-bold mt-2"> Đang tự động quét biến động số dư ACB & đối soát hạn nộp (Deadline)...</div>
+                <div id="serviceVerifyStatusText" class="text-[11px] text-amber-700 dark:text-amber-300 font-bold mt-2">Sau khi thanh toán, hệ thống sẽ gửi về mail đăng ký trong vòng 5 phút</div>
+                <div id="servicePaymentTimer" class="text-[11px] font-bold text-amber-600 dark:text-amber-300 font-mono mt-1">Tự động đóng sau: 01:00</div>
                 <button type="button" onclick="checkServicePaymentStatus('${cleanOrderId}', '${custEmail}', true)" class="mt-2.5 w-full py-2 px-3 bg-[#0D1677] hover:bg-[#1E40AF] text-white font-bold text-xs rounded-xl shadow transition">
-                     Tôi Đã Chuyển Khoản Cọc — Kiểm Tra & Nhận Bản Check Ngay
+                     HOÀN THÀNH GIAO DỊCH
                 </button>
             `;
         }
@@ -5441,11 +5458,25 @@ function openSuccessModal(type, orderData) {
 function startServicePaymentPolling(orderCode, email) {
     window._dvtlActivePaymentWatch = { kind: "btl", orderCode, email };
     if (servicePollingInterval) clearInterval(servicePollingInterval);
+    if (window._serviceTimerInterval) clearInterval(window._serviceTimerInterval);
+    const srvDeadline = Date.now() + 60 * 1000;
+    const updateSrvTimer = () => {
+        const timerEl = document.getElementById("servicePaymentTimer");
+        const remainSec = Math.max(0, Math.ceil((srvDeadline - Date.now()) / 1000));
+        const mins = Math.floor(remainSec / 60);
+        const secs = remainSec % 60;
+        if (timerEl) timerEl.textContent = `Tự động đóng sau: ${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+        if (remainSec <= 0) {
+            closeSuccessModal();
+        }
+    };
+    updateSrvTimer();
+    window._serviceTimerInterval = setInterval(updateSrvTimer, 1000);
     if (!orderCode) return;
     setTimeout(() => checkServicePaymentStatus(orderCode, email, false), 2000);
     servicePollingInterval = setInterval(() => {
         checkServicePaymentStatus(orderCode, email, false);
-    }, 5000);
+    }, 4000);
 }
 
 async function checkServicePaymentStatus(orderCode, email, isManual = false) {
@@ -5491,7 +5522,7 @@ async function checkServicePaymentStatus(orderCode, email, isManual = false) {
                 }
             } else {
                 if (title) title.textContent = " Đã Xác Nhận Đặt Cọc 10% BTL!";
-                if (desc) desc.textContent = "Hệ thống đã nhận cọc 10% qua ACB, gửi bản xem trước qua Email và hẹn giờ tự động bàn giao bản Full đúng Deadline!";
+                if (desc) desc.textContent = "Hệ thống đã nhận cọc 10% qua Vietcombank và gửi bản xem trước qua Email cho bạn.";
                 if (qrBox) {
                     qrBox.innerHTML = `
                         <div class="p-3 bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-300 rounded-xl text-left space-y-2">
@@ -5537,15 +5568,15 @@ async function checkServicePaymentStatus(orderCode, email, isManual = false) {
                 driveUrl: data.btlDelivered ? fullUrl : (fullUrl || previewUrl),
                 extraNote: data.btlDelivered
                     ? `Đã bàn giao bản hoàn chỉnh đúng hạn (${deadlineStr}).`
-                    : `Đã xác nhận cọc 10% & gửi bản xem trước. Bản hoàn chỉnh sẽ tự động bàn giao vào: ${deadlineStr}.`,
+                    : `Đã xác nhận cọc 10% & gửi bản xem trước. Hạn nộp bài: ${deadlineStr}.`,
                 allowReopenKey: `BTL::${orderCode}::${data.btlDelivered ? "FULL" : "COC"}`
             });
         } else if (isManual && stEl) {
-            stEl.textContent = " Chưa nhận được Email biến động số dư từ ngân hàng Vietcombank cho mã #" + orderCode + ". Hệ thống sẽ tự động cập nhật ngay khi tiền về!";
+            stEl.textContent = " Sau khi thanh toán, hệ thống sẽ gửi về mail đăng ký trong vòng 5 phút.";
         }
     } catch (e) {
         if (isManual && stEl) {
-            stEl.textContent = " Đang kết nối máy chủ đối soát ACB. Hệ thống vẫn đang quét tự động mỗi 5 giây...";
+            stEl.textContent = " Sau khi thanh toán, hệ thống sẽ gửi về mail đăng ký trong vòng 5 phút.";
         }
     } finally {
         isServiceVerifyInFlight = false;

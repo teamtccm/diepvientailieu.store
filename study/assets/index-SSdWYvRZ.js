@@ -5499,16 +5499,21 @@ function DvsDiepVienCheckoutModal({
   const verifiedGoogle = useDvsVerifiedGoogleUser();
   const googleEmail = String(verifiedGoogle?.email || defaultEmail || "").trim().toLowerCase();
   const isGoogleLoggedIn = Boolean(googleEmail && googleEmail.includes("@"));
-  const [remainSec, setRemainSec] = E.useState(900);
+  const [remainSec, setRemainSec] = E.useState(60);
   E.useEffect(() => {
     if (!open) {
-      setRemainSec(900);
+      setRemainSec(60);
       return;
     }
-    const deadline = Date.now() + 15 * 60 * 1000;
-    setRemainSec(900);
+    const deadline = Date.now() + 60 * 1000;
+    setRemainSec(60);
     const id = setInterval(() => {
-      setRemainSec(Math.max(0, Math.ceil((deadline - Date.now()) / 1000)));
+      const nextSec = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
+      setRemainSec(nextSec);
+      if (nextSec <= 0) {
+        clearInterval(id);
+        if (onClose) onClose();
+      }
     }, 1000);
     return () => clearInterval(id);
   }, [open, targetCourse?.id, targetCourse?.genericTier, targetDoc?.id, targetBtl?.orderCode]);
@@ -5629,7 +5634,7 @@ function DvsDiepVienCheckoutModal({
           if (savedN && !custName) setCustName(savedN);
           if (savedP && !custPhone) setCustPhone(savedP);
           if (isGoogleLoggedIn) setCustEmail(googleEmail);
-          else setCustEmail("");
+          else if (savedE) setCustEmail(savedE);
         } catch {}
         oe("dvtl_get_device_license").then(lic => {
           if (!lic) return;
@@ -5760,6 +5765,7 @@ function DvsDiepVienCheckoutModal({
               driveUrl: fallbackDrive
             });
           }
+          if (onClose) setTimeout(() => onClose(), 300);
         }
       } catch {
       } finally {
@@ -5862,12 +5868,13 @@ function DvsDiepVienCheckoutModal({
             driveUrl: fallbackDrive
           });
         }
+        if (onClose) setTimeout(() => onClose(), 300);
       } else {
-        setPayNotice(`Hệ thống chưa ghi nhận biến động số dư cho mã đơn ${orderCode} (${formatVnd(itemInfo.amount)}). Vui lòng quét mã VietQR chuyển khoản đúng Số tiền & Nội dung CK, hệ thống sẽ tự động mở khóa ngay sau 10–30 giây.`);
+        setPayNotice("Sau khi thanh toán, hệ thống sẽ gửi về mail đăng ký trong vòng 5 phút.");
       }
     } catch {
       setSubmitting(false);
-      setPayNotice("Đang chờ xác nhận giao dịch từ ngân hàng Vietcombank. Vui lòng thử bấm kiểm tra lại sau 10 giây.");
+      setPayNotice("Sau khi thanh toán, hệ thống sẽ gửi về mail đăng ký trong vòng 5 phút.");
     }
   };
 
@@ -6200,7 +6207,7 @@ function DvsDiepVienCheckoutModal({
                       className: "dvs-qr-info-row",
                       children: [
                         g.jsx("span", { children: "Ngân hàng:" }),
-                        g.jsx("strong", { children: "ACB (Ngân hàng Á Châu)" })
+                        g.jsx("strong", { children: "Vietcombank (VCB)" })
                       ]
                     }),
                     g.jsxs("div", {
@@ -6270,10 +6277,10 @@ function DvsDiepVienCheckoutModal({
                 g.jsxs("div", {
                   style: { display: "flex", alignItems: "center", justifyContent: "space-between", fontSize: "11px", color: "#64748B", padding: "2px 2px 4px" },
                   children: [
-                    g.jsx("span", { children: "Tự động mở khóa ngay khi nhận chuyển khoản" }),
+                    g.jsx("span", { children: "Sau khi thanh toán, hệ thống gửi về mail trong 5 phút" }),
                     g.jsx("span", {
                       style: { fontFamily: "ui-monospace, monospace", fontWeight: 700, color: "#0D1677" },
-                      children: `Thời gian giữ mã: ${String(Math.floor(remainSec / 60)).padStart(2, "0")}:${String(remainSec % 60).padStart(2, "0")}`
+                      children: `Tự động đóng: ${String(Math.floor(remainSec / 60)).padStart(2, "0")}:${String(remainSec % 60).padStart(2, "0")}`
                     })
                   ]
                 }),

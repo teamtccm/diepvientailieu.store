@@ -15,8 +15,8 @@
     {
       "path": "web_dist/assets/index-SSdWYvRZ.js",
       "otaFile": "app_ota/web_dist/assets/index-SSdWYvRZ.js",
-      "sha256": "0a6d6e56d33ffc0ebf9d3f351c6ea0a7cb18d92272a6891e7a74bc6bd330c6ba",
-      "size": 2285241
+      "sha256": "f8b617dd194b972c77bca0e6198861e87f2f41aadca173e66705147e85f1cd3a",
+      "size": 2285528
     },
     {
       "path": "web_dist/assets/index-si95EOa3.css",
@@ -39,8 +39,8 @@
     {
       "path": "DiepVienStudy.pyw",
       "otaFile": "app_ota/DiepVienStudy.pyw",
-      "sha256": "473822ce8cc8a83f733af213eaecd078c1dfc40ca3221ab1cd69b1a42c4bc700",
-      "size": 434223
+      "sha256": "8c0aa502dc166c5727a4bdd1e345800741104886c6f99f685da95ed01c810935",
+      "size": 434243
     }
   ],
   "app_version": "2026.11.28.1"

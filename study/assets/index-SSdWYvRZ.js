@@ -3454,7 +3454,7 @@ function DvsShadowingStudyPage({ model: t }) {
                   g.jsxs("div", {
                     className: "dvs-sh-presets-box",
                     children: [
-                      g.jsx("span", { className: "dvs-quick-unlocked-label", children: "Bài luyện Shadowing có sẵn (Bấm để học ngay)" }),
+                      g.jsx("span", { className: "dvs-sh-presets-label", children: "Bài luyện Shadowing có sẵn (Bấm để học ngay)" }),
                       g.jsx("div", {
                         className: "dvs-sh-presets-wrap",
                         children: [
@@ -6506,31 +6506,29 @@ function fue({model:t, setPage:e}) {
   const [loadingUnitDrive, setLoadingUnitDrive] = E.useState(false);
   const [isGeneratingSummary, setIsGeneratingSummary] = E.useState(false);
   const [videoFallbackIframe, setVideoFallbackIframe] = E.useState(false);
-  const [theaterFullscreen, setTheaterFullscreen] = E.useState(false);
-  const [iframeReloadKey, setIframeReloadKey] = E.useState(0);
   const iframeContainerRef = E.useRef(null);
+  const [frameBoxWidth, setFrameBoxWidth] = E.useState(0);
   E.useEffect(() => {
-    try { document.body.classList.toggle("dvs-video-theater-open", Boolean(theaterFullscreen)); } catch {}
-    return () => { try { document.body.classList.remove("dvs-video-theater-open"); } catch {} };
-  }, [theaterFullscreen]);
-  const toggleClassroomFullscreen = E.useCallback(() => {
-    setTheaterFullscreen(prev => {
-      const next = !prev;
-      if (next) {
-        try {
-          const el = playerCardRef.current || iframeContainerRef.current;
-          if (el && el.requestFullscreen && window.innerWidth <= 960) {
-            el.requestFullscreen().catch(() => {});
-          }
-        } catch {}
-        try { window.screen?.orientation?.lock?.("landscape")?.catch?.(() => {}); } catch {}
-      } else {
-        try { if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); } catch {}
-        try { window.screen?.orientation?.unlock?.(); } catch {}
-      }
-      return next;
-    });
-  }, []);
+    const el = iframeContainerRef.current;
+    if (!el) return;
+    const measure = () => {
+      try {
+        const w = Math.round(el.getBoundingClientRect().width || 0);
+        if (w > 0) setFrameBoxWidth(prev => (Math.abs(prev - w) >= 2 ? w : prev));
+      } catch {}
+    };
+    measure();
+    let ro = null;
+    if (typeof ResizeObserver !== "undefined") {
+      ro = new ResizeObserver(measure);
+      ro.observe(el);
+    }
+    window.addEventListener("resize", measure);
+    return () => {
+      if (ro) ro.disconnect();
+      window.removeEventListener("resize", measure);
+    };
+  }, [viewMode, activeDriveFile?.id]);
   const [mobileClassroomTab, setMobileClassroomTab] = E.useState("lessons");
   const [chaptersExpanded, setChaptersExpanded] = E.useState(false);
   const [subUnitsExpanded, setSubUnitsExpanded] = E.useState(false);
@@ -6879,7 +6877,7 @@ function fue({model:t, setPage:e}) {
     const filtered = (Array.isArray(arr) ? arr : []).filter(f => {
       const nm = String(f.name || f.title || "").trim();
       if (!nm) return false;
-      return !/033800642|0333800642|giới thiệu về nhóm|lợi ích tham gia nhóm/i.test(nm);
+      return !/033800642|0333800642|giới thiệu về nhóm|lợi ích tham gia nhóm|test_resumable|sample_test/i.test(nm);
     });
     return filtered.sort((a, b) => {
       const ka = rankMap[getDriveItemKind(a)] ?? 2;
@@ -6989,7 +6987,6 @@ function fue({model:t, setPage:e}) {
   E.useEffect(() => {
     const resetHandler = () => {
       try { flushAndSaveActiveVideoSession("nav-catalog"); } catch {}
-      setTheaterFullscreen(false);
       setViewMode("catalog");
     };
     window.addEventListener("dvs-reset-watch-catalog", resetHandler);
@@ -7030,6 +7027,9 @@ function fue({model:t, setPage:e}) {
   const [findingFirstLesson, setFindingFirstLesson] = E.useState(false);
   const activeFolderTargetRef = E.useRef({ courseId: "", folderId: "", mode: "browse", token: 0 });
   const userExplicitPlayRef = E.useRef(false);
+  const userPickedMediaRef = E.useRef(false);
+  const latestEmailRef = E.useRef("");
+  latestEmailRef.current = String(verifiedGoogleAccount?.email || accountEmailInput || "").trim().toLowerCase();
 
   const scrollClassroomToTop = E.useCallback(() => {
     try {
@@ -7039,14 +7039,14 @@ function fue({model:t, setPage:e}) {
     } catch {}
   }, []);
 
-  const getDriveEmbedPreviewUrl = E.useCallback((item) => {
+  const getDriveEmbedPreviewUrl = E.useCallback((item, emailStr) => {
     if (!item || !item.id) return "";
     const mLow = String(item.mimeType || "").toLowerCase();
     let raw = `https://drive.google.com/file/d/${item.id}/preview`;
     if (mLow.includes("spreadsheet")) raw = `https://docs.google.com/spreadsheets/d/${item.id}/preview`;
     else if (mLow.includes("document")) raw = `https://docs.google.com/document/d/${item.id}/preview`;
     else if (mLow.includes("presentation")) raw = `https://docs.google.com/presentation/d/${item.id}/preview`;
-    return raw;
+    return folderUrlWithAuth(raw, emailStr);
   }, []);
 
   const loadDriveFolderLevel = E.useCallback((courseId, folderId, emailStr, stackNext) => {
@@ -7187,13 +7187,14 @@ function fue({model:t, setPage:e}) {
     if (viewMode !== "player" || !activeSubUnit) return;
     let cancelled = false;
     userExplicitPlayRef.current = false;
+    userPickedMediaRef.current = false;
     setIsVideoPlaying(false);
     const cid = activeSubUnit.id;
-    const gEm = String(verifiedGoogleAccount?.email || accountEmailInput || "").trim().toLowerCase();
+    const gEm = latestEmailRef.current;
     const rootFid = activeSubUnit.driveFolderId || activeCourse?.driveFolderId || "";
     const rootLabel = (activeSubUnit.title || activeCourse?.title || "Kho bài giảng").split("—")[0].trim();
     const rootStack = [{ id: rootFid, name: rootLabel }];
-    const firstCacheKey = `dvs_first_vid_paused_v1_${cid}`;
+    const firstCacheKey = `dvs_first_vid_paused_v2_${cid}`;
 
     // 1. Hydrate cached first video lesson in 0ms (paused mode) if available
     let hydratedFromCache = false;
@@ -7210,7 +7211,7 @@ function fue({model:t, setPage:e}) {
       }
     } catch {}
 
-    // 2. Auto-traverse Drive folders in background to immediately show the first real video lesson in PAUSED state
+    // 2. Auto-traverse Drive folders to immediately show the first real video lesson in PAUSED state
     const autoToken = (activeFolderTargetRef.current.token || 0) + 1;
     activeFolderTargetRef.current = { courseId: cid, folderId: rootFid, mode: "autofind", token: autoToken };
     if (!hydratedFromCache) {
@@ -7222,7 +7223,7 @@ function fue({model:t, setPage:e}) {
 
     (async () => {
       const fetchLevel = async (fid, wantFirst = false) => {
-        const ck = `dvs_drv_folder_v4_${cid}_${fid || "root"}`;
+        const ck = `dvs_drv_folder_v5_${cid}_${fid || "root"}`;
         if (!wantFirst) {
           try {
             const parsed = JSON.parse(localStorage.getItem(ck) || sessionStorage.getItem(ck) || "null");
@@ -7260,7 +7261,7 @@ function fue({model:t, setPage:e}) {
       let firstDocFallback = null;
 
       const dfsResolveFirstVideo = async (stack, depth) => {
-        if (cancelled || depth > 5 || calls >= 14) return null;
+        if (cancelled || depth > 7 || calls >= 20) return null;
         calls++;
         const fid = stack[stack.length - 1]?.id || "";
         const lvl = await fetchLevel(fid, depth === 0);
@@ -7293,18 +7294,20 @@ function fue({model:t, setPage:e}) {
         if (cur.token !== autoToken) return;
         if (found && found.target) {
           try { localStorage.setItem(firstCacheKey, JSON.stringify(found)); } catch {}
-          userExplicitPlayRef.current = false;
-          setIsVideoPlaying(false);
-          setDriveFolderStack(found.stack);
-          setLiveUnitDriveFiles(found.files);
-          setVideoFallbackIframe(false);
-          setActiveDriveFile(found.target);
-        } else if (Array.isArray(rootFilesSaved)) {
+          if (!hydratedFromCache && !userPickedMediaRef.current) {
+            userExplicitPlayRef.current = false;
+            setIsVideoPlaying(false);
+            setDriveFolderStack(found.stack);
+            setLiveUnitDriveFiles(found.files);
+            setVideoFallbackIframe(false);
+            setActiveDriveFile(found.target);
+          }
+        } else if (Array.isArray(rootFilesSaved) && !hydratedFromCache && !userPickedMediaRef.current) {
           setDriveFolderStack(rootStack);
           setLiveUnitDriveFiles(rootFilesSaved);
         }
       } catch {
-        if (!cancelled && !hydratedFromCache) {
+        if (!cancelled && !hydratedFromCache && !userPickedMediaRef.current) {
           loadDriveFolderLevel(cid, rootFid, gEm, rootStack);
         }
       } finally {
@@ -7316,7 +7319,7 @@ function fue({model:t, setPage:e}) {
     })();
 
     return () => { cancelled = true; };
-  }, [viewMode, activeSubUnit?.id, verifiedGoogleAccount?.email]);
+  }, [viewMode, activeSubUnit?.id]);
 
   const handleOpenCourse = (course) => {
     const _em = String(accountEmailInput || localStorage.getItem("dvs_cust_email") || "").trim().toLowerCase();
@@ -7563,9 +7566,12 @@ function fue({model:t, setPage:e}) {
                       ? folderUrlWithAuth(activeDriveFile.url || `https://drive.google.com/file/d/${activeDriveFile.id}/view`, userEmail)
                       : curFolderAuthUrl;
 
+                    const useScaledDriveVideo = Boolean(activeKind === "video" && frameBoxWidth > 0 && frameBoxWidth < 740);
+                    const driveVideoScale = useScaledDriveVideo ? (frameBoxWidth / 854) : 1;
+
                     return g.jsxs("section", {
                       ref: playerCardRef,
-                      className: `glass-card strong dvs-clean-video-card ${activeDriveFile ? "has-active-video" : "has-standby-stage"} ${theaterFullscreen ? "dvs-theater-fs" : ""}`,
+                      className: `glass-card strong dvs-clean-video-card ${activeDriveFile ? "has-active-video" : "has-standby-stage"}`,
                       style: { padding: "12px 14px", display: "flex", flexDirection: "column", gap: "10px" },
                       children: [
                         g.jsxs("div", {
@@ -7615,29 +7621,6 @@ function fue({model:t, setPage:e}) {
                                     isVideoPlaying ? "Tạm dừng" : "Phát tiếp"
                                   ]
                                 }),
-                                activeDriveFile && g.jsxs("button", {
-                                  type: "button",
-                                  className: `dvs-stage-fs-btn ${theaterFullscreen ? "active" : ""}`,
-                                  onClick: toggleClassroomFullscreen,
-                                  children: [
-                                    theaterFullscreen
-                                      ? g.jsxs("svg", { width: 13, height: 13, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 2.3, strokeLinecap: "round", strokeLinejoin: "round", children: [g.jsx("path", { d: "M8 3v3a2 2 0 0 1-2 2H3" }), g.jsx("path", { d: "M21 8h-3a2 2 0 0 1-2-2V3" }), g.jsx("path", { d: "M3 16h3a2 2 0 0 1 2 2v3" }), g.jsx("path", { d: "M16 21v-3a2 2 0 0 1 2-2h3" })] })
-                                      : g.jsxs("svg", { width: 13, height: 13, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 2.3, strokeLinecap: "round", strokeLinejoin: "round", children: [g.jsx("polyline", { points: "15 3 21 3 21 9" }), g.jsx("polyline", { points: "9 21 3 21 3 15" }), g.jsx("line", { x1: 21, y1: 3, x2: 14, y2: 10 }), g.jsx("line", { x1: 3, y1: 21, x2: 10, y2: 14 })] }),
-                                    g.jsx("span", { children: theaterFullscreen ? "Thu nhỏ" : "Phóng to" })
-                                  ]
-                                }),
-                                activeDriveFile && g.jsxs("button", {
-                                  type: "button",
-                                  className: "dvs-stage-reload-btn",
-                                  onClick: () => {
-                                    setIframeReloadKey(k => k + 1);
-                                    showBanner("Đang tải lại khung phát video...");
-                                  },
-                                  children: [
-                                    g.jsxs("svg", { width: 12, height: 12, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 2.3, strokeLinecap: "round", strokeLinejoin: "round", children: [g.jsx("polyline", { points: "23 4 23 10 17 10" }), g.jsx("path", { d: "M20.49 15a9 9 0 1 1-2.12-9.36L23 10" })] }),
-                                    g.jsx("span", { children: "Tải lại" })
-                                  ]
-                                }),
                                 activeDriveFile && g.jsxs("a", {
                                   href: activeFileAuthUrl,
                                   target: "_blank",
@@ -7668,11 +7651,11 @@ function fue({model:t, setPage:e}) {
                         /* KHUNG MÀN HÌNH CHIẾU 16:9 LUÔN HIỂN THỊ (VIDEO / PDF / CHỜ CHỌN BÀI) */
                         g.jsx("div", {
                           ref: iframeContainerRef,
-                          className: "dvs-direct-video-frame",
+                          className: `dvs-direct-video-frame ${activeKind === "document" ? "is-doc-mode" : ""}`,
                           style: {
                             width: "100%",
                             aspectRatio: "16 / 9",
-                            maxHeight: "480px",
+                            maxHeight: "520px",
                             borderRadius: "12px",
                             overflow: "hidden",
                             background: "#050A1F",
@@ -7696,22 +7679,22 @@ function fue({model:t, setPage:e}) {
                                     style: { width: "100%", height: "100%", objectFit: "contain", background: "#000000", display: "block" }
                                   })
                                 : g.jsx("iframe", {
-                                    key: `${activeDriveFile.id}-vid-fb-${iframeReloadKey}`,
-                                    src: getDriveEmbedPreviewUrl(activeDriveFile),
+                                    key: `${activeDriveFile.id}-vid-fb`,
+                                    src: getDriveEmbedPreviewUrl(activeDriveFile, userEmail),
                                     title: activeDriveFile.name || "Bài giảng Google Drive",
-                                    style: { width: "100%", height: "100%", border: "none", background: "#000000", display: "block" },
-                                    allow: "autoplay; fullscreen; picture-in-picture; encrypted-media; accelerometer; gyroscope",
-                                    allowFullScreen: true,
+                                    style: useScaledDriveVideo
+                                      ? { position: "absolute", top: 0, left: 0, width: "854px", height: "480px", border: "none", background: "#000000", display: "block", transform: `scale(${driveVideoScale})`, transformOrigin: "0 0" }
+                                      : { width: "100%", height: "100%", border: "none", background: "#000000", display: "block" },
+                                    allow: "autoplay; fullscreen; encrypted-media; picture-in-picture",
                                     loading: "eager"
                                   }))
                             : activeKind === "document"
                               ? g.jsx("iframe", {
-                                  key: `${activeDriveFile.id}-doc-fb-${iframeReloadKey}`,
-                                  src: getDriveEmbedPreviewUrl(activeDriveFile),
+                                  key: `${activeDriveFile.id}-doc-fb`,
+                                  src: getDriveEmbedPreviewUrl(activeDriveFile, userEmail),
                                   title: activeDriveFile.name || "Tài liệu Google Drive",
                                   style: { width: "100%", height: "100%", border: "none", background: "#FFFFFF", display: "block" },
-                                  allow: "autoplay; fullscreen; picture-in-picture; accelerometer; gyroscope",
-                                  allowFullScreen: true,
+                                  allow: "fullscreen",
                                   loading: "eager"
                                 })
                               : g.jsxs("div", {
@@ -7755,6 +7738,7 @@ function fue({model:t, setPage:e}) {
                           const nextVid = (curIdx >= 0 && curIdx + 1 < vidList.length) ? vidList[curIdx + 1] : (curIdx === -1 ? vidList[0] : null);
                           const switchVid = (targetV) => {
                             if (!targetV) return;
+                            userPickedMediaRef.current = true;
                             userExplicitPlayRef.current = true;
                             flushAndSaveActiveVideoSession("switch-video");
                             setVideoFallbackIframe(false);
@@ -8159,6 +8143,7 @@ function fue({model:t, setPage:e}) {
                                 return g.jsxs("div", {
                                   className: `dvs-clean-lesson-row dvs-kind-${kind} ${isSelected ? "selected" : ""}`,
                                   onClick: () => {
+                                    userPickedMediaRef.current = true;
                                     if (kind === "folder") {
                                       const nextStack = [...driveFolderStack, { id: item.id, name: cleanName }];
                                       setChaptersExpanded(false);
@@ -8171,16 +8156,12 @@ function fue({model:t, setPage:e}) {
                                         setVideoFallbackIframe(false);
                                         manualRecPausedRef.current = false;
                                         setActiveDriveFile(item);
-                                      } else {
-                                        setIframeReloadKey(k => k + 1);
                                       }
                                       scrollClassroomToTop();
                                     } else {
                                       flushAndSaveActiveVideoSession("switch-doc");
                                       setVideoFallbackIframe(false);
-                                      if (activeDriveFile && activeDriveFile.id === item.id) {
-                                        setIframeReloadKey(k => k + 1);
-                                      } else {
+                                      if (!activeDriveFile || activeDriveFile.id !== item.id) {
                                         setActiveDriveFile(item);
                                       }
                                       showBanner(`Đang trình chiếu "${cleanName}" ngay trên khung xem.`);
@@ -8540,26 +8521,6 @@ function fue({model:t, setPage:e}) {
               role: "status",
               children: statusBanner
             }),
-
-          unlockedCount > 0 && (() => {
-            const quickCourses = DVS_COURSES_DB.filter(c => !c.isPackageOnly && isCourseUnlocked(c.id)).slice(0, 10);
-            if (!quickCourses.length) return null;
-            return g.jsxs("section", {
-              className: "dvs-quick-unlocked-box",
-              children: [
-                g.jsx("span", { className: "dvs-quick-unlocked-label", children: "Khóa học bạn đã mở (Chạm để vào học ngay)" }),
-                g.jsx("div", {
-                  className: "dvs-quick-unlocked-row",
-                  children: quickCourses.map(qc => g.jsx("button", {
-                    type: "button",
-                    className: "dvs-quick-unlocked-pill",
-                    onClick: () => handleOpenCourse(qc),
-                    children: (qc.title || qc.instructor || qc.id).split("—")[0].replace(/^Combo Khối\s+/i, "").trim().slice(0, 28)
-                  }, qc.id))
-                })
-              ]
-            });
-          })(),
 
           /* KHUNG LỌC 3 Ô CHUẨN: 1. MÔN HỌC · 2. KHÓA HỌC · 3. TÌM KIẾM (CÓ ICON THEO TỪNG MÔN & KHÓA HỌC) */
           g.jsx("section", {

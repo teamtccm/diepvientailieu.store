@@ -1221,18 +1221,25 @@
         aside.sidebar .nav-item { min-height: 36px !important; padding: 6px 11px !important; font-size: 13.5px !important; }
         aside.sidebar .folder-caption { margin: 12px 0 6px !important; }
 
-        /* Phòng học Mobile chuẩn tỷ lệ 16:9: Tiêu đề bài giảng rộng 100% không bị bóp "Phâ 1...", thanh nút gọn 2 cột */
-        .dvs-student-topbar { padding: 8px 10px !important; margin-bottom: 10px !important; gap: 6px !important; }
+        /* Phòng học Mobile chuẩn tỷ lệ 16:9: Tiêu đề bài giảng rộng 100% không bị bóp "Phâ 1...", không bị Topbar che khi scrollIntoView */
+        .dvs-student-topbar { padding: 8px 10px !important; margin-bottom: 10px !important; gap: 6px !important; scroll-margin-top: 64px !important; }
         .dvs-back-catalog-btn { height: 31px !important; padding: 0 9px !important; font-size: 11.5px !important; }
         .dvs-open-drive-btn { height: 31px !important; padding: 0 9px !important; font-size: 11.5px !important; flex-shrink: 0 !important; }
         .dvs-student-course-heading { font-size: 13.5px !important; }
 
-        .dvs-clean-video-card:not(.dvs-theater-fs) { padding: 10px !important; gap: 8px !important; }
+        .dvs-clean-video-card:not(.dvs-theater-fs) { padding: 10px !important; gap: 8px !important; scroll-margin-top: 64px !important; }
         .dvs-clean-video-card:not(.dvs-theater-fs) .dvs-video-card-head {
           display: flex !important;
           flex-direction: column !important;
           align-items: stretch !important;
           gap: 7px !important;
+          width: 100% !important;
+          min-width: 0 !important;
+        }
+        .dvs-clean-video-card:not(.dvs-theater-fs) .dvs-video-card-head > div:first-child {
+          width: 100% !important;
+          max-width: 100% !important;
+          min-width: 0 !important;
         }
         .dvs-clean-video-card:not(.dvs-theater-fs) .dvs-video-card-actions {
           display: grid !important;
@@ -1257,7 +1264,24 @@
           max-height: 320px !important;
           border-radius: 10px !important;
         }
-        .dvs-stage-heading-title { font-size: 14px !important; line-height: 1.32 !important; white-space: normal !important; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+        .dvs-stage-heading-title {
+          font-size: 14px !important;
+          line-height: 1.32 !important;
+          white-space: normal !important;
+          display: -webkit-box !important;
+          -webkit-line-clamp: 2 !important;
+          -webkit-box-orient: vertical !important;
+          overflow: hidden !important;
+          max-width: 100% !important;
+          word-break: break-word !important;
+        }
+        .dvs-stage-heading-sub {
+          display: block !important;
+          max-width: 100% !important;
+          overflow: hidden !important;
+          text-overflow: ellipsis !important;
+          white-space: nowrap !important;
+        }
         .dvs-clean-lessons-list-card { padding: 11px !important; }
         .dvs-3subj-combo-grid { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 5px !important; }
         .dvs-3subj-folder-btn { padding: 6px 6px !important; }

@@ -7218,7 +7218,7 @@ function doPost(e) {
                                                 <span class="font-extrabold text-amber-900 dark:text-amber-300">Còn thu: ${rem.toLocaleString('vi-VN')}đ</span>
                                             </div>
                                             <div>Nội dung CK: <strong class="font-mono bg-amber-200/70 dark:bg-black/40 px-1.5 py-0.5 rounded">${esc(item.remainCode || '')}</strong> · ACB <code>27820961</code></div>
-                                            ${item.remainQrUrl ? `<img src="${esc(item.remainQrUrl)}" alt="VietQR Thu Nốt" class="w-36 h-36 mx-auto rounded-lg bg-white p-1 border border-slate-200">` : ''}
+                                            <img src="https://img.vietqr.io/image/ACB-27820961-compact2.png?amount=${rem}&addInfo=${encodeURIComponent(item.remainCode || '')}&accountName=TRINH%20DUC%20THINH" onerror="if(this.dataset.fb){this.src=this.dataset.fb;this.dataset.fb='';}" data-fb="${esc(item.remainQrUrl || '')}" alt="VietQR Thu Nốt" class="w-40 h-40 mx-auto rounded-lg bg-white p-1 border border-slate-200 object-contain">
                                         </div>
                                     ` : ''}
                                     ${hasRealDrive ? `<a href="${esc(item.driveUrl)}" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 mt-1 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-[11.5px] shadow-sm">Mở Tài Liệu Google Drive →</a>` : ''}

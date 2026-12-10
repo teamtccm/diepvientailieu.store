@@ -5120,7 +5120,7 @@ function isAppOtpVerifiedLocal() {
 function updateVerifiedAppDownloadUI() {
     const hdrLabel = document.getElementById("headerDownloadAppLabel");
     if (hdrLabel) {
-        hdrLabel.textContent = "APP Diep Vien study";
+        hdrLabel.textContent = "Học Tại Web";
     }
     validateAppDownloadGate();
 }

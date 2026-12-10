@@ -815,6 +815,13 @@ function KceTypingStudy(){
   const [charIdx,setCharIdx]=E.useState(0);
   const [loopDone,setLoopDone]=E.useState(0);
   const [shake,setShake]=E.useState(false);
+  const charIdxRef=E.useRef(charIdx);charIdxRef.current=charIdx;
+  const wordIdxRef=E.useRef(wordIdx);wordIdxRef.current=wordIdx;
+  const loopDoneRef=E.useRef(loopDone);loopDoneRef.current=loopDone;
+  const mobileInputRef=E.useRef(null);
+  const [mobileInputVal,setMobileInputVal]=E.useState("");
+  const [mobileKbdReady,setMobileKbdReady]=E.useState(false);
+  const focusMobileTyping=()=>{try{mobileInputRef.current&&mobileInputRef.current.focus({preventScroll:true})}catch{try{mobileInputRef.current&&mobileInputRef.current.focus()}catch{}}};
   const [flashWrongKey,setFlashWrongKey]=E.useState("");
   const [imeWarn,setImeWarn]=E.useState(false);
   const [peekWord,setPeekWord]=E.useState(false);
@@ -910,9 +917,119 @@ function KceTypingStudy(){
     }
   },[wordIdx,currentWordObj,subTab,chapterDoneModal,cfg.accent,cfg.readMeaning]);
 
+  const processTypedCharRef=E.useRef(null);
+  processTypedCharRef.current=(typedKey)=>{
+    if(subTab!=="practice"||chapterDoneModal||!targetStr)return;
+    const ch=String(typedKey||"");
+    if(ch.length!==1)return;
+    if(/[ăâđêôơưáàảãạấầẩẫậắằẳẵặéèẻẽẹếềểễệíìỉĩịóòỏõọốồổỗộớờởỡợúùủũụứừửữựýỳỷỹỵ]/i.test(ch)){
+      setImeWarn(true);
+    }else{
+      setImeWarn(false);
+    }
+    if(!startedAt)setStartedAt(Date.now());
+    const curCi=charIdxRef.current;
+    const curLoop=loopDoneRef.current;
+    const curWi=wordIdxRef.current;
+    const expected=targetStr[curCi]||"";
+    const match=cfg.ignoreCase?ch.toLowerCase()===expected.toLowerCase():ch===expected;
+
+    if(match){
+      playTypingSound(cfg.keySound,0.75);
+      setCorrectChars(c=>c+1);
+      const nextCharIdx=curCi+1;
+      if(nextCharIdx>=targetStr.length){
+        playTypingSound("correct",0.55);
+        setTotalWordsTyped(prev=>{const n=prev+1;try{localStorage.setItem("dvs_typing_total_words",String(n))}catch{};return n});
+        const nextLoop=curLoop+1;
+        if(cfg.loopCount!==0&&nextLoop<cfg.loopCount){
+          loopDoneRef.current=nextLoop;
+          charIdxRef.current=0;
+          setLoopDone(nextLoop);
+          setCharIdx(0);
+        }else{
+          loopDoneRef.current=0;
+          charIdxRef.current=0;
+          setLoopDone(0);
+          setCharIdx(0);
+          if(curWi+1<activeWordList.length){
+            wordIdxRef.current=curWi+1;
+            setWordIdx(curWi+1);
+          }else{
+            const dur=Math.max(1,Math.floor((Date.now()-(startedAt||Date.now()))/1000));
+            const wpmNow=Math.round(((correctChars+1)/5)/(dur/60));
+            const accNow=Math.round(((correctChars+1)/Math.max(1,correctChars+1+wrongChars))*100);
+            const rec={
+              id:Date.now(),
+              dictId:reviewCustomWords?"review":dictId,
+              dictName:reviewCustomWords?"Ôn tập từ viết sai":currentDictMeta.name,
+              chapter:safeChapter+1,
+              wordsCount:activeWordList.length,
+              wpm:wpmNow,
+              accuracy:accNow,
+              durationSec:dur,
+              wrongCount:wrongChars,
+              at:new Date().toISOString()
+            };
+            setHistory(prev=>{const next=[rec,...prev].slice(0,200);try{localStorage.setItem("dvs_typing_history",JSON.stringify(next))}catch{};return next});
+            setChapterDoneModal(true);
+          }
+        }
+      }else{
+        charIdxRef.current=nextCharIdx;
+        setCharIdx(nextCharIdx);
+      }
+    }else{
+      playTypingSound("beep",0.65);
+      setWrongChars(w=>w+1);
+      setFlashWrongKey(ch.toLowerCase());
+      setTimeout(()=>setFlashWrongKey(""),260);
+      setShake(true);
+      charIdxRef.current=0;
+      setTimeout(()=>{setShake(false);setCharIdx(0);},220);
+
+      const wKey=`${dictId}__${targetStr.toLowerCase()}`;
+      setChapterMistakes(prev=>({...prev,[targetStr]:(prev[targetStr]||0)+1}));
+      setErrorBook(prev=>{
+        const existing=prev[wKey]||{
+          word:targetStr,
+          trans:currentWordObj?.trans||[],
+          usphone:currentWordObj?.usphone||"",
+          ukphone:currentWordObj?.ukphone||"",
+          dictId,
+          dictName:currentDictMeta.name,
+          wrongCount:0,
+          mistakes:{},
+          latestErrorTime:0
+        };
+        const charMistakes={...(existing.mistakes||{})};
+        charMistakes[expected]=(charMistakes[expected]||0)+1;
+        const next={
+          ...prev,
+          [wKey]:{
+            ...existing,
+            wrongCount:(existing.wrongCount||0)+1,
+            mistakes:charMistakes,
+            latestErrorTime:Date.now()
+          }
+        };
+        try{localStorage.setItem("dvs_typing_errors",JSON.stringify(next))}catch{}
+        return next;
+      });
+    }
+  };
+
   E.useEffect(()=>{
     if(subTab!=="practice"||chapterDoneModal||!targetStr)return;
     const onKeyDown=(e)=>{
+      const isMobHiddenInput=e.target&&e.target.id==="dvsMobileTypingInput";
+      if(isMobHiddenInput){
+        if(e.ctrlKey||e.altKey||e.metaKey||e.key==="Unidentified"||e.key==="Process"||!e.key||e.key.length!==1)return;
+        e.preventDefault();
+        setMobileInputVal("");
+        processTypedCharRef.current&&processTypedCharRef.current(e.key);
+        return;
+      }
       const tag=(e.target?.tagName||"").toLowerCase();
       if(tag==="input"||tag==="textarea"||tag==="select")return;
       if(e.ctrlKey&&e.key.toLowerCase()==="j"){
@@ -928,93 +1045,7 @@ function KceTypingStudy(){
       if(e.ctrlKey||e.altKey||e.metaKey)return;
       if(e.key.length!==1)return;
       e.preventDefault();
-
-      if(/[ăâđêôơưáàảãạấầẩẫậắằẳẵặéèẻẽẹếềểễệíìỉĩịóòỏõọốồổỗộớờởỡợúùủũụứừửữựýỳỷỹỵ]/i.test(e.key)){
-        setImeWarn(true);
-      }else{
-        setImeWarn(false);
-      }
-
-      if(!startedAt)setStartedAt(Date.now());
-      const expected=targetStr[charIdx]||"";
-      const match=cfg.ignoreCase?e.key.toLowerCase()===expected.toLowerCase():e.key===expected;
-
-      if(match){
-        playTypingSound(cfg.keySound,0.75);
-        setCorrectChars(c=>c+1);
-        const nextCharIdx=charIdx+1;
-        if(nextCharIdx>=targetStr.length){
-          playTypingSound("correct",0.55);
-          setTotalWordsTyped(prev=>{const n=prev+1;try{localStorage.setItem("dvs_typing_total_words",String(n))}catch{};return n});
-          const nextLoop=loopDone+1;
-          if(cfg.loopCount!==0&&nextLoop<cfg.loopCount){
-            setLoopDone(nextLoop);
-            setCharIdx(0);
-          }else{
-            setLoopDone(0);
-            setCharIdx(0);
-            if(wordIdx+1<activeWordList.length){
-              setWordIdx(wordIdx+1);
-            }else{
-              const dur=Math.max(1,Math.floor((Date.now()-(startedAt||Date.now()))/1000));
-              const wpmNow=Math.round(((correctChars+1)/5)/(dur/60));
-              const accNow=Math.round(((correctChars+1)/Math.max(1,correctChars+1+wrongChars))*100);
-              const rec={
-                id:Date.now(),
-                dictId:reviewCustomWords?"review":dictId,
-                dictName:reviewCustomWords?"Ôn tập từ viết sai":currentDictMeta.name,
-                chapter:safeChapter+1,
-                wordsCount:activeWordList.length,
-                wpm:wpmNow,
-                accuracy:accNow,
-                durationSec:dur,
-                wrongCount:wrongChars,
-                at:new Date().toISOString()
-              };
-              setHistory(prev=>{const next=[rec,...prev].slice(0,200);try{localStorage.setItem("dvs_typing_history",JSON.stringify(next))}catch{};return next});
-              setChapterDoneModal(true);
-            }
-          }
-        }else{
-          setCharIdx(nextCharIdx);
-        }
-      }else{
-        playTypingSound("beep",0.65);
-        setWrongChars(w=>w+1);
-        setFlashWrongKey(e.key.toLowerCase());
-        setTimeout(()=>setFlashWrongKey(""),260);
-        setShake(true);
-        setTimeout(()=>{setShake(false);setCharIdx(0);},220);
-
-        const wKey=`${dictId}__${targetStr.toLowerCase()}`;
-        setChapterMistakes(prev=>({...prev,[targetStr]:(prev[targetStr]||0)+1}));
-        setErrorBook(prev=>{
-          const existing=prev[wKey]||{
-            word:targetStr,
-            trans:currentWordObj?.trans||[],
-            usphone:currentWordObj?.usphone||"",
-            ukphone:currentWordObj?.ukphone||"",
-            dictId,
-            dictName:currentDictMeta.name,
-            wrongCount:0,
-            mistakes:{},
-            latestErrorTime:0
-          };
-          const charMistakes={...(existing.mistakes||{})};
-          charMistakes[expected]=(charMistakes[expected]||0)+1;
-          const next={
-            ...prev,
-            [wKey]:{
-              ...existing,
-              wrongCount:(existing.wrongCount||0)+1,
-              mistakes:charMistakes,
-              latestErrorTime:Date.now()
-            }
-          };
-          try{localStorage.setItem("dvs_typing_errors",JSON.stringify(next))}catch{}
-          return next;
-        });
-      }
+      processTypedCharRef.current&&processTypedCharRef.current(e.key);
     };
     const onKeyUp=(e)=>{
       if(e.key==="Tab")setPeekWord(false);
@@ -1197,13 +1228,52 @@ function KceTypingStudy(){
             className:`typing-word-box ${shake?"shake":""}`,
             onMouseEnter:()=>setPeekWord(true),
             onMouseLeave:()=>setPeekWord(false),
-            onClick:()=>speakTypingWord(currentWordObj.name,cfg.accent==="off"?"us":cfg.accent,false,""),
+            onClick:()=>{focusMobileTyping();speakTypingWord(currentWordObj.name,cfg.accent==="off"?"us":cfg.accent,false,"");},
             children:targetStr.split("").map((ch,i)=>{
               const state=i<charIdx?"correct":i===charIdx?(shake?"wrong":"active"):"pending";
               const hidden=isCharHidden(ch,i);
               const displayChar=ch===" "?"␣":hidden?"_":ch;
               return g.jsx("span",{className:`typing-char ${state} ${ch===" "?"space-char":""}`,children:displayChar},i);
             })
+          }),
+
+          g.jsxs("div",{
+            className:`dvs-mobile-typing-bar ${mobileKbdReady?"active":""}`,
+            onClick:focusMobileTyping,
+            children:[
+              g.jsx("input",{
+                id:"dvsMobileTypingInput",
+                ref:mobileInputRef,
+                type:"text",
+                inputMode:"text",
+                enterKeyHint:"next",
+                autoComplete:"off",
+                autoCorrect:"off",
+                autoCapitalize:"none",
+                spellCheck:false,
+                value:mobileInputVal,
+                onFocus:()=>setMobileKbdReady(true),
+                onBlur:()=>setMobileKbdReady(false),
+                onChange:(ev)=>{
+                  const raw=String(ev.target.value||"");
+                  setMobileInputVal("");
+                  if(!raw)return;
+                  for(let k=0;k<raw.length;k++){
+                    const c=raw[k];
+                    processTypedCharRef.current&&processTypedCharRef.current(c);
+                  }
+                },
+                placeholder:"Chạm vào đây để bật bàn phím điện thoại & gõ từ...",
+                className:"dvs-mobile-typing-input",
+                "aria-label":"Nhập ký tự luyện gõ từ trên điện thoại"
+              }),
+              g.jsx("button",{
+                type:"button",
+                className:"dvs-mobile-typing-btn",
+                onClick:(ev)=>{ev.stopPropagation();focusMobileTyping();},
+                children:mobileKbdReady?"Đang gõ ✓":"Mở bàn phím"
+              })
+            ]
           }),
 
           g.jsxs("div",{className:"typing-phonetic-row",children:[
@@ -6390,6 +6460,11 @@ function fue({model:t, setPage:e}) {
   const [loadingUnitDrive, setLoadingUnitDrive] = E.useState(false);
   const [isGeneratingSummary, setIsGeneratingSummary] = E.useState(false);
   const [videoFallbackIframe, setVideoFallbackIframe] = E.useState(false);
+  const [theaterFullscreen, setTheaterFullscreen] = E.useState(false);
+  E.useEffect(() => {
+    try { document.body.classList.toggle("dvs-video-theater-open", Boolean(theaterFullscreen)); } catch {}
+    return () => { try { document.body.classList.remove("dvs-video-theater-open"); } catch {} };
+  }, [theaterFullscreen]);
   const [mobileClassroomTab, setMobileClassroomTab] = E.useState("lessons");
   const [chaptersExpanded, setChaptersExpanded] = E.useState(false);
   const [subUnitsExpanded, setSubUnitsExpanded] = E.useState(false);
@@ -7377,7 +7452,7 @@ function fue({model:t, setPage:e}) {
 
                     return g.jsxs("section", {
                       ref: playerCardRef,
-                      className: `glass-card strong dvs-clean-video-card ${activeDriveFile ? "has-active-video" : "has-standby-stage"}`,
+                      className: `glass-card strong dvs-clean-video-card ${activeDriveFile ? "has-active-video" : "has-standby-stage"} ${theaterFullscreen ? "dvs-theater-fs" : ""}`,
                       style: { padding: "12px 14px", display: "flex", flexDirection: "column", gap: "10px" },
                       children: [
                         g.jsxs("div", {
@@ -7425,6 +7500,17 @@ function fue({model:t, setPage:e}) {
                                     isVideoPlaying ? "Tạm dừng" : "Phát tiếp"
                                   ]
                                 }),
+                                activeDriveFile && g.jsxs("button", {
+                                  type: "button",
+                                  className: `dvs-stage-fs-btn ${theaterFullscreen ? "active" : ""}`,
+                                  onClick: () => setTheaterFullscreen(v => !v),
+                                  children: [
+                                    theaterFullscreen
+                                      ? g.jsxs("svg", { width: 13, height: 13, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 2.3, strokeLinecap: "round", strokeLinejoin: "round", children: [g.jsx("path", { d: "M8 3v3a2 2 0 0 1-2 2H3" }), g.jsx("path", { d: "M21 8h-3a2 2 0 0 1-2-2V3" }), g.jsx("path", { d: "M3 16h3a2 2 0 0 1 2 2v3" }), g.jsx("path", { d: "M16 21v-3a2 2 0 0 1 2-2h3" })] })
+                                      : g.jsxs("svg", { width: 13, height: 13, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 2.3, strokeLinecap: "round", strokeLinejoin: "round", children: [g.jsx("polyline", { points: "15 3 21 3 21 9" }), g.jsx("polyline", { points: "9 21 3 21 3 15" }), g.jsx("line", { x1: 21, y1: 3, x2: 14, y2: 10 }), g.jsx("line", { x1: 3, y1: 21, x2: 10, y2: 14 })] }),
+                                    g.jsx("span", { children: theaterFullscreen ? "Thu nhỏ" : "Phóng to" })
+                                  ]
+                                }),
                                 activeDriveFile && g.jsxs("a", {
                                   href: activeFileAuthUrl,
                                   target: "_blank",
@@ -7432,7 +7518,7 @@ function fue({model:t, setPage:e}) {
                                   className: "dvs-stage-ext-anchor",
                                   children: [
                                     g.jsxs("svg", { width: 12, height: 12, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 2.3, strokeLinecap: "round", strokeLinejoin: "round", children: [g.jsx("path", { d: "M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" }), g.jsx("polyline", { points: "15 3 21 3 21 9" }), g.jsx("line", { x1: 10, y1: 14, x2: 21, y2: 3 })] }),
-                                    g.jsx("span", { children: "Tab Drive" })
+                                    g.jsx("span", { children: "Mở Drive" })
                                   ]
                                 }),
                                 g.jsx("span", {

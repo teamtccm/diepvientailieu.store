@@ -714,14 +714,24 @@ window.folderUrlWithAuth = function (rawUrl, emailStr) {
     }
         const matched = (cachedPresets?.presets || []).find(p => p.videoId === vid);
         if (matched) return { ok: true, video: matched };
+        let ytTitle = "YouTube Shadowing (" + vid + ")";
+        let ytAuthor = "YouTube";
+        try {
+          const oeRes = await fetch(`https://noembed.com/embed?url=${encodeURIComponent("https://www.youtube.com/watch?v=" + vid)}`);
+          if (oeRes.ok) {
+            const oeJson = await oeRes.json();
+            if (oeJson.title) ytTitle = oeJson.title;
+            if (oeJson.author_name) ytAuthor = oeJson.author_name;
+          }
+        } catch (_) {}
         return {
           ok: true,
           video: {
             id: "yt-" + vid,
             videoId: vid,
             url: `https://www.youtube.com/watch?v=${vid}`,
-            title: "YouTube Shadowing Practice (" + vid + ")",
-            channel: "YouTube",
+            title: ytTitle,
+            channel: ytAuthor,
             level: "B1–C1",
             language: "en",
             accent: "us",
@@ -729,6 +739,16 @@ window.folderUrlWithAuth = function (rawUrl, emailStr) {
             sentences: (cachedPresets?.presets?.[0]?.sentences || []).slice(0, 8)
     }
     };
+    }
+      if (cmd === "hear_video_part") {
+        if (!cachedPresets) {
+          try { const r = await fetch("./shadowing_presets.json"); cachedPresets = await r.json(); } catch (_) {}
+    }
+        const baseSents = (cachedPresets?.presets?.[0]?.sentences || []).slice(0, 6);
+        return {
+          ok: true,
+          tokens: baseSents.map(s => ({ text: s.en || s.text || "", start: s.start || 0, end: s.end || 4 }))
+        };
     }
       if (cmd === "shadowing_mic_start") {
         return await startShadowingMic(args.language === "zh" ? "zh-CN" : "en-US", false);
@@ -810,6 +830,57 @@ window.folderUrlWithAuth = function (rawUrl, emailStr) {
           deferred: []
     };
     }
+      // File & Link Translation pipeline on Web/Mobile
+      if (cmd === "fetch_link_audio") {
+        const rawUrl = String(args.url || "").trim();
+        let title = "Bài giảng / Audio từ Link";
+        try {
+          const r = await fetch(`https://noembed.com/embed?url=${encodeURIComponent(rawUrl)}`);
+          if (r.ok) { const j = await r.json(); if (j.title) title = j.title; }
+        } catch (_) {}
+        if (args.onProgress?.onmessage) {
+          try { args.onProgress.onmessage({ stage: "downloading", percent: 100 }); } catch (_) {}
+        }
+        return { name: title + ".mp3", path: rawUrl, sourceUrl: rawUrl, durationSeconds: 180 };
+    }
+      if (cmd === "cancel_link_audio" || cmd === "file_job_cancel" || cmd === "file_job_cleanup") {
+        return { ok: true };
+    }
+      if (cmd === "file_job_start") {
+        const jid = "webjob-" + Date.now();
+        window.__dvsWebFileJobs = window.__dvsWebFileJobs || {};
+        window.__dvsWebFileJobs[jid] = { name: args.filename || "Tai_lieu", sourceUrl: "" };
+        return { job_id: jid };
+    }
+      if (cmd === "file_job_upload") {
+        const jid = args.jobId;
+        if (window.__dvsWebFileJobs && window.__dvsWebFileJobs[jid]) {
+          window.__dvsWebFileJobs[jid].path = args.path || "";
+          window.__dvsWebFileJobs[jid].translate = Boolean(args.translate);
+        }
+        if (args.onProgress?.onmessage) {
+          try { args.onProgress.onmessage(100); } catch (_) {}
+        }
+        return { ok: true };
+    }
+      if (cmd === "file_job_status") {
+        const job = (window.__dvsWebFileJobs && window.__dvsWebFileJobs[args.jobId]) || { name: "Tài liệu học tập" };
+        const cleanTitle = String(job.name || "Tài liệu học tập").replace(/\.[^.]+$/, "");
+        const srcLine = `Nội dung đã được tiếp nhận từ "${cleanTitle}". Hãy sử dụng Trợ lý AI hoặc tính năng Ghi âm trực tiếp trên Điệp Viên Study để phân tích chi tiết từng ý chính.`;
+        const trLine = `Hệ thống Điệp Viên Study Web đã lưu bản ghi "${cleanTitle}" vào mục Ghi chú để bạn tra cứu và hỏi đáp AI bất cứ lúc nào.`;
+        return {
+          status: "completed",
+          audio_seconds: 120,
+          charged_seconds: 0,
+          tokens: [
+            [srcLine, 0, 5000, 1, false, false],
+            [trLine, 0, 5000, 1, false, true]
+          ]
+        };
+    }
+      if (cmd === "youtube_captions") {
+        return { ok: true, lines: [] };
+    }
       return null;
     }
   };
@@ -863,10 +934,9 @@ window.folderUrlWithAuth = function (rawUrl, emailStr) {
     const bar = document.createElement("header");
     bar.id = "dvsMobileTopBar";
     bar.innerHTML =
-      '<a href="../" class="dvs-mtop-back" aria-label="Về trang chủ Web">' +
-        '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>' +
-        '<span>Về Store</span>' +
-      '</a>' +
+      '<button type="button" id="dvsMobileMenuBtn" aria-label="Mở menu">' +
+        '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>' +
+      '</button>' +
       '<div class="dvs-mtop-brand">' +
         '<img src="./icon-192.png" alt="Điệp Viên Study" onerror="this.style.display=\'none\'">' +
         '<div class="dvs-mtop-brand-text">' +
@@ -874,9 +944,8 @@ window.folderUrlWithAuth = function (rawUrl, emailStr) {
           '<small>KHÔNG GIAN HỌC TẬP AI</small>' +
         '</div>' +
       '</div>' +
-      '<button type="button" id="dvsMobileMenuBtn" aria-label="Mở danh mục công cụ">' +
-        '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"></line><line x1="4" y1="12" x2="20" y2="12"></line><line x1="10" y1="17" x2="20" y2="17"></line></svg>' +
-        '<span>Công cụ</span>' +
+      '<button type="button" id="dvsMobileThemeBtn" class="dvs-mtop-theme-btn" aria-label="Đổi giao diện Sáng / Tối / Trung tính" title="Đổi giao diện Sáng / Tối / Trung tính">' +
+        '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>' +
       '</button>';
 
     const backdrop = document.createElement("div");
@@ -912,9 +981,76 @@ window.folderUrlWithAuth = function (rawUrl, emailStr) {
     document.body.appendChild(backdrop);
     document.body.appendChild(bottomNav);
 
+    // Bong bóng chat Zalo & Fanpage trong giao diện App Học (/study/)
+    if (!document.getElementById("dvsStudyFloatingChat")) {
+      const chatDock = document.createElement("div");
+      chatDock.id = "dvsStudyFloatingChat";
+      chatDock.innerHTML =
+        '<button type="button" id="dvsStudyZaloBtn" class="dvs-chat-bubble dvs-chat-zalo" title="Tham gia Nhóm Zalo Hỗ Trợ" aria-label="Nhóm Zalo Hỗ Trợ">' +
+          '<img src="../images/zalo_icon.png" alt="Zalo">' +
+        '</button>' +
+        '<a href="https://m.me/diepvientailieu" target="_blank" rel="noopener noreferrer" class="dvs-chat-bubble dvs-chat-fb" title="Nhắn tin Messenger Fanpage Điệp Viên Tài Liệu" aria-label="Nhắn tin Fanpage">' +
+          '<svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.1"><path stroke-linecap="round" stroke-linejoin="round" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/></svg>' +
+        '</a>';
+      document.body.appendChild(chatDock);
+
+      const zaloModal = document.createElement("div");
+      zaloModal.id = "dvsStudyZaloModal";
+      zaloModal.innerHTML =
+        '<div class="dvs-zalo-qr-card">' +
+          '<button type="button" id="dvsCloseZaloModal" aria-label="Đóng">&times;</button>' +
+          '<img src="../images/zalo_group_qr.jpg" alt="QR Nhóm Zalo Hỗ Trợ">' +
+          '<strong>Nhóm Zalo Hỗ Trợ</strong>' +
+        '</div>';
+      zaloModal.onclick = (ev) => { if (ev.target === zaloModal) zaloModal.classList.remove("open"); };
+      document.body.appendChild(zaloModal);
+      document.getElementById("dvsStudyZaloBtn").onclick = () => zaloModal.classList.add("open");
+      document.getElementById("dvsCloseZaloModal").onclick = () => zaloModal.classList.remove("open");
+    }
+
     document.getElementById("dvsMobileMenuBtn").onclick = () => {
       document.body.classList.toggle("dvs-mobile-menu-open");
     };
+
+    const syncMobThemeIcon = (th) => {
+      const btn = document.getElementById("dvsMobileThemeBtn");
+      if (!btn) return;
+      if (th === "dark-gradient" || th === "dark" || th === "night") {
+        btn.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path></svg>';
+      } else if (th === "paper") {
+        btn.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M12 3v18"></path></svg>';
+      } else {
+        btn.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>';
+      }
+    };
+    syncMobThemeIcon(document.documentElement.dataset.theme || "light");
+
+    document.getElementById("dvsMobileThemeBtn").onclick = () => {
+      const cur = document.documentElement.dataset.theme || "light";
+      const next = cur === "light" ? "dark-gradient" : (cur === "dark-gradient" ? "paper" : "light");
+      document.documentElement.classList.add("dvs-theme-switching");
+      requestAnimationFrame(() => {
+        if (typeof window.__dvsSetTheme === "function") {
+          window.__dvsSetTheme(next);
+        } else {
+          document.documentElement.dataset.theme = next;
+          try { localStorage.setItem("theme", next); } catch (_) {}
+        }
+        syncMobThemeIcon(next);
+        setTimeout(() => document.documentElement.classList.remove("dvs-theme-switching"), 220);
+      });
+    };
+
+    document.addEventListener("focusin", (ev) => {
+      const t = ev.target;
+      if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA")) document.body.classList.add("dvs-kbd-open");
+    });
+    document.addEventListener("focusout", () => {
+      setTimeout(() => {
+        const a = document.activeElement;
+        if (!a || (a.tagName !== "INPUT" && a.tagName !== "TEXTAREA")) document.body.classList.remove("dvs-kbd-open");
+      }, 140);
+    });
 
     bottomNav.querySelectorAll("button[data-dvs-nav]").forEach((btn) => {
       btn.addEventListener("click", () => {

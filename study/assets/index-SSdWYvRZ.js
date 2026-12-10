@@ -6508,6 +6508,28 @@ function fue({model:t, setPage:e}) {
   const [videoFallbackIframe, setVideoFallbackIframe] = E.useState(false);
   const iframeContainerRef = E.useRef(null);
   const [frameBoxWidth, setFrameBoxWidth] = E.useState(0);
+  const [iframeLoading, setIframeLoading] = E.useState(false);
+  const iframeLoadTimerRef = E.useRef(null);
+  E.useEffect(() => {
+    if (!activeDriveFile || !activeDriveFile.id) {
+      setIframeLoading(false);
+      return;
+    }
+    setIframeLoading(true);
+    if (iframeLoadTimerRef.current) clearTimeout(iframeLoadTimerRef.current);
+    iframeLoadTimerRef.current = setTimeout(() => {
+      setIframeLoading(false);
+    }, 6500);
+    return () => {
+      if (iframeLoadTimerRef.current) clearTimeout(iframeLoadTimerRef.current);
+    };
+  }, [activeDriveFile?.id]);
+  const handleDriveIframeLoaded = E.useCallback(() => {
+    if (iframeLoadTimerRef.current) clearTimeout(iframeLoadTimerRef.current);
+    iframeLoadTimerRef.current = setTimeout(() => {
+      setIframeLoading(false);
+    }, 380);
+  }, []);
   E.useEffect(() => {
     const el = iframeContainerRef.current;
     if (!el) return;
@@ -7566,8 +7588,8 @@ function fue({model:t, setPage:e}) {
                       ? folderUrlWithAuth(activeDriveFile.url || `https://drive.google.com/file/d/${activeDriveFile.id}/view`, userEmail)
                       : curFolderAuthUrl;
 
-                    const useScaledDriveVideo = Boolean(activeKind === "video" && frameBoxWidth > 0 && frameBoxWidth < 740);
-                    const driveVideoScale = useScaledDriveVideo ? (frameBoxWidth / 854) : 1;
+                    const useScaledDriveVideo = Boolean(activeKind === "video" && frameBoxWidth > 0 && frameBoxWidth < 660);
+                    const driveVideoScale = useScaledDriveVideo ? (frameBoxWidth / 700) : 1;
 
                     return g.jsxs("section", {
                       ref: playerCardRef,
@@ -7649,7 +7671,7 @@ function fue({model:t, setPage:e}) {
                         }),
 
                         /* KHUNG MÀN HÌNH CHIẾU 16:9 LUÔN HIỂN THỊ (VIDEO / PDF / CHỜ CHỌN BÀI) */
-                        g.jsx("div", {
+                        g.jsxs("div", {
                           ref: iframeContainerRef,
                           className: `dvs-direct-video-frame ${activeKind === "document" ? "is-doc-mode" : ""}`,
                           style: {
@@ -7662,72 +7684,91 @@ function fue({model:t, setPage:e}) {
                             border: "1px solid rgba(148, 163, 184, 0.22)",
                             position: "relative"
                           },
-                          children: activeKind === "video"
-                            ? ((!videoFallbackIframe && !window.__DVS_IS_WEB_PWA__)
-                                ? g.jsx("video", {
-                                    key: activeDriveFile.id,
-                                    ref: videoRef,
-                                    src: streamVideoUrl,
-                                    controls: true,
-                                    autoPlay: Boolean(userExplicitPlayRef.current),
-                                    playsInline: true,
-                                    preload: "metadata",
-                                    onPlay: () => { setIsVideoPlaying(true); startAutoRecordingForVideo(); },
-                                    onPause: () => setIsVideoPlaying(false),
-                                    onEnded: () => { setIsVideoPlaying(false); flushAndSaveActiveVideoSession("ended"); },
-                                    onError: () => setVideoFallbackIframe(true),
-                                    style: { width: "100%", height: "100%", objectFit: "contain", background: "#000000", display: "block" }
-                                  })
-                                : g.jsx("iframe", {
-                                    key: `${activeDriveFile.id}-vid-fb`,
-                                    src: getDriveEmbedPreviewUrl(activeDriveFile, userEmail),
-                                    title: activeDriveFile.name || "Bài giảng Google Drive",
-                                    style: useScaledDriveVideo
-                                      ? { position: "absolute", top: 0, left: 0, width: "854px", height: "480px", border: "none", background: "#000000", display: "block", transform: `scale(${driveVideoScale})`, transformOrigin: "0 0" }
-                                      : { width: "100%", height: "100%", border: "none", background: "#000000", display: "block" },
-                                    allow: "autoplay; fullscreen; encrypted-media; picture-in-picture",
-                                    loading: "eager"
-                                  }))
-                            : activeKind === "document"
-                              ? g.jsx("iframe", {
-                                  key: `${activeDriveFile.id}-doc-fb`,
-                                  src: getDriveEmbedPreviewUrl(activeDriveFile, userEmail),
-                                  title: activeDriveFile.name || "Tài liệu Google Drive",
-                                  style: { width: "100%", height: "100%", border: "none", background: "#FFFFFF", display: "block" },
-                                  allow: "fullscreen",
-                                  loading: "eager"
-                                })
-                              : g.jsxs("div", {
-                                  className: "dvs-stage-standby-box",
-                                  children: [
-                                    g.jsx("button", {
-                                      type: "button",
-                                      className: "dvs-stage-play-emblem-btn",
-                                      onClick: autoFindAndPlayFirstVideo,
-                                      disabled: findingFirstLesson,
-                                      "aria-label": "Phát bài giảng đầu tiên",
-                                      children: findingFirstLesson
-                                        ? g.jsx("svg", { width: 22, height: 22, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 2.4, className: "spin", children: g.jsx("path", { d: "M21 12a9 9 0 1 1-6.219-8.56" }) })
-                                        : g.jsx("svg", { width: 24, height: 24, viewBox: "0 0 24 24", fill: "currentColor", children: g.jsx("path", { d: "M8 5v14l11-7z" }) })
-                                    }),
-                                    g.jsx("strong", {
-                                      className: "dvs-stage-standby-title",
-                                      children: findingFirstLesson
-                                        ? "Đang tải bài giảng đầu tiên từ Google Drive..."
-                                        : "Chọn bài giảng ở danh mục để phát trực tiếp"
-                                    }),
-                                    g.jsx("button", {
-                                      type: "button",
-                                      className: "dvs-stage-cta-primary",
-                                      onClick: autoFindAndPlayFirstVideo,
-                                      disabled: findingFirstLesson,
-                                      children: [
-                                        g.jsx("svg", { width: 13, height: 13, viewBox: "0 0 24 24", fill: "currentColor", children: g.jsx("polygon", { points: "6 4 20 12 6 20 6 4" }) }),
-                                        g.jsx("span", { children: findingFirstLesson ? "Đang mở..." : "Mở nhanh bài đầu tiên" })
-                                      ]
+                          children: [
+                            activeKind === "video"
+                              ? ((!videoFallbackIframe && !window.__DVS_IS_WEB_PWA__)
+                                  ? g.jsx("video", {
+                                      key: activeDriveFile.id,
+                                      ref: videoRef,
+                                      src: streamVideoUrl,
+                                      controls: true,
+                                      autoPlay: Boolean(userExplicitPlayRef.current),
+                                      playsInline: true,
+                                      preload: "metadata",
+                                      onLoadedData: handleDriveIframeLoaded,
+                                      onPlay: () => { setIframeLoading(false); setIsVideoPlaying(true); startAutoRecordingForVideo(); },
+                                      onPause: () => setIsVideoPlaying(false),
+                                      onEnded: () => { setIsVideoPlaying(false); flushAndSaveActiveVideoSession("ended"); },
+                                      onError: () => setVideoFallbackIframe(true),
+                                      style: { width: "100%", height: "100%", objectFit: "contain", background: "#000000", display: "block" }
                                     })
-                                  ]
-                                })
+                                  : g.jsx("iframe", {
+                                      key: `${activeDriveFile.id}-vid-fb`,
+                                      src: getDriveEmbedPreviewUrl(activeDriveFile, userEmail),
+                                      title: activeDriveFile.name || "Bài giảng Google Drive",
+                                      onLoad: handleDriveIframeLoaded,
+                                      style: useScaledDriveVideo
+                                        ? { position: "absolute", top: 0, left: 0, width: "700px", height: "405px", border: "none", background: "#000000", display: "block", transform: `scale(${driveVideoScale})`, transformOrigin: "0 0" }
+                                        : { width: "100%", height: "100%", border: "none", background: "#000000", display: "block" },
+                                      allow: "autoplay; fullscreen; encrypted-media; picture-in-picture",
+                                      loading: "eager"
+                                    }))
+                              : activeKind === "document"
+                                ? g.jsx("iframe", {
+                                    key: `${activeDriveFile.id}-doc-fb`,
+                                    src: getDriveEmbedPreviewUrl(activeDriveFile, userEmail),
+                                    title: activeDriveFile.name || "Tài liệu Google Drive",
+                                    onLoad: handleDriveIframeLoaded,
+                                    style: { width: "100%", height: "100%", border: "none", background: "#FFFFFF", display: "block" },
+                                    allow: "fullscreen",
+                                    loading: "eager"
+                                  })
+                                : g.jsxs("div", {
+                                    className: "dvs-stage-standby-box",
+                                    children: findingFirstLesson || loadingUnitDrive
+                                      ? [
+                                          g.jsx("div", { className: "dvs-video-loading-spinner" }),
+                                          g.jsx("strong", { className: "dvs-video-loading-title", children: "Đang tải bài giảng từ Google Drive..." }),
+                                          g.jsx("span", { className: "dvs-video-loading-sub", children: activeSubUnit?.title || activeCourse?.title || "Đang kết nối kho bài giảng" }),
+                                          g.jsx("div", { className: "dvs-video-loading-bar" })
+                                        ]
+                                      : [
+                                          g.jsx("button", {
+                                            type: "button",
+                                            className: "dvs-stage-play-emblem-btn",
+                                            onClick: autoFindAndPlayFirstVideo,
+                                            disabled: findingFirstLesson,
+                                            "aria-label": "Phát bài giảng đầu tiên",
+                                            children: g.jsx("svg", { width: 24, height: 24, viewBox: "0 0 24 24", fill: "currentColor", children: g.jsx("path", { d: "M8 5v14l11-7z" }) })
+                                          }),
+                                          g.jsx("strong", {
+                                            className: "dvs-stage-standby-title",
+                                            children: "Chọn bài giảng ở danh mục để phát trực tiếp"
+                                          }),
+                                          g.jsx("button", {
+                                            type: "button",
+                                            className: "dvs-stage-cta-primary",
+                                            onClick: autoFindAndPlayFirstVideo,
+                                            disabled: findingFirstLesson,
+                                            children: [
+                                              g.jsx("svg", { width: 13, height: 13, viewBox: "0 0 24 24", fill: "currentColor", children: g.jsx("polygon", { points: "6 4 20 12 6 20 6 4" }) }),
+                                              g.jsx("span", { children: "Mở nhanh bài đầu tiên" })
+                                            ]
+                                          })
+                                        ]
+                                  }),
+                            activeDriveFile && iframeLoading && g.jsxs("div", {
+                              className: "dvs-video-loading-overlay",
+                              role: "status",
+                              "aria-live": "polite",
+                              children: [
+                                g.jsx("div", { className: "dvs-video-loading-spinner" }),
+                                g.jsx("strong", { className: "dvs-video-loading-title", children: activeKind === "document" ? "Đang tải tài liệu PDF..." : "Đang tải video bài giảng..." }),
+                                g.jsx("span", { className: "dvs-video-loading-sub", children: activeDriveFile.name || "" }),
+                                g.jsx("div", { className: "dvs-video-loading-bar" })
+                              ]
+                            })
+                          ]
                         }),
 
                         (() => {

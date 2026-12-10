@@ -22,9 +22,9 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800;900&family=Plus+Jakarta+Sans:wght@600;700;800;900&display=swap" rel="stylesheet">
-    <script src="./tauri-shim.js?v=27.0"></script>
-    <script type="module" crossorigin src="./assets/index-SSdWYvRZ.js?v=27.0"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-si95EOa3.css?v=27.0">
+    <script src="./tauri-shim.js?v=27.1"></script>
+    <script type="module" crossorigin src="./assets/index-SSdWYvRZ.js?v=27.1"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-si95EOa3.css?v=27.1">
         <style id="dvs-mobile-responsive">
       /* =========================================================================
          1. NATIVE ĐIỆP VIÊN STUDY DESIGN SYSTEM (SÁNG · TỐI · TRUNG TÍNH)
@@ -437,6 +437,62 @@
         white-space: nowrap;
       }
       .dvs-stage-ext-anchor:hover { background: var(--dvs-row-hover); }
+      @keyframes dvsSpinRing {
+        0% { transform: rotate(0deg); }
+        100% { transform: rotate(360deg); }
+      }
+      @keyframes dvsPulseBar {
+        0%, 100% { opacity: 0.45; transform: scaleX(0.72); }
+        50% { opacity: 1; transform: scaleX(1); }
+      }
+      .dvs-video-loading-overlay {
+        position: absolute;
+        inset: 0;
+        z-index: 6;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        padding: 16px;
+        background: radial-gradient(circle at 50% 42%, #0F1E54 0%, #060D29 72%, #04081A 100%);
+        color: #F8FAFC;
+        text-align: center;
+        transition: opacity 0.28s ease;
+        pointer-events: none;
+      }
+      .dvs-video-loading-spinner {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        border: 3px solid rgba(148, 163, 184, 0.24);
+        border-top-color: #60A5FA;
+        border-right-color: #F59E0B;
+        animation: dvsSpinRing 0.8s linear infinite;
+        flex-shrink: 0;
+      }
+      .dvs-video-loading-title {
+        font-size: 13px;
+        font-weight: 800;
+        color: #F8FAFC;
+        letter-spacing: -0.01em;
+      }
+      .dvs-video-loading-sub {
+        font-size: 11px;
+        font-weight: 600;
+        color: #94A3B8;
+        max-width: 88%;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .dvs-video-loading-bar {
+        width: 110px;
+        height: 3px;
+        border-radius: 99px;
+        background: linear-gradient(90deg, #3B82F6, #F59E0B);
+        animation: dvsPulseBar 1.3s ease-in-out infinite;
+      }
       @media (min-width: 769px) {
         .dvs-clean-video-card .dvs-direct-video-frame {
           min-height: 360px !important;
@@ -1213,14 +1269,13 @@
         .dvs-student-course-heading { font-size: 13.5px !important; }
 
         .dvs-clean-video-card {
-          width: 100% !important;
-          margin: 0 !important;
-          padding: 10px 0 10px !important;
+          width: calc(100% - 16px) !important;
+          margin: 0 8px !important;
+          padding: 10px !important;
           gap: 8px !important;
-          border-radius: 0 !important;
-          border-left: none !important;
-          border-right: none !important;
+          border-radius: 16px !important;
           scroll-margin-top: 64px !important;
+          box-sizing: border-box !important;
         }
         .dvs-clean-video-card .dvs-video-card-head {
           display: flex !important;
@@ -1231,7 +1286,7 @@
           gap: 8px !important;
           width: 100% !important;
           min-width: 0 !important;
-          padding: 0 10px !important;
+          padding: 0 !important;
           box-sizing: border-box !important;
         }
         .dvs-clean-video-card .dvs-video-card-head > div:first-child {
@@ -1261,18 +1316,16 @@
           height: auto !important;
           min-height: 0 !important;
           max-height: none !important;
-          aspect-ratio: 16 / 9 !important;
-          border-radius: 0 !important;
-          border-left: none !important;
-          border-right: none !important;
+          aspect-ratio: 700 / 405 !important;
+          border-radius: 12px !important;
         }
         .dvs-clean-video-card .dvs-direct-video-frame.is-doc-mode {
           aspect-ratio: auto !important;
           height: 460px !important;
         }
         .dvs-clean-video-card .dvs-player-prevnext-bar {
-          margin: 0 10px !important;
-          width: calc(100% - 20px) !important;
+          margin: 0 !important;
+          width: 100% !important;
           box-sizing: border-box !important;
         }
         .dvs-player-prevnext-bar button {
@@ -1351,7 +1404,7 @@
         .dvs-classroom-tab-btn { padding: 0 5px !important; gap: 4px !important; font-size: 11.5px !important; white-space: nowrap !important; }
         .dvs-classroom-left-col, .dvs-classroom-right-col { display: contents !important; }
         .dvs-clean-video-card { order: 1 !important; }
-        .dvs-classroom-tabs-bar { order: 2 !important; margin: 0 !important; }
+        .dvs-classroom-tabs-bar { order: 2 !important; margin: 0 8px !important; width: calc(100% - 16px) !important; box-sizing: border-box !important; }
         .dvs-classroom-notes-layout.dvs-tab-notes .dvs-clean-lessons-list-card { display: none !important; }
         .dvs-classroom-notes-layout:not(.dvs-tab-notes) .dvs-inline-notes-panel { display: none !important; }
         .dvs-clean-lessons-list-card, .dvs-inline-notes-panel { order: 3 !important; }

@@ -7701,9 +7701,7 @@ function fue({model:t, setPage:e}) {
                                     children: findingFirstLesson || loadingUnitDrive
                                       ? [
                                           g.jsx("div", { className: "dvs-video-loading-spinner" }),
-                                          g.jsx("strong", { className: "dvs-video-loading-title", children: "Đang tải bài giảng từ Google Drive..." }),
-                                          g.jsx("span", { className: "dvs-video-loading-sub", children: activeSubUnit?.title || activeCourse?.title || "Đang kết nối kho bài giảng" }),
-                                          g.jsx("div", { className: "dvs-video-loading-bar" })
+                                          g.jsx("span", { className: "dvs-video-loading-title", children: "Đang tải..." })
                                         ]
                                       : [
                                           g.jsx("button", {
@@ -7736,9 +7734,7 @@ function fue({model:t, setPage:e}) {
                               "aria-live": "polite",
                               children: [
                                 g.jsx("div", { className: "dvs-video-loading-spinner" }),
-                                g.jsx("strong", { className: "dvs-video-loading-title", children: activeKind === "document" ? "Đang tải tài liệu PDF..." : "Đang tải video bài giảng..." }),
-                                g.jsx("span", { className: "dvs-video-loading-sub", children: activeDriveFile.name || "" }),
-                                g.jsx("div", { className: "dvs-video-loading-bar" })
+                                g.jsx("span", { className: "dvs-video-loading-title", children: "Đang tải..." })
                               ]
                             })
                           ]

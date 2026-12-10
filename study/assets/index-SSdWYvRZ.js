@@ -1263,7 +1263,7 @@ function KceTypingStudy(){
                     processTypedCharRef.current&&processTypedCharRef.current(c);
                   }
                 },
-                placeholder:"Chạm vào đây để bật bàn phím điện thoại & gõ từ...",
+                placeholder:"Chạm để bật bàn phím & gõ...",
                 className:"dvs-mobile-typing-input",
                 "aria-label":"Nhập ký tự luyện gõ từ trên điện thoại"
               }),
@@ -3349,7 +3349,7 @@ function DvsShadowingStudyPage({ model: t }) {
                 padding: "16px 0"
               },
               children: g.jsxs("section", {
-                className: "glass-card strong",
+                className: "glass-card strong dvs-sh-hero-card",
                 style: {
                   width: "100%",
                   maxWidth: "720px",
@@ -3362,6 +3362,7 @@ function DvsShadowingStudyPage({ model: t }) {
                 },
                 children: [
                   g.jsxs("div", {
+                    className: "dvs-sh-hero-head",
                     style: { display: "flex", alignItems: "center", gap: "12px" },
                     children: [
                       g.jsx("div", {

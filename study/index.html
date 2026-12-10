@@ -1080,13 +1080,14 @@
         #dvsMobileTopBar .dvs-mtop-brand-text strong { font-size: 12.5px; font-weight: 800; color: var(--ink); }
         #dvsMobileTopBar .dvs-mtop-brand-text small { font-size: 9px; font-weight: 700; color: var(--blush); margin-top: 1px; }
 
-        /* Định vị 2 bong bóng chat Zalo & Fanpage trong App Mobile ngay phía trên Bottom Nav */
+        /* Định vị 2 bong bóng chat Zalo & Fanpage trong App Mobile gọn 38px tránh che chữ */
         #dvsStudyFloatingChat {
-          right: 10px !important;
-          bottom: calc(68px + env(safe-area-inset-bottom, 0px)) !important;
-          gap: 8px !important;
+          right: 8px !important;
+          bottom: calc(64px + env(safe-area-inset-bottom, 0px)) !important;
+          gap: 7px !important;
         }
-        #dvsStudyFloatingChat .dvs-chat-bubble { width: 42px !important; height: 42px !important; }
+        #dvsStudyFloatingChat .dvs-chat-bubble { width: 38px !important; height: 38px !important; }
+        #dvsStudyFloatingChat .dvs-chat-bubble img { width: 21px !important; height: 21px !important; }
 
         #dvsMobileBottomNav {
           display: grid !important; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px;
@@ -1142,24 +1143,43 @@
           padding: 8px 2px 20px !important; width: 100% !important; max-width: 100% !important; margin: 0 !important;
         }
 
-        /* Spy Orb trên Mobile tinh gọn đúng bản gốc, căn giữa thoáng không sát mép tròn */
-        .home-wrap .orb-stage { display: flex !important; flex-direction: column !important; align-items: center !important; gap: 10px !important; }
-        .home-wrap .start-visual, .home-wrap .dvs-web-orb-visual { display: grid !important; place-items: center !important; width: 184px !important; height: 184px !important; margin: 0 auto !important; }
-        .home-wrap .dvs-web-orb-visual .outer-ring { width: 184px !important; height: 184px !important; }
-        .home-wrap .dvs-web-orb-visual .middle-ring { width: 170px !important; height: 170px !important; }
-        .home-wrap .dvs-web-orb-visual .inner-ring { width: 160px !important; height: 160px !important; }
+        /* Trang Chủ Mobile: Tiêu đề full ngang không bị ép bởi pill trạng thái, Orb gọn cân đối */
+        .home-wrap .page-header {
+          display: flex !important;
+          flex-direction: column !important;
+          align-items: flex-start !important;
+          gap: 8px !important;
+          margin-bottom: 10px !important;
+        }
+        .home-wrap .page-header h1 {
+          font-size: 24px !important;
+          line-height: 1.18 !important;
+        }
+        .home-wrap .orb-stage {
+          display: flex !important;
+          flex-direction: column !important;
+          align-items: center !important;
+          gap: 8px !important;
+          min-height: auto !important;
+          padding: 10px 0 14px !important;
+          margin: 0 auto !important;
+        }
+        .home-wrap .start-visual, .home-wrap .dvs-web-orb-visual { display: grid !important; place-items: center !important; width: 158px !important; height: 158px !important; margin: 0 auto !important; }
+        .home-wrap .dvs-web-orb-visual .outer-ring { width: 158px !important; height: 158px !important; }
+        .home-wrap .dvs-web-orb-visual .middle-ring { width: 146px !important; height: 146px !important; }
+        .home-wrap .dvs-web-orb-visual .inner-ring { width: 136px !important; height: 136px !important; }
         .home-wrap .dvs-web-orb-visual .start-button.dvs-watermark-btn.dvs-web-orb-btn {
-          width: 154px !important; height: 154px !important;
-          padding: 12px 14px 20px !important; gap: 4px !important;
+          width: 130px !important; height: 130px !important;
+          padding: 10px 10px 16px !important; gap: 4px !important;
           justify-content: center !important; align-items: center !important;
         }
-        .home-wrap .dvs-web-orb-visual .dvs-start-emblem { width: 54px !important; height: 54px !important; }
-        .home-wrap .dvs-web-orb-visual .dvs-orb-domain { font-size: 10.5px !important; letter-spacing: -0.01em !important; max-width: 126px !important; text-align: center !important; }
+        .home-wrap .dvs-web-orb-visual .dvs-start-emblem { width: 46px !important; height: 46px !important; }
+        .home-wrap .dvs-web-orb-visual .dvs-orb-domain { font-size: 9.5px !important; letter-spacing: -0.01em !important; max-width: 112px !important; text-align: center !important; }
         .home-wrap .idle-copy { display: none !important; }
 
-        .home-wrap .feature-grid { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 10px !important; width: 100% !important; }
-        .home-wrap .feature-grid > .feature-card:first-child { grid-column: 1 / -1 !important; flex-direction: row !important; align-items: center !important; padding: 13px 14px !important; }
-        .home-wrap .feature-card { display: flex !important; flex-direction: column !important; align-items: flex-start !important; text-align: left !important; padding: 12px !important; gap: 8px !important; min-height: 92px !important; }
+        .home-wrap .feature-grid { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 9px !important; width: 100% !important; }
+        .home-wrap .feature-grid > .feature-card:first-child { grid-column: 1 / -1 !important; flex-direction: row !important; align-items: center !important; padding: 12px 13px !important; min-height: 0 !important; }
+        .home-wrap .feature-card { display: flex !important; flex-direction: column !important; align-items: flex-start !important; text-align: left !important; padding: 11px !important; gap: 6px !important; min-height: 84px !important; }
 
         /* Phòng học Mobile: Khóa tràn ngang mọi tầng flex/grid để thẻ 3 môn & danh sách bài nằm khít 100% khung */
         .page-wrap.dvs-course-player-wrap,
@@ -1265,7 +1285,21 @@
           min-width: 0 !important;
         }
 
-        /* Luyện gõ từ Mobile: Chia 2 cột gọn trong thẻ, không tràn ngang */
+        /* Luyện gõ từ Mobile: Tabs gọn 1 dòng & Chia 2 cột gọn trong thẻ */
+        .typing-wrap .dvs-clean-tabs {
+          display: flex !important;
+          flex-wrap: nowrap !important;
+          overflow-x: auto !important;
+          scrollbar-width: none !important;
+          gap: 6px !important;
+        }
+        .typing-wrap .dvs-clean-tabs::-webkit-scrollbar { display: none !important; }
+        .typing-wrap .dvs-clean-tabs button {
+          flex: 0 0 auto !important;
+          white-space: nowrap !important;
+          font-size: 12px !important;
+          padding: 8px 12px !important;
+        }
         .typing-compact-row-top {
           display: grid !important;
           grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
@@ -1279,9 +1313,23 @@
           max-width: 100% !important;
           min-width: 0 !important;
           box-sizing: border-box !important;
+          font-size: 13px !important;
         }
 
-        /* Luyện đọc Shadowing Mobile: Ô dán link YouTube + nút Nạp + 3 bước hướng dẫn xếp gọn 1 cột */
+        /* Luyện đọc Shadowing Mobile: Thẻ mở gọn, icon xếp trên tiêu đề tránh bóp chữ, nút cân đối */
+        .dvs-sh-hero-card {
+          padding: 18px 14px !important;
+          gap: 14px !important;
+        }
+        .dvs-sh-hero-head {
+          flex-direction: column !important;
+          align-items: flex-start !important;
+          gap: 10px !important;
+        }
+        .dvs-sh-hero-head h2 {
+          font-size: 16.5px !important;
+          line-height: 1.3 !important;
+        }
         .dvs-sh-url-form {
           flex-wrap: wrap !important;
           gap: 8px !important;
@@ -1294,6 +1342,7 @@
         .dvs-sh-url-form > button {
           flex: 1 1 calc(50% - 4px) !important;
           min-width: 0 !important;
+          min-height: 42px !important;
           justify-content: center !important;
           padding: 0 10px !important;
           font-size: 12.5px !important;
@@ -1301,6 +1350,27 @@
         .dvs-sh-steps-grid {
           grid-template-columns: 1fr !important;
           gap: 8px !important;
+        }
+
+        /* Cài đặt Mobile: Xếp 1 cột để hiện trọn tên nguồn âm thanh & ngôn ngữ không bị cắt "... " */
+        .settings-controls .control-grid {
+          grid-template-columns: 1fr !important;
+          gap: 10px !important;
+        }
+        .settings-controls .controls-title {
+          flex-wrap: wrap !important;
+          gap: 6px !important;
+        }
+        .settings-controls .translate-toggle {
+          flex-direction: row !important;
+          align-items: center !important;
+          gap: 12px !important;
+        }
+        .settings-controls .translate-toggle > div {
+          display: flex !important;
+          flex-direction: column !important;
+          gap: 3px !important;
+          min-width: 0 !important;
         }
 
         /* Ghi chú Mobile: Mở trọn khung đọc ghi chú & đặt nút Hỏi AI nằm gọn cuối thẻ, tuyệt đối không che chữ */

@@ -163,7 +163,9 @@ function switchView(viewName) {
 
         "viewGuaranteeFeedback", 
 
-        "viewFaq"
+        "viewFaq",
+
+        "viewAppExperience"
 
     ];
 
@@ -192,6 +194,14 @@ function switchView(viewName) {
     else if (viewName === "guarantee_feedback") targetId = "viewGuaranteeFeedback";
 
     else if (viewName === "faq") targetId = "viewFaq";
+
+    else if (viewName === "app_experience") {
+
+        targetId = "viewAppExperience";
+
+        if (typeof ensureStudyWebIframeLoaded === "function") ensureStudyWebIframeLoaded();
+
+    }
 
     
 
@@ -879,120 +889,197 @@ function executeDocSearch() {
 
 function removeVietnameseTones(str) {
     if (str === null || str === undefined) return '';
-    str = String(str).toLowerCase();
+    str = String(str)
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase();
 
     str = str.replace(/à|á|ạ|ả|ã|â|ầ|ấ|ậ|ẩ|ẫ|ă|ằ|ắ|ặ|ẳ|ẵ/g, "a");
-
     str = str.replace(/è|é|ẹ|ẻ|ẽ|ê|ề|ế|ệ|ể|ễ/g, "e");
-
     str = str.replace(/ì|í|ị|ỉ|ĩ/g, "i");
-
     str = str.replace(/ò|ó|ọ|ỏ|õ|ô|ồ|ố|ộ|ổ|ỗ|ơ|ờ|ớ|ợ|ở|ỡ/g, "o");
-
     str = str.replace(/ù|ú|ụ|ủ|ũ|ư|ừ|ứ|ự|ử|ữ/g, "u");
-
     str = str.replace(/ỳ|ý|ỵ|ỷ|ỹ/g, "y");
-
     str = str.replace(/đ/g, "d");
-
     str = str.replace(/[^a-z0-9\s]/g, " ");
-
     return str.replace(/\s+/g, " ").trim();
-
 }
 
+const DOC_SEARCH_ABBREV_MAP = {
+    "mln": ["triet hoc mac lenin", "mac lenin", "kinh te chinh tri mac lenin", "chu nghia xa hoi khoa hoc"],
+    "thmln": ["triet hoc mac lenin"],
+    "thml": ["triet hoc mac lenin"],
+    "triet": ["triet hoc mac lenin", "triet hoc"],
+    "ktct": ["kinh te chinh tri mac lenin", "kinh te chinh tri"],
+    "cnxh": ["chu nghia xa hoi khoa hoc"],
+    "cnxhkh": ["chu nghia xa hoi khoa hoc"],
+    "lsd": ["lich su dang cong san viet nam", "lich su dang"],
+    "lsdcsvn": ["lich su dang cong san viet nam"],
+    "tthcm": ["tu tuong ho chi minh"],
+    "pldc": ["phap luat dai cuong"],
+    "ktl": ["kinh te luong"],
+    "pthdkd": ["phan tich hoat dong kinh doanh"],
+    "ptkd": ["phan tich hoat dong kinh doanh"],
+    "ktvimo": ["kinh te vi mo"],
+    "ktvm": ["kinh te vi mo"],
+    "vimo": ["kinh te vi mo", "kinh te vi mo"],
+    "ktvmo": ["kinh te vi mo"],
+    "tcdn": ["tai chinh doanh nghiep"],
+    "tcqt": ["tai chinh quoc te"],
+    "tctt": ["tai chinh tien te"],
+    "lttt": ["ly thuyet tai chinh tien te"],
+    "ttqt": ["thanh toan quoc te"],
+    "tckt": ["tai chinh ke toan"],
+    "ktqt": ["ke toan quan tri", "kinh te quoc te"],
+    "ktnh": ["ke toan ngan hang"],
+    "kttc": ["ke toan tai chinh"],
+    "nlkt": ["nguyen ly ke toan"],
+    "qtkd": ["quan tri kinh doanh"],
+    "qtcl": ["quan tri chien luoc"],
+    "qth": ["quan tri hoc"],
+    "qtnl": ["quan tri nhan luc"],
+    "qtmar": ["quan tri marketing"],
+    "qtm": ["quan tri marketing"],
+    "mkt": ["marketing"],
+    "mar": ["marketing"],
+    "marcb": ["marketing can ban"],
+    "nhtm": ["ngan hang thuong mai"],
+    "lkt": ["luat kinh te"],
+    "lds": ["luat dan su"],
+    "lhs": ["luat hinh su"],
+    "lhc": ["luat hanh chinh"],
+    "lhp": ["luat hien phap"],
+    "llnnpl": ["ly luan nha nuoc va phap luat"],
+    "llnn": ["ly luan nha nuoc va phap luat"],
+    "xstk": ["xac suat thong ke"],
+    "ktcc": ["kinh te cong cong"],
+    "ktpt": ["kinh te phat trien"],
+    "ktxd": ["kinh te xay dung"],
+    "ktnn": ["kinh te nong nghiep"],
+    "xnk": ["xuat nhap khau", "thuong mai quoc te"],
+    "tmqt": ["thuong mai quoc te"],
+    "kdqt": ["kinh doanh quoc te"],
+    "htttql": ["he thong thong tin quan ly"],
+    "ptdl": ["phan tich du lieu"],
+    "khdl": ["khoa hoc du lieu"],
+    "ctdl": ["cau truc du lieu va giai thuat", "cau truc du lieu"],
+    "dsa": ["cau truc du lieu va giai thuat"],
+    "csdl": ["co so du lieu"],
+    "hdh": ["he dieu hanh"],
+    "mmt": ["mang may tinh"],
+    "ktmt": ["kien truc may tinh"],
+    "ltc": ["lap trinh c", "ky thuat lap trinh"],
+    "oop": ["lap trinh huong doi tuong"],
+    "trr": ["toan roi rac"],
+    "gt": ["giai tich"],
+    "dstt": ["dai so tuyen tinh"],
+    "vl": ["vat ly"],
+    "vldc": ["vat ly dai cuong"],
+    "tcc": ["toan cao cap"],
+    "tlh": ["tam ly hoc", "tam ly hoc dai cuong"],
+    "xhh": ["xa hoi hoc"],
+    "qhcc": ["quan he cong chung"],
+    "tmdt": ["thuong mai dien tu"],
+    "log": ["logistics"],
+    "gdqp": ["giao duc quoc phong"],
+    "ttnt": ["tri tue nhan tao"],
+    "anm": ["an ninh mang"],
+    "attt": ["an toan thong tin"],
+    "skcd": ["suc khoe cong dong"],
+    "thud": ["tin hoc ung dung"]
+};
 
+function isExcludedOutlineDoc(d) {
+    if (!d) return true;
+    const norm = removeVietnameseTones(`${d.baseName || ""} ${d.rawName || ""} ${d.code || ""}`);
+    if (norm.includes("quan ly hanh chinh nha nuoc")) return true;
+    if (norm.includes("htddhdvtl") || norm.includes("httdhdvtl")) return true;
+    return false;
+}
 
 function getWordInitials(str) {
-
     if (!str) return '';
-
     const clean = removeVietnameseTones(str)
-
-        .replace(/\b(de|cuong|mon|hoc|phan|on|tap|bai|tap)\b/g, '')
-
+        .replace(/\b(de|cuong|mon|hoc|phan|on|tap|bai|tap|bo)\b/g, '')
         .trim();
-
     const words = clean.split(/\s+/).filter(w => w.length > 0);
-
     return words.map(w => w[0]).join('').toLowerCase();
-
 }
 
-
-
 function scoreDocMatch(d, qLower, qNorm, qClean) {
+    if (isExcludedOutlineDoc(d)) return 0;
 
-    const codeLower = (d.code || "").toLowerCase();
-
+    const codeLower = String(d.code || "").toLowerCase().trim();
+    const codeClean = codeLower.replace(/[^a-z0-9]/g, "");
+    const qCompact = qNorm.replace(/\s+/g, "");
+    const qCleanCompact = qClean.replace(/\s+/g, "");
+    const baseText = `${d.baseName || ""} ${d.rawName || ""}`;
     const baseNorm = removeVietnameseTones(d.baseName || "");
-
+    const rawNorm = removeVietnameseTones(d.rawName || "");
+    const baseCompact = baseNorm.replace(/\s+/g, "");
     const initials = getWordInitials(d.baseName || "");
+    const aliases = Array.isArray(d.aliases) ? d.aliases.map(a => removeVietnameseTones(a).replace(/\s+/g, "")) : [];
 
+    // 1. Exact SKU / code / alias match (e.g. 'ktl', 'tcc', 'pldc', 'pthdkd2', 'lsd2')
+    if (codeLower === qLower || codeLower === qCompact || codeClean === qCleanCompact || (qCompact && aliases.includes(qCompact)) || (qCleanCompact && aliases.includes(qCleanCompact))) return 100;
 
+    // 2. Exact acronym / initials match (e.g. initials of 'Kinh Tế Lượng' is 'ktl')
+    if (initials && (initials === qCompact || initials === qCleanCompact || initials === qLower)) return 95;
 
-    // 1. Exact SKU / code match (e.g. 'ktl', 'tcc', 'pldc')
-
-    if (codeLower === qLower || codeLower === qClean) return 100;
-
-    // 2. Exact acronym match (e.g. initials of 'Kinh Tế Lượng' is 'ktl')
-
-    if (initials === qClean || initials === qLower) return 90;
-
-    // 3. Exact full name match
-
-    if (baseNorm === qNorm || baseNorm === qClean) return 85;
-
-    // 4. Starts with name
-
-    if (baseNorm.startsWith(qNorm) || baseNorm.startsWith(qClean)) return 70;
-
-    // 5. Code contains query
-
-    if (codeLower.includes(qLower) || codeLower.includes(qClean)) return 60;
-
-    // 6. Name contains query
-
-    if (baseNorm.includes(qNorm) || baseNorm.includes(qClean)) return 50;
-
-    if (d.baseName.toLowerCase().includes(qLower)) return 50;
-
-    // 7. Substring of initials (min 2 chars)
-
-    if (qClean.length >= 2 && initials.includes(qClean)) return 40;
-
-    // 8. Keyword clean match (strip 'mon', 'hoc', 'de', 'cuong')
-
-    const qKeywords = qNorm.replace(/\b(de|cuong|mon|hoc|phan|on|tap)\b/g, "").replace(/\s+/g, " ").trim();
-
-    const baseKeywords = baseNorm.replace(/\b(de|cuong|mon|hoc|phan|on|tap)\b/g, "").replace(/\s+/g, " ").trim();
-
-    if (qKeywords.length >= 2 && (baseNorm.includes(qKeywords) || baseKeywords.includes(qKeywords) || qKeywords.includes(baseKeywords))) {
-
-        return 45;
-
+    // 3. Synonym/Abbreviation expansion match (e.g. 'mln', 'pthdkd', 'tthcm', 'ktvm')
+    const expandedList = DOC_SEARCH_ABBREV_MAP[qCompact] || DOC_SEARCH_ABBREV_MAP[qCleanCompact] || [];
+    if (expandedList.length > 0) {
+        for (let i = 0; i < expandedList.length; i++) {
+            const exp = expandedList[i];
+            if (baseNorm === exp || rawNorm === exp) return 94;
+            if (baseNorm.includes(exp) || rawNorm.includes(exp)) return 88;
+        }
     }
 
-    // 9. Multi-word overlap
+    // 4. Exact full name match
+    const baseKeywords = baseNorm.replace(/\b(de|cuong|mon|hoc|phan|on|tap|bo)\b/g, "").replace(/\s+/g, " ").trim();
+    const qKeywords = qNorm.replace(/\b(de|cuong|mon|hoc|phan|on|tap|bo)\b/g, "").replace(/\s+/g, " ").trim();
+    if (baseNorm === qNorm || baseNorm === qClean || (qKeywords && baseKeywords === qKeywords)) return 90;
 
-    const qWords = qNorm.split(/\s+/).filter(w => w.length > 2 && !["mon","hoc","phan"].includes(w));
+    // 5. Starts with name or code prefix
+    if (baseNorm.startsWith(qNorm) || baseKeywords.startsWith(qKeywords || qNorm)) return 78;
+    if (qCompact.length >= 2 && (codeClean.startsWith(qCompact) || aliases.some(a => a.startsWith(qCompact)))) return 74;
 
-    if (qWords.length > 0 && qWords.every(w => baseNorm.includes(w))) {
+    // 6. Code contains query
+    if (codeLower.includes(qLower) || (qCompact && codeClean.includes(qCompact))) return 68;
 
-        return 40;
+    // 7. Name / compact no-space contains query (e.g. 'kinhteluong', 'triethoc')
+    if (baseNorm.includes(qNorm) || rawNorm.includes(qNorm) || (qCompact.length >= 3 && baseCompact.includes(qCompact))) return 62;
+    if ((d.baseName || "").toLowerCase().includes(qLower)) return 60;
 
+    // 8. Substring of initials or alias (min 2 chars)
+    if (qCleanCompact.length >= 2 && (initials.includes(qCleanCompact) || aliases.some(a => a.includes(qCleanCompact)))) return 52;
+
+    // 9. Keyword clean match (strip 'mon', 'hoc', 'de', 'cuong')
+    if (qKeywords.length >= 2 && (baseNorm.includes(qKeywords) || baseKeywords.includes(qKeywords))) {
+        return 48;
     }
 
-    // 10. Category or tags match
+    // 10. Multi-word overlap (supports >=2 chars tokens so "vi mo", "thue", "luat" work!)
+    const qWords = (qKeywords || qNorm).split(/\s+/).filter(w => w.length >= 2 && !["de", "cuong", "mon", "hoc", "phan", "on", "tap", "bo", "va", "cua"].includes(w));
+    if (qWords.length > 0 && qWords.every(w => baseNorm.includes(w) || rawNorm.includes(w) || aliases.some(a => a.includes(w)))) {
+        return 44;
+    }
 
+    // 11. Word-level synonym token expansion inside multi-word query (e.g. "lịch sử đảng" or "on tap mln")
+    for (const token of qWords) {
+        const tokenExp = DOC_SEARCH_ABBREV_MAP[token];
+        if (tokenExp && tokenExp.some(exp => baseNorm.includes(exp))) {
+            return 42;
+        }
+    }
+
+    // 12. Category or tags match
     if (d.category && removeVietnameseTones(d.category).includes(qNorm)) return 30;
-
-    const tagStr = (d.tags || []).join(" ").toLowerCase();
-
-    if (tagStr.includes(qLower)) return 25;
+    const tagStr = removeVietnameseTones((d.tags || []).join(" "));
+    if (tagStr.includes(qNorm)) return 25;
 
     return 0;
-
 }
 
 
@@ -1071,159 +1158,103 @@ function filterDocuments() {
 
 
 
-        // 1. Search in REAL_DOCUMENTS_DATABASE first!
-
-        const realScored = [];
-
-        if (typeof REAL_DOCUMENTS_DATABASE !== 'undefined') {
-
-            REAL_DOCUMENTS_DATABASE.forEach(d => {
-
-                const s = scoreDocMatch(d, qLower, qNorm, qClean);
-
-                if (s > 0) realScored.push({ doc: d, score: s });
-
-            });
-
-            realScored.sort((a, b) => b.score - a.score);
-
-        }
-
-
-
-        // 2. Also search in DOCUMENTS_DATABASE (showcase items)
-
-        const displayScored = [];
-
-        DOCUMENTS_DATABASE.forEach(d => {
-
-            const s = scoreDocMatch(d, qLower, qNorm, qClean);
-
-            if (s > 0) displayScored.push({ doc: d, score: s });
-
-        });
-
-        displayScored.sort((a, b) => b.score - a.score);
-
-
-
-        // Prioritize real documents
-
-        if (realScored.length > 0) {
-
-            list = realScored.map(item => item.doc);
-
-        } else {
-
-            list = displayScored.map(item => item.doc);
-
-        }
-
-
-
-        // When university is selected, prioritize courses matching its disciplines
-
+        // Resolve strict university discipline filter FIRST so incompatible outlines NEVER leak in
+        let allowedDisciplines = null;
         if (state.selectedUniversity && state.selectedUniversity !== 'all') {
-
             const selectedUni = UNIVERSITIES.find(u => u.id === state.selectedUniversity);
-
             if (selectedUni && typeof getUniAllowedDisciplines === 'function') {
-
-                const allowed = getUniAllowedDisciplines(selectedUni.id, selectedUni.name);
-
-                const uniFiltered = list.filter(d => allowed.has(getDocDiscipline(d)));
-
-                if (uniFiltered.length > 0) {
-
-                    list = uniFiltered;
-
-                }
-
+                allowedDisciplines = getUniAllowedDisciplines(selectedUni.id, selectedUni.name);
             }
+        }
 
+        // 1. Search in REAL_DOCUMENTS_DATABASE first (strictly filtered & deduplicated)!
+        const realScored = [];
+        const seenRealKeys = new Set();
+        if (typeof REAL_DOCUMENTS_DATABASE !== 'undefined') {
+            REAL_DOCUMENTS_DATABASE.forEach(d => {
+                if (isExcludedOutlineDoc(d)) return;
+                if (allowedDisciplines && !allowedDisciplines.has(getDocDiscipline(d))) return;
+                const s = scoreDocMatch(d, qLower, qNorm, qClean);
+                if (s > 0) {
+                    const key = (d.driveId ? "ID:" + d.driveId : "") || removeVietnameseTones(d.baseName || "");
+                    if (seenRealKeys.has(key)) return;
+                    seenRealKeys.add(key);
+                    realScored.push({ doc: d, score: s });
+                }
+            });
+            realScored.sort((a, b) => b.score - a.score);
+        }
+
+        // 2. Also search in DOCUMENTS_DATABASE (showcase items, strictly excluding QLHCNN & wrong-faculty items)
+        const displayScored = [];
+        if (typeof DOCUMENTS_DATABASE !== 'undefined') {
+            DOCUMENTS_DATABASE.forEach(d => {
+                if (isExcludedOutlineDoc(d)) return;
+                if (allowedDisciplines && !allowedDisciplines.has(getDocDiscipline(d))) return;
+                const s = scoreDocMatch(d, qLower, qNorm, qClean);
+                if (s > 0) displayScored.push({ doc: d, score: s });
+            });
+            displayScored.sort((a, b) => b.score - a.score);
+        }
+
+        // Prioritize real documents; strictly NO fallback to forbidden-discipline outlines!
+        if (realScored.length > 0) {
+            list = realScored.map(item => item.doc);
+        } else {
+            list = displayScored.map(item => item.doc);
         }
 
     } else {
 
         // No search query: display all real outlines from REAL_DOCUMENTS_DATABASE + showcase items (deduplicated)
-
         const combined = [];
-
         const seenKeys = new Set();
-
         const addUniqueDoc = (d) => {
-
-            if (!d) return;
-
+            if (!d || isExcludedOutlineDoc(d)) return;
             const skuU = String(d.code || "").trim().toUpperCase();
-
             if (skuU.startsWith("COURSE-") || skuU === "ALL-COURSES-399K" || /^DC_\d{4}$/.test(skuU)) return;
-
             const normTitle = removeVietnameseTones(d.baseName || "").replace(/\b(de|cuong|mon|hoc|phan|on|tap)\b/g, "").replace(/\s+/g, " ").trim();
-
             const key = (d.driveId ? "ID:" + d.driveId : "") || normTitle || skuU;
-
             if (normTitle && seenKeys.has(normTitle)) return;
-
             if (key && seenKeys.has(key)) return;
-
             if (normTitle) seenKeys.add(normTitle);
-
             if (key) seenKeys.add(key);
-
             combined.push(d);
-
         };
 
         if (typeof REAL_DOCUMENTS_DATABASE !== "undefined") {
-
             // Put newly synced live outlines (doc_live_*) first, then all real outlines
-
             REAL_DOCUMENTS_DATABASE.filter(d => String(d.id || "").startsWith("doc_live_")).forEach(addUniqueDoc);
-
             REAL_DOCUMENTS_DATABASE.forEach(addUniqueDoc);
-
         }
-
         if (typeof DOCUMENTS_DATABASE !== "undefined") {
-
             DOCUMENTS_DATABASE.forEach(addUniqueDoc);
-
         }
 
         list = combined;
 
         if (state.selectedUniversity && state.selectedUniversity !== 'all') {
-
             const selectedUni = UNIVERSITIES.find(u => u.id === state.selectedUniversity);
-
             if (selectedUni && typeof getUniAllowedDisciplines === 'function') {
-
                 const allowed = getUniAllowedDisciplines(selectedUni.id, selectedUni.name);
-
                 list = list.filter(d => allowed.has(getDocDiscipline(d)));
-
             } else {
-
                 list = list.filter(d => d.university === state.selectedUniversity);
-
             }
-
         }
-
     }
 
     
+
+    // Faculty / Discipline filter (selectedFacultyCode from combobox)
+    if (typeof selectedFacultyCode !== "undefined" && selectedFacultyCode) {
+        list = list.filter(d => typeof getDocDiscipline === "function" ? getDocDiscipline(d) === selectedFacultyCode : true);
+    }
 
     // Category tab filter
-
     if (state.activeCategory && state.activeCategory !== "all") {
-
         list = list.filter(d => d.category === state.activeCategory);
-
     }
-
-    
 
     return list;
 
@@ -1433,17 +1464,29 @@ function renderDocuments(preserveScrollLimit = false) {
     }
 
     if (docs.length === 0) {
-        const fallbackBadge = UNIVERSITIES.find(u => u.id === state.selectedUniversity)?.code || "ĐẠI CƯƠNG TOÀN QUỐC";
+        const selectedUniObj = UNIVERSITIES.find(u => u.id === state.selectedUniversity);
+        const fallbackBadge = selectedUniObj?.code || "ĐẠI CƯƠNG TOÀN QUỐC";
+        const uniFilterNote = selectedUniObj
+            ? `Hệ thống đang lọc chặt theo nhóm ngành đào tạo của trường <strong>${selectedUniObj.code} — ${selectedUniObj.name}</strong> để tránh hiển thị nhầm môn trái ngành. Nếu bạn cần tra cứu mở rộng hoặc đặt soạn riêng, hãy bấm tìm tất cả trường hoặc nhắn Zalo!`
+            : `Đừng lo! Điệp Viên Tài Liệu có kho tài liệu riêng đầy đủ mọi môn theo trường ${fallbackBadge}. Bạn hãy nhắn Zalo để nhân viên gửi link Google Drive cho bạn ngay nhé!`;
+        const expandSearchBtn = selectedUniObj
+            ? `<button onclick="clearUniSelection(event)" class="inline-flex items-center gap-2 px-5 py-3 bg-amber-400 hover:bg-amber-300 text-slate-950 font-black rounded-xl shadow transition">
+                    <span>Mở rộng tìm trên Tất Cả Trường</span>
+               </button>`
+            : '';
         container.innerHTML = `
             <div class="col-span-full py-16 text-center bg-white dark:bg-[#0A143D] rounded-3xl border border-dashed border-slate-300 dark:border-white/10 p-8 shadow-sm">
                 <div class="w-16 h-16 mx-auto bg-blue-50 text-[#0D1677] rounded-full flex items-center justify-center text-3xl mb-4"><svg class="inline-block w-4 h-4 shrink-0 align-[-2px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></div>
-                <h3 class="text-xl font-bold text-slate-900 dark:text-white mb-2">Chưa tìm thấy đề cương "${state.searchQuery || 'này'}"</h3>
-                <p class="text-slate-500 dark:text-slate-400 text-xs sm:text-sm max-w-md mx-auto mb-6">
-                    Đừng lo! Điệp Viên Tài Liệu có kho tài liệu riêng đầy đủ mọi môn theo trường ${fallbackBadge}. Bạn hãy nhắn Zalo để nhân viên gửi link Google Drive cho bạn ngay nhé!
+                <h3 class="text-xl font-bold text-slate-900 dark:text-white mb-2">Chưa tìm thấy đề cương "${state.searchQuery || 'phù hợp ngành'}"${selectedUniObj ? ' tại ' + selectedUniObj.code : ''}</h3>
+                <p class="text-slate-500 dark:text-slate-400 text-xs sm:text-sm max-w-lg mx-auto mb-6">
+                    ${uniFilterNote}
                 </p>
-                <button onclick="openChatModal()" class="inline-flex items-center gap-2 px-6 py-3 bg-[#0D1677] hover:bg-[#1E40AF] text-white font-bold rounded-xl shadow-lg transition">
-                    <span><svg class="inline-block w-4 h-4 shrink-0 align-[-2px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg> Nhắn Zalo Đặt Lấy Đề Cương Ngay</span>
-                </button>
+                <div class="flex flex-wrap items-center justify-center gap-3">
+                    ${expandSearchBtn}
+                    <button onclick="openChatModal()" class="inline-flex items-center gap-2 px-6 py-3 bg-[#0D1677] hover:bg-[#1E40AF] text-white font-bold rounded-xl shadow-lg transition">
+                        <span><svg class="inline-block w-4 h-4 shrink-0 align-[-2px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg> Nhắn Zalo Đặt Lấy Đề Cương Ngay</span>
+                    </button>
+                </div>
             </div>
         `;
         return;
@@ -1793,6 +1836,7 @@ function buildDocVerifyUrl(orderCode, email) {
 }
 
 function startDocPaymentPolling(orderCode, email) {
+    window._dvtlActivePaymentWatch = { kind: "doc", orderCode, email };
     if (docPollingInterval) clearInterval(docPollingInterval);
     isDocVerifyInFlight = false;
     let elapsed = 0;
@@ -1896,7 +1940,7 @@ async function confirmDocManualPayment() {
 
     if (fbEl) {
         fbEl.classList.remove("hidden");
-        fbEl.textContent = " Đang kiểm tra giao dịch... Sau khi thanh toán, hệ thống sẽ gửi về mail đăng ký trong vòng 5 phút.";
+        fbEl.textContent = " Đang đối soát giao dịch ngân hàng Vietcombank & mở khóa Google Drive cho mã đơn #" + orderCode + "...";
     }
     if (!state.webhookUrl || !orderCode) return;
     try {
@@ -1906,11 +1950,11 @@ async function confirmDocManualPayment() {
         if (data && (data.verified === true || data.paid === true)) {
             onDocPaymentConfirmed(orderCode, email || data.email || "", data.driveUrl || "");
         } else if (fbEl) {
-            fbEl.textContent = " Sau khi thanh toán, hệ thống sẽ gửi về mail đăng ký trong vòng 5 phút.";
+            fbEl.textContent = " Hệ thống đang chờ xác nhận chuyển khoản từ ngân hàng Vietcombank cho mã #" + orderCode + " (" + email + " · " + rawPhone + "). Ngay khi tiền về sẽ tự động mở file Google Drive!";
         }
     } catch (e) {
         if (fbEl) {
-            fbEl.textContent = " Sau khi thanh toán, hệ thống sẽ gửi về mail đăng ký trong vòng 5 phút.";
+            fbEl.textContent = " Đang kết nối máy chủ đối soát ACB cho mã #" + orderCode + ". Vui lòng đợi vài giây...";
         }
     }
 }
@@ -4184,6 +4228,7 @@ function buildCourseVerifyUrl(orderCode, email) {
 }
 
 function startCoursePaymentPolling(orderCode, courseTitle, email) {
+    window._dvtlActivePaymentWatch = { kind: "course", orderCode, courseTitle, email };
     if (coursePollingInterval) clearInterval(coursePollingInterval);
     isCourseVerifyInFlight = false;
     let elapsed = 0;
@@ -4232,7 +4277,7 @@ function onCoursePaymentConfirmed(orderCode, courseTitle, email, serverDriveUrl 
     const cust = getSyncedCustomerLocal() || {};
     const name = document.getElementById("courseStudentName")?.value.trim() || cust.name || "Học Viên Điệp Viên";
     const rawPhone = (document.getElementById("courseStudentPhone")?.value.trim() || cust.phone || "").replace(/\[.*\]/g, "").trim();
-    const resolvedDriveUrl = serverDriveUrl || (course && course.driveUrl) || "https://drive.google.com/drive/folders/1_1RwRFjIYJO0BmmJEEqVV-4-GNOkLcNQ";
+    const resolvedDriveUrl = serverDriveUrl || (course && course.driveUrl) || "https://drive.google.com/drive/folders/1-mwxzx4IsXu2o7R-E5DNqNLABd-4Osdg";
 
     // Gửi 1 yêu cầu đồng bộ duy nhất tới Kho Phát File (cấp quyền song song cả folder chính + extraFolderIds, chống trùng mail 100%)
     // Quyền Google Drive & Email bàn giao đã được GAS chính chủ cấp tự động ngay khi khớp biến động ACB
@@ -4253,18 +4298,29 @@ function onCoursePaymentConfirmed(orderCode, courseTitle, email, serverDriveUrl 
 
     const topHdr = document.getElementById("courseCheckoutTopHeader");
     if (topHdr) topHdr.classList.add("hidden");
-    document.getElementById("courseCheckoutStep1").classList.add("hidden");
-    document.getElementById("courseCheckoutStep2").classList.add("hidden");
-    document.getElementById("courseCheckoutStep3").classList.remove("hidden");
-    document.getElementById("courseSuccessOrderId").textContent = orderCode;
-    document.getElementById("courseSuccessTitle").textContent = courseTitle;
-    document.getElementById("courseSuccessEmail").textContent = email;
+    document.getElementById("courseCheckoutStep1")?.classList.add("hidden");
+    document.getElementById("courseCheckoutStep2")?.classList.add("hidden");
+    document.getElementById("courseCheckoutStep3")?.classList.remove("hidden");
+    const ordEl = document.getElementById("courseSuccessOrderId");
+    const titEl = document.getElementById("courseSuccessTitle");
+    const emEl = document.getElementById("courseSuccessEmail");
+    if (ordEl) ordEl.textContent = orderCode;
+    if (titEl) titEl.textContent = courseTitle;
+    if (emEl) emEl.textContent = email;
     const appEmailEl = document.getElementById("courseSuccessAppEmail");
     if (appEmailEl) appEmailEl.textContent = email;
     const driveLinkEl = document.getElementById("courseSuccessDriveLink");
     if (driveLinkEl) {
         driveLinkEl.href = resolvedDriveUrl;
     }
+
+    showGlobalPaymentSuccessModal({
+        orderCode,
+        email,
+        itemTitle: courseTitle || (course && course.title) || "Khóa Học Google Drive",
+        serviceType: "KHÓA HỌC",
+        driveUrl: resolvedDriveUrl
+    });
 }
 
 function backToCourseStep1() {
@@ -4315,6 +4371,8 @@ function mergeLiveProductsArrayIntoCatalog(liveProducts) {
         const skuUpper = sku.toUpperCase();
         if (skuUpper.startsWith("COURSE-") || skuUpper.startsWith("SUBJ-") || skuUpper === "ALL-COURSES-399K" || /^DC_\d{4}$/.test(skuUpper)) return;
         if (/\.(txt|json)$/i.test(rawName) || rawName.includes("Danh Sách Đề Cương Kiểm Tra")) return;
+        const normRawCheck = removeVietnameseTones(`${rawName} ${sku}`);
+        if (normRawCheck.includes("quan ly hanh chinh nha nuoc") || normRawCheck.includes("htddhdvtl") || normRawCheck.includes("httdhdvtl")) return;
 
         const driveId = String(item.driveId || "").trim();
         const driveType = item.driveType === "folder" ? "folder" : "file";
@@ -4344,11 +4402,18 @@ function mergeLiveProductsArrayIntoCatalog(liveProducts) {
                 cleanBase = "Đề Cương " + cleanBase;
             }
             const catInfo = mapDisciplineToCategoryAndIcon(cleanBase);
+            const disc = typeof getDocDiscipline === "function" ? getDocDiscipline({ baseName: cleanBase, rawName: rawName }) : "DAI_CUONG";
+            const discUniDefault = {
+                DAI_CUONG: "neu", QUAN_TRI: "neu", TAI_CHINH: "neu",
+                CONG_NGHE: "bkhn", LUAT: "hlu", Y_DUOC: "hmu",
+                SU_PHAM: "hnue", NGOAI_NGU: "hanu", DU_LICH: "neu", XA_HOI: "ussh"
+            }[disc] || "neu";
             const newDoc = {
                 id: "doc_live_" + sku.toLowerCase().replace(/[^a-z0-9]/g, "_"),
                 code: sku,
                 rawName: rawName,
                 baseName: cleanBase,
+                discipline: disc,
                 category: catInfo.category,
                 icon: catInfo.icon,
                 gradient: "from-blue-900 via-indigo-950 to-[#0A143D]",
@@ -4365,7 +4430,7 @@ function mergeLiveProductsArrayIntoCatalog(liveProducts) {
                 isReal: true,
                 driveId: driveId,
                 driveType: driveType,
-                university: "neu"
+                university: discUniDefault
             };
             REAL_DOCUMENTS_DATABASE.unshift(newDoc);
             if (typeof DOCUMENTS_DATABASE !== "undefined") {
@@ -4583,7 +4648,7 @@ function applySyncedCustomerToForms() {
             if (el && val) el.value = val;
         });
     } else if (lbl) {
-        lbl.textContent = "Đăng nhập / Đăng ký";
+        lbl.textContent = window.innerWidth < 640 ? "Đăng nhập" : "Đăng nhập / Đăng ký";
     }
 }
 
@@ -4822,7 +4887,7 @@ async function verifyCourseBankPaymentNow() {
     };
     try { sendWebhookData(payload); } catch (e) {}
 
-    if (statusText) statusText.textContent = " Đang kiểm tra giao dịch... Sau khi thanh toán, hệ thống sẽ gửi về mail đăng ký trong vòng 5 phút.";
+    if (statusText) statusText.textContent = " Đang đối soát giao dịch ngân hàng Vietcombank & kích hoạt khóa học cho mã #" + orderCode + "...";
     if (!state.webhookUrl || !orderCode) return;
     try {
         const verifyUrl = buildCourseVerifyUrl(orderCode, email) + '&manual=1';
@@ -4831,11 +4896,11 @@ async function verifyCourseBankPaymentNow() {
         if (data && (data.verified === true || data.paid === true)) {
             onCoursePaymentConfirmed(orderCode, selectedCourseForCheckout.title, email || data.email || "", data.driveUrl || "");
         } else if (statusText) {
-            statusText.textContent = " Sau khi thanh toán, hệ thống sẽ gửi về mail đăng ký trong vòng 5 phút.";
+            statusText.textContent = " Hệ thống đang chờ xác nhận chuyển khoản ACB cho mã #" + orderCode + " (" + email + " · " + rawPhone + "). Ngay khi tiền về sẽ tự động mở khóa!";
         }
     } catch (e) {
         if (statusText) {
-            statusText.textContent = " Sau khi thanh toán, hệ thống sẽ gửi về mail đăng ký trong vòng 5 phút.";
+            statusText.textContent = " Đang kết nối máy chủ đối soát ngân hàng Vietcombank cho mã #" + orderCode + ". Vui lòng thử lại sau vài giây!";
         }
     }
 }
@@ -4924,7 +4989,7 @@ function onDocPaymentConfirmed(orderCode, email, driveUrl = "") {
     document.getElementById("docCheckoutStep1")?.classList.add("hidden");
     document.getElementById("docCheckoutStep2")?.classList.add("hidden");
     document.getElementById("docCheckoutStep3")?.classList.remove("hidden");
-    const ordEl = document.getElementById("docSuccessOrderId");
+    const ordEl = document.getElementById("docSuccessOrderCode") || document.getElementById("docSuccessOrderId");
     const emEl = document.getElementById("docSuccessEmail");
     if (ordEl) ordEl.textContent = orderCode;
     if (emEl) emEl.textContent = email;
@@ -4979,6 +5044,144 @@ function onDocPaymentConfirmed(orderCode, email, driveUrl = "") {
         driveBtn.href = fallbackUrl;
         driveBtn.classList.remove("hidden");
     }
+
+    showGlobalPaymentSuccessModal({
+        orderCode,
+        email,
+        itemTitle: doc.name || doc.baseName || "Đề Cương Ôn Thi",
+        serviceType: "ĐỀ CƯƠNG",
+        driveUrl: fallbackUrl
+    });
+}
+
+window._dvtlHandledPaymentSuccessKeys = window._dvtlHandledPaymentSuccessKeys || new Set();
+
+function buildCustomerWebmailUrl(email) {
+    const em = String(email || "").trim().toLowerCase();
+    if (!em || !em.includes("@")) {
+        return "https://mail.google.com/mail/u/0/#search/diepvientailieu";
+    }
+    const domain = em.split("@")[1] || "";
+    if (domain.includes("outlook.") || domain.includes("hotmail.") || domain.includes("live.")) {
+        return "https://outlook.live.com/mail/0/";
+    }
+    if (domain.includes("yahoo.")) {
+        return "https://mail.yahoo.com/";
+    }
+    if (domain.includes("icloud.")) {
+        return "https://www.icloud.com/mail/";
+    }
+    return `https://mail.google.com/mail/?authuser=${encodeURIComponent(em)}#search/diepvientailieu`;
+}
+
+function closeGlobalPaymentSuccessModal() {
+    const modal = document.getElementById("dvtlGlobalPaymentSuccessModal");
+    if (modal) modal.classList.add("hidden");
+}
+
+function showGlobalPaymentSuccessModal({ orderCode = "", email = "", itemTitle = "", serviceType = "DỊCH VỤ", driveUrl = "", extraNote = "", allowReopenKey = "" } = {}) {
+    const cleanOrder = String(orderCode || "").trim();
+    const dedupeKey = allowReopenKey || `${serviceType}::${cleanOrder}`;
+    if (cleanOrder && window._dvtlHandledPaymentSuccessKeys.has(dedupeKey)) {
+        return;
+    }
+    if (cleanOrder) {
+        window._dvtlHandledPaymentSuccessKeys.add(dedupeKey);
+    }
+
+    try {
+        if (typeof docPollingInterval !== "undefined" && docPollingInterval) { clearInterval(docPollingInterval); docPollingInterval = null; }
+        if (typeof coursePollingInterval !== "undefined" && coursePollingInterval) { clearInterval(coursePollingInterval); coursePollingInterval = null; }
+        if (typeof servicePollingInterval !== "undefined" && servicePollingInterval) { clearInterval(servicePollingInterval); servicePollingInterval = null; }
+        if (window._courseTimerInterval) { clearInterval(window._courseTimerInterval); window._courseTimerInterval = null; }
+    } catch (_) {}
+
+    try { if (typeof closeDocCheckoutModal === "function") closeDocCheckoutModal(); } catch (_) {}
+    try { if (typeof closeCourseCheckoutModal === "function") closeCourseCheckoutModal(); } catch (_) {}
+    try { if (typeof closeSuccessModal === "function") closeSuccessModal(); } catch (_) {}
+
+    try {
+        if (typeof switchView === "function") switchView("home");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+    } catch (_) {}
+
+    const safeEmail = String(email || getSyncedCustomerLocal()?.email || "").trim().toLowerCase();
+    const mailUrl = buildCustomerWebmailUrl(safeEmail);
+
+    let modal = document.getElementById("dvtlGlobalPaymentSuccessModal");
+    if (!modal) {
+        modal = document.createElement("div");
+        modal.id = "dvtlGlobalPaymentSuccessModal";
+        modal.className = "fixed inset-0 z-[220] hidden flex items-center justify-center p-4 bg-[#071033]/80 backdrop-blur-sm";
+        modal.innerHTML = `
+            <div class="bg-white dark:bg-[#0C163B] rounded-3xl max-w-md w-full p-6 sm:p-7 shadow-2xl border border-emerald-200 dark:border-emerald-700/50 text-center relative animate-fadeIn">
+                <div class="w-16 h-16 mx-auto mb-4 rounded-2xl bg-emerald-100 dark:bg-emerald-900/50 text-emerald-600 dark:text-emerald-300 flex items-center justify-center shadow-inner">
+                    <svg class="w-9 h-9" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                    </svg>
+                </div>
+                <span class="inline-block px-3 py-1 rounded-full bg-emerald-50 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300 text-[10px] font-black uppercase tracking-wider border border-emerald-200 dark:border-emerald-700/40">THANH TOÁN HOÀN TẤT</span>
+                <h2 class="text-xl sm:text-2xl font-black text-slate-900 dark:text-white mt-2.5">Giao Dịch Thành Công!</h2>
+                <p id="dvtlGlobalSuccessSubtitle" class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mt-1.5 leading-relaxed"></p>
+                <div id="dvtlGlobalSuccessMeta" class="mt-4 p-3.5 rounded-2xl bg-slate-50 dark:bg-[#060E2C] border border-slate-200 dark:border-white/10 text-left text-xs space-y-1.5"></div>
+                <div class="mt-4 p-3 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-700/50 text-[11.5px] text-amber-900 dark:text-amber-200 leading-relaxed text-left">
+                    Mời bạn kiểm tra hộp thư <strong><span id="dvtlGlobalSuccessEmailInline"></span></strong> để xem tài liệu / dịch vụ vừa được gửi về (kiểm tra thêm mục <strong>Quảng cáo / Thư rác</strong> nếu chưa thấy ở Hộp thư đến).
+                </div>
+                <div class="mt-5 space-y-2.5">
+                    <button type="button" id="dvtlGlobalStudyCourseBtn" onclick="openWebCourseStudyHubFromSuccess()" class="hidden w-full py-3 px-4 bg-[#FFA000] hover:bg-amber-400 text-slate-950 font-black text-xs sm:text-sm rounded-xl shadow-lg flex items-center justify-center gap-2 transition">
+                        <span>🎓 Vào Học Ngay Trên Điệp Viên Study</span>
+                    </button>
+                    <a id="dvtlGlobalDriveBtn" href="#" target="_blank" rel="noopener noreferrer" class="hidden w-full py-3.5 px-4 bg-[#059669] hover:bg-[#047857] text-white font-black text-xs sm:text-sm rounded-xl shadow-lg flex items-center justify-center gap-2 transition uppercase tracking-wider">
+                        <span>📂 MỞ ĐỀ CƯƠNG / TÀI LIỆU NGAY</span>
+                    </a>
+                    <a id="dvtlGlobalCheckMailBtn" href="#" target="_blank" rel="noopener noreferrer" class="w-full py-2.5 px-4 bg-[#0D1677] hover:bg-[#1E40AF] text-white font-bold text-xs rounded-xl shadow flex items-center justify-center gap-2 transition">
+                        <span>📩 Kiểm Tra Email Của Tôi</span>
+                    </a>
+                    <button type="button" onclick="closeGlobalPaymentSuccessModal()" class="w-full py-2.5 px-4 bg-slate-100 hover:bg-slate-200 dark:bg-white/10 dark:hover:bg-white/15 text-slate-700 dark:text-slate-200 font-bold text-xs rounded-xl transition">
+                        Về Màn Hình Chính
+                    </button>
+                </div>
+            </div>
+        `;
+        document.body.appendChild(modal);
+    }
+
+    const escapeTxt = (v) => String(v || "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[m]));
+    const subEl = document.getElementById("dvtlGlobalSuccessSubtitle");
+    const metaEl = document.getElementById("dvtlGlobalSuccessMeta");
+    const emInline = document.getElementById("dvtlGlobalSuccessEmailInline");
+    const mailBtn = document.getElementById("dvtlGlobalCheckMailBtn");
+    const drvBtn = document.getElementById("dvtlGlobalDriveBtn");
+    const studyBtn = document.getElementById("dvtlGlobalStudyCourseBtn");
+    if (studyBtn) {
+        if (String(serviceType || "").toUpperCase().indexOf("KHÓA") !== -1) {
+            studyBtn.classList.remove("hidden");
+        } else {
+            studyBtn.classList.add("hidden");
+        }
+    }
+
+    if (subEl) subEl.textContent = `Hệ thống đã xác nhận thanh toán và bàn giao tự động qua Email & Google Drive.`;
+    if (emInline) emInline.textContent = safeEmail || "Email của bạn";
+    if (metaEl) {
+        metaEl.innerHTML = `
+            <div><span class="text-slate-500 dark:text-slate-400">Mã đơn:</span> <strong class="font-mono text-[#0D1677] dark:text-amber-300">#${escapeTxt(cleanOrder)}</strong></div>
+            <div><span class="text-slate-500 dark:text-slate-400">Dịch vụ:</span> <strong class="text-slate-900 dark:text-white">${escapeTxt(itemTitle || serviceType)}</strong></div>
+            <div><span class="text-slate-500 dark:text-slate-400">Email nhận:</span> <strong class="text-emerald-700 dark:text-emerald-300">${escapeTxt(safeEmail || "Chưa cập nhật")}</strong></div>
+            ${extraNote ? `<div class="pt-1 border-t border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-200">${escapeTxt(extraNote)}</div>` : ""}
+        `;
+    }
+    if (mailBtn) mailBtn.href = mailUrl;
+    if (drvBtn) {
+        if (driveUrl) {
+            drvBtn.href = driveUrl;
+            drvBtn.classList.remove("hidden");
+        } else {
+            drvBtn.classList.add("hidden");
+        }
+    }
+
+    modal.classList.remove("hidden");
 }
 
 let servicePollingInterval = null;
@@ -5050,6 +5253,7 @@ function openSuccessModal(type, orderData) {
 }
 
 function startServicePaymentPolling(orderCode, email) {
+    window._dvtlActivePaymentWatch = { kind: "btl", orderCode, email };
     if (servicePollingInterval) clearInterval(servicePollingInterval);
     if (!orderCode) return;
     setTimeout(() => checkServicePaymentStatus(orderCode, email, false), 2000);
@@ -5064,7 +5268,7 @@ async function checkServicePaymentStatus(orderCode, email, isManual = false) {
     isServiceVerifyInFlight = true;
     const stEl = document.getElementById("serviceVerifyStatusText");
     if (isManual && stEl) {
-        stEl.textContent = " Đang kiểm tra giao dịch... Sau khi thanh toán, hệ thống sẽ gửi về mail đăng ký trong vòng 5 phút.";
+        stEl.textContent = " Đang kiểm tra biến động số dư ngân hàng Vietcombank cho mã #" + orderCode + "...";
     }
     try {
         const verifyUrl = `${state.webhookUrl}?action=verify&orderType=btl&orderId=${encodeURIComponent(orderCode)}&email=${encodeURIComponent(email || "")}${isManual ? "&manual=1" : ""}`;
@@ -5101,12 +5305,12 @@ async function checkServicePaymentStatus(orderCode, email, isManual = false) {
                 }
             } else {
                 if (title) title.textContent = " Đã Xác Nhận Đặt Cọc 10% BTL!";
-                if (desc) desc.textContent = "Hệ thống đã xác nhận đặt cọc 10% qua Vietcombank và gửi bản xem trước qua Email cho bạn.";
+                if (desc) desc.textContent = "Hệ thống đã nhận cọc 10% qua ACB, gửi bản xem trước qua Email và hẹn giờ tự động bàn giao bản Full đúng Deadline!";
                 if (qrBox) {
                     qrBox.innerHTML = `
                         <div class="p-3 bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-300 rounded-xl text-left space-y-2">
                             <div class="text-xs font-black text-emerald-800 dark:text-emerald-300"> ĐÃ XÁC NHẬN CỌC #${orderCode}</div>
-                            <div class="text-[11px] text-slate-700 dark:text-slate-200"> Hạn nộp bài: <strong>${deadlineStr}</strong></div>
+                            <div class="text-[11px] text-slate-700 dark:text-slate-200"> Hạn tự động bàn giao BTL hoàn chỉnh: <strong>${deadlineStr}</strong></div>
                             <a href="${previewUrl}" target="_blank" rel="noopener noreferrer" class="block w-full py-2.5 px-3 bg-[#0D1677] hover:bg-[#1E40AF] text-white font-black text-xs rounded-xl text-center shadow">
                                  MỞ BẢN XEM TRƯỚC / ĐỀ CƯƠNG BTL (GOOGLE DRIVE)
                             </a>
@@ -5133,12 +5337,29 @@ async function checkServicePaymentStatus(orderCode, email, isManual = false) {
                 ]
             };
             localStorage.setItem("dvtl_synced_customer", JSON.stringify(updatedCust));
+
+            if (servicePollingInterval) {
+                clearInterval(servicePollingInterval);
+                servicePollingInterval = null;
+            }
+            const resolvedServiceEmail = (email || data.email || updatedCust.email || "").trim().toLowerCase();
+            showGlobalPaymentSuccessModal({
+                orderCode,
+                email: resolvedServiceEmail,
+                itemTitle: data.topic || currentServiceOrderData?.assignment?.topic || "Dịch Vụ Bài Tập Lớn / Tiểu Luận",
+                serviceType: data.btlDelivered ? "BTL_FULL" : "BTL_COC",
+                driveUrl: data.btlDelivered ? fullUrl : (fullUrl || previewUrl),
+                extraNote: data.btlDelivered
+                    ? `Đã bàn giao bản hoàn chỉnh đúng hạn (${deadlineStr}).`
+                    : `Đã xác nhận cọc 10% & gửi bản xem trước. Bản hoàn chỉnh sẽ tự động bàn giao vào: ${deadlineStr}.`,
+                allowReopenKey: `BTL::${orderCode}::${data.btlDelivered ? "FULL" : "COC"}`
+            });
         } else if (isManual && stEl) {
-            stEl.textContent = " Sau khi thanh toán, hệ thống sẽ gửi về mail đăng ký trong vòng 5 phút.";
+            stEl.textContent = " Chưa nhận được Email biến động số dư từ ngân hàng Vietcombank cho mã #" + orderCode + ". Hệ thống sẽ tự động cập nhật ngay khi tiền về!";
         }
     } catch (e) {
         if (isManual && stEl) {
-            stEl.textContent = " Sau khi thanh toán, hệ thống sẽ gửi về mail đăng ký trong vòng 5 phút.";
+            stEl.textContent = " Đang kết nối máy chủ đối soát ACB. Hệ thống vẫn đang quét tự động mỗi 5 giây...";
         }
     } finally {
         isServiceVerifyInFlight = false;
@@ -5446,7 +5667,7 @@ function dvtlRefreshHeaderGoogleBtn(cust) {
         }
         if (logoutBtn) logoutBtn.classList.remove("hidden");
     } else {
-        if (lbl) lbl.textContent = "Đăng nhập / Đăng ký";
+        if (lbl) lbl.textContent = window.innerWidth < 640 ? "Đăng nhập" : "Đăng nhập / Đăng ký";
         if (iconWrap) {
             iconWrap.innerHTML = `<span class="w-5 h-5 rounded-full bg-white flex items-center justify-center shadow-sm">${DVTL_GOOGLE_G_ICON_HTML.replace('w-4 h-4', 'w-3.5 h-3.5')}</span>`;
         }
@@ -5709,16 +5930,17 @@ window.closeWebCourseStudyHubModal = function() {
 };
 
 window.openWebCourseStudyHubFromSuccess = function() {
-    const cid = selectedCourseForCheckout ? selectedCourseForCheckout.id : "C199-HSA";
-    closeCourseCheckoutModal();
-    openWebCourseStudyHubModal(cid);
+    const cid = selectedCourseForCheckout ? selectedCourseForCheckout.id : "COURSE-DGNL-HSA";
+    try { if (typeof closeGlobalPaymentSuccessModal === "function") closeGlobalPaymentSuccessModal(); } catch (_) {}
+    try { closeCourseCheckoutModal(); } catch (_) {}
+    openStudyWebExperience("watch", cid);
 };
 
-// Override handleWebCourseCardClick so unlocked courses open the structured Study Hub modal!
+// Override handleWebCourseCardClick so unlocked courses jump straight into Điệp Viên Study player!
 handleWebCourseCardClick = function(courseId) {
     const cust = getSyncedCustomerLocal() || {};
     if (isWebAdminEmail(cust.email) || isWebCourseUnlocked(courseId)) {
-        openWebCourseStudyHubModal(courseId);
+        openStudyWebExperience("watch", courseId);
         return;
     }
     openCourseCheckoutModal(courseId);
@@ -5750,72 +5972,60 @@ dvtlRefreshHeaderGoogleBtn = function(cust) {
     window.syncDocCheckoutGoogleUi = function() {
         const cust = (typeof getSyncedCustomerLocal === "function" ? getSyncedCustomerLocal() : null) || {};
         const loggedIn = isCustomerGoogleLoggedIn(cust);
-        const rawSavedEmail = String(cust.email || localStorage.getItem("dvs_cust_email") || localStorage.getItem("dvtl_guest_checkout_email") || "").trim().toLowerCase();
-        const savedEmail = rawSavedEmail.includes("@") ? rawSavedEmail : "";
-        const savedName = String(cust.name || "").trim();
+        const savedEmail = loggedIn ? String(cust.email || "").trim().toLowerCase() : "";
+        const savedName = loggedIn ? String(cust.name || "").trim() : "";
         const savedPhone = String(cust.phone || localStorage.getItem("dvs_cust_phone") || "").replace(/\[.*\]/g, "").trim();
-        const hasValidPhone = /^0\d{9,10}$/.test(savedPhone.replace(/\D+/g, ""));
 
         const bannerEl = document.getElementById("docGoogleLoggedBanner");
         const emailWrapEl = document.getElementById("docEmailInputWrap");
         const savedTxtEl = document.getElementById("docSavedAccountText");
         const emailInputEl = document.getElementById("checkoutEmailInput");
         const phoneInputEl = document.getElementById("checkoutPhoneInput");
-        const phoneWrapEl = phoneInputEl ? phoneInputEl.parentElement : null;
 
-        if (emailInputEl && savedEmail && !emailInputEl.value) emailInputEl.value = savedEmail;
         if (phoneInputEl && savedPhone && !phoneInputEl.value) phoneInputEl.value = savedPhone;
 
-        if ((loggedIn || savedEmail) && savedEmail) {
+        if (loggedIn && savedEmail) {
             if (bannerEl) bannerEl.classList.remove("hidden");
             if (emailWrapEl) emailWrapEl.classList.add("hidden");
-            if (phoneWrapEl) phoneWrapEl.classList.toggle("hidden", hasValidPhone);
-            if (savedTxtEl) {
-                const labelBase = savedName ? `${savedName} (${savedEmail})` : savedEmail;
-                savedTxtEl.textContent = hasValidPhone ? `${labelBase} · ${savedPhone}` : labelBase;
-            }
+            if (savedTxtEl) savedTxtEl.textContent = savedName ? `${savedName} (${savedEmail})` : savedEmail;
             if (emailInputEl) emailInputEl.value = savedEmail;
         } else {
             if (bannerEl) bannerEl.classList.add("hidden");
             if (emailWrapEl) emailWrapEl.classList.remove("hidden");
-            if (phoneWrapEl) phoneWrapEl.classList.remove("hidden");
+            if (emailInputEl && emailInputEl.value === String(cust.email || "").trim().toLowerCase() && !loggedIn) {
+                emailInputEl.value = "";
+            }
         }
     };
 
     window.syncCourseCheckoutGoogleUi = function() {
         const cust = (typeof getSyncedCustomerLocal === "function" ? getSyncedCustomerLocal() : null) || {};
         const loggedIn = isCustomerGoogleLoggedIn(cust);
-        const rawSavedEmail = String(cust.email || localStorage.getItem("dvs_cust_email") || localStorage.getItem("dvtl_guest_checkout_email") || "").trim().toLowerCase();
-        const savedEmail = rawSavedEmail.includes("@") ? rawSavedEmail : "";
-        const savedName = String(cust.name || "").trim();
+        const savedEmail = loggedIn ? String(cust.email || "").trim().toLowerCase() : "";
+        const savedName = loggedIn ? String(cust.name || "").trim() : "";
         const savedPhone = String(cust.phone || localStorage.getItem("dvs_cust_phone") || "").replace(/\[.*\]/g, "").trim();
-        const hasValidPhone = /^0\d{9,10}$/.test(savedPhone.replace(/\D+/g, ""));
 
         const bannerEl = document.getElementById("courseSavedAccountBanner");
         const emailWrapEl = document.getElementById("courseEmailInputWrap");
         const savedTxtEl = document.getElementById("courseSavedAccountText");
         const emailInputEl = document.getElementById("courseStudentEmail");
         const phoneInputEl = document.getElementById("courseStudentPhone");
-        const phoneWrapEl = phoneInputEl ? phoneInputEl.parentElement : null;
         const nameInputEl = document.getElementById("courseStudentName");
 
         if (nameInputEl && savedName) nameInputEl.value = savedName;
-        if (emailInputEl && savedEmail && !emailInputEl.value) emailInputEl.value = savedEmail;
         if (phoneInputEl && savedPhone && !phoneInputEl.value) phoneInputEl.value = savedPhone;
 
-        if ((loggedIn || savedEmail) && savedEmail) {
+        if (loggedIn && savedEmail) {
             if (bannerEl) bannerEl.classList.remove("hidden");
             if (emailWrapEl) emailWrapEl.classList.add("hidden");
-            if (phoneWrapEl) phoneWrapEl.classList.toggle("hidden", hasValidPhone);
-            if (savedTxtEl) {
-                const labelBase = savedName ? `${savedName} (${savedEmail})` : savedEmail;
-                savedTxtEl.textContent = hasValidPhone ? `${labelBase} · ${savedPhone}` : labelBase;
-            }
+            if (savedTxtEl) savedTxtEl.textContent = savedName ? `${savedName} (${savedEmail})` : savedEmail;
             if (emailInputEl) emailInputEl.value = savedEmail;
         } else {
             if (bannerEl) bannerEl.classList.add("hidden");
             if (emailWrapEl) emailWrapEl.classList.remove("hidden");
-            if (phoneWrapEl) phoneWrapEl.classList.remove("hidden");
+            if (emailInputEl && emailInputEl.value === String(cust.email || "").trim().toLowerCase() && !loggedIn) {
+                emailInputEl.value = "";
+            }
         }
     };
 
@@ -6019,7 +6229,8 @@ const WEB_FACULTIES_CATALOG = [
   { id: "NGOAI_NGU", badge: "NGOẠI NGỮ", name: "Khoa / Khối Ngoại Ngữ & Ngôn Ngữ Học", iconKey: "anh" },
   { id: "DU_LICH", badge: "DU LỊCH", name: "Khoa / Khối Du Lịch & Khách Sạn", iconKey: "dia" },
   { id: "SU_PHAM", badge: "SƯ PHẠM", name: "Khoa / Khối Sư Phạm & Giáo Dục", iconKey: "su" },
-  { id: "XA_HOI", badge: "TÂM LÝ", name: "Khoa / Khối Tâm Lý & Xã Hội", iconKey: "sinh" }
+  { id: "XA_HOI", badge: "TÂM LÝ", name: "Khoa / Khối Tâm Lý & Xã Hội", iconKey: "sinh" },
+  { id: "Y_DUOC", badge: "Y DƯỢC", name: "Khoa / Khối Y Khoa - Dược - Sức Khỏe", iconKey: "hoa" }
 ];
 
 let selectedFacultyCode = "";
@@ -6123,3 +6334,152 @@ function clearFacultySelection(e) {
   if (e) e.stopPropagation();
   selectFaculty("");
 }
+
+/* ==========================================================================
+   WEB APP EXPERIENCE EMBED CONTROLLER (ĐIỆP VIÊN STUDY ON WEB)
+   ========================================================================== */
+let _dvsCurrentEmbedPage = "home";
+
+function buildStudyWebEmbedUrl(page = "home", embedded = true, courseId = "") {
+  const cust = typeof getSyncedCustomerLocal === "function" ? getSyncedCustomerLocal() : null;
+  const qs = new URLSearchParams();
+  if (embedded) qs.set("embed", "1");
+  if (page) qs.set("page", page);
+  if (courseId) qs.set("course", courseId);
+  if (cust && cust.name) qs.set("u", cust.name);
+  if (cust && cust.email) qs.set("e", cust.email);
+  return `./study/?${qs.toString()}`;
+}
+
+function ensureStudyWebIframeLoaded(page) {
+  const iframe = document.getElementById("dvsStudyWebIframe");
+  if (!iframe) return;
+  const targetPage = page || _dvsCurrentEmbedPage || "home";
+  const currentSrc = iframe.getAttribute("src") || "";
+  if (!currentSrc || currentSrc === "about:blank") {
+    iframe.src = buildStudyWebEmbedUrl(targetPage, true);
+  }
+  const fullTabLink = document.getElementById("dvsStudyFullTabBtn");
+  if (fullTabLink) {
+    fullTabLink.href = buildStudyWebEmbedUrl(targetPage, false);
+  }
+}
+
+function switchStudyEmbedPage(page = "home") {
+  _dvsCurrentEmbedPage = page;
+  document.querySelectorAll(".dvs-embed-pill").forEach(btn => {
+    const active = btn.dataset.studyPage === page;
+    btn.classList.toggle("bg-[#FFA000]", active);
+    btn.classList.toggle("text-slate-950", active);
+    btn.classList.toggle("border-amber-400", active);
+    btn.classList.toggle("shadow-md", active);
+    btn.classList.toggle("bg-white/10", !active);
+    btn.classList.toggle("text-slate-200", !active);
+    btn.classList.toggle("border-white/15", !active);
+  });
+
+  const fullTabLink = document.getElementById("dvsStudyFullTabBtn");
+  if (fullTabLink) fullTabLink.href = buildStudyWebEmbedUrl(page, false);
+
+  const iframe = document.getElementById("dvsStudyWebIframe");
+  if (!iframe) return;
+  const src = iframe.getAttribute("src") || "";
+  if (!src || src === "about:blank") {
+    iframe.src = buildStudyWebEmbedUrl(page, true);
+    return;
+  }
+  try {
+    if (iframe.contentWindow && typeof iframe.contentWindow.__dvsSetPage === "function") {
+      iframe.contentWindow.__dvsSetPage(page);
+    } else if (iframe.contentWindow) {
+      iframe.contentWindow.postMessage({ type: "dvs-set-page", page }, "*");
+    } else {
+      iframe.src = buildStudyWebEmbedUrl(page, true);
+    }
+  } catch (_) {
+    iframe.src = buildStudyWebEmbedUrl(page, true);
+  }
+}
+
+function openStudyWebExperience(page = "home", courseId = "") {
+  _dvsCurrentEmbedPage = page || "home";
+  try {
+    const cust = typeof getSyncedCustomerLocal === "function" ? getSyncedCustomerLocal() : null;
+    if (cust && cust.email) {
+      localStorage.setItem("dvs_cust_email", cust.email);
+      if (cust.name) localStorage.setItem("dvs_cust_name", cust.name);
+      if (cust.phone) localStorage.setItem("dvs_cust_phone", cust.phone);
+      if (Array.isArray(cust.unlockedCourses) && cust.unlockedCourses.length) {
+        localStorage.setItem("dvs_unlocked_courses", JSON.stringify(cust.unlockedCourses));
+      }
+      const prevG = JSON.parse(localStorage.getItem("dvs_google_user") || "null") || {};
+      localStorage.setItem("dvs_google_user", JSON.stringify({
+        ...prevG,
+        email: cust.email,
+        name: cust.name || prevG.name || cust.email.split("@")[0],
+        unlockedCourses: Array.isArray(cust.unlockedCourses) ? cust.unlockedCourses : (prevG.unlockedCourses || [])
+      }));
+    }
+  } catch (_) {}
+  window.location.href = buildStudyWebEmbedUrl(_dvsCurrentEmbedPage, false, courseId);
+}
+
+function toggleStudyEmbedFullscreen() {
+  const wrap = document.getElementById("dvsStudyEmbedFrameWrap");
+  if (!wrap) return;
+  if (!document.fullscreenElement) {
+    wrap.requestFullscreen?.().catch(() => {});
+  } else {
+    document.exitFullscreen?.().catch(() => {});
+  }
+}
+
+// Instant mobile payment re-check when user switches back from Banking App (MB/VCB/ACB/Techcombank -> Safari/Chrome)
+(function initMobileResumeAndDeepLinks() {
+  let _lastResumeCheckTs = 0;
+  const triggerResumeVerify = () => {
+    const now = Date.now();
+    if (now - _lastResumeCheckTs < 1200) return;
+    _lastResumeCheckTs = now;
+    const w = window._dvtlActivePaymentWatch;
+    if (!w || !w.orderCode) return;
+    if (w.kind === "doc" && docPollingInterval) {
+      checkDocPaymentStatus(w.orderCode, w.email || "", true);
+    } else if (w.kind === "course" && coursePollingInterval) {
+      checkCoursePaymentStatus(w.orderCode, w.courseTitle || "", w.email || "", true);
+    } else if (w.kind === "btl" && servicePollingInterval) {
+      checkServicePaymentStatus(w.orderCode, w.email || "", true);
+    }
+  };
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") triggerResumeVerify();
+  });
+  window.addEventListener("focus", triggerResumeVerify);
+  window.addEventListener("pageshow", triggerResumeVerify);
+
+  // URL Deep-link support (?q=...&uni=...) for instant subject filtering on mobile/web
+  const applyUrlQueryFilters = () => {
+    try {
+      const sp = new URLSearchParams(window.location.search);
+      const qParam = (sp.get("q") || sp.get("mon") || "").trim();
+      const uniParam = (sp.get("uni") || sp.get("truong") || "").trim();
+      if (!qParam && !uniParam) return;
+      if (typeof switchView === "function") switchView("docs");
+      const searchEl = document.getElementById("docSearchInput");
+      if (qParam && searchEl) {
+        searchEl.value = qParam;
+        searchEl.dispatchEvent(new Event("input", { bubbles: true }));
+      }
+      if (uniParam && typeof selectUniversityByCodeOrName === "function") {
+        selectUniversityByCodeOrName(uniParam);
+      } else if (typeof renderDocs === "function") {
+        renderDocs();
+      }
+    } catch (_) {}
+  };
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", () => setTimeout(applyUrlQueryFilters, 250));
+  } else {
+    setTimeout(applyUrlQueryFilters, 250);
+  }
+})();

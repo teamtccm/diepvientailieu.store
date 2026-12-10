@@ -625,11 +625,12 @@ window.folderUrlWithAuth = function (rawUrl, emailStr) {
         return data;
     }
       if (cmd === "dvtl_list_drive_folder") {
-        const targetUrl = `${WEBHOOK_URL}?action=listCourseDrive&folderId=${encodeURIComponent(args.folderId || "")}&courseId=${encodeURIComponent(args.courseId || "")}`;
+        const ff = args.findFirst ? "&findFirst=1" : "";
+        const targetUrl = `${WEBHOOK_URL}?action=listCourseDrive&folderId=${encodeURIComponent(args.folderId || "")}&courseId=${encodeURIComponent(args.courseId || "")}${ff}`;
         let lastErr = null;
         for (let attempt = 0; attempt < 2; attempt++) {
           const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
-          const timer = ctrl ? setTimeout(() => ctrl.abort(), 11000) : null;
+          const timer = ctrl ? setTimeout(() => ctrl.abort(), 16000) : null;
           try {
             const res = await fetch(targetUrl, ctrl ? { signal: ctrl.signal } : undefined);
             if (timer) clearTimeout(timer);

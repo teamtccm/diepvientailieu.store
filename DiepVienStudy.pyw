@@ -4568,11 +4568,11 @@ NỘI DUNG BÀI GIẢNG & NOTE:
     DVTL_TELEGRAM_BOT_TOKEN = "8783402263:AAHBLBGamMK4IRaYpW3tRrc719T4FREMRYg"
     DVTL_TELEGRAM_GROUP_ID = "-5515040883"
     DVTL_DEFAULT_BANK = {
-        "bankName": "VCB",
-        "bankCode": "VCB",
+        "bankName": "ACB",
+        "bankCode": "ACB",
         "accountName": "TRINH DUC THINH",
-        "accountNumber": "1074592167",
-        "provider": "Ngân hàng Vietcombank - Chuyển khoản 24/7",
+        "accountNumber": "27820961",
+        "provider": "Ngân hàng ACB - Chuyển khoản 24/7",
     }
     DVTL_DRIVE_COURSES_ROOT = "1xEi1TWFZKLTBBp4tJVXoOv9XB9qNUo_a"
     DVTL_DRIVE_COURSES_199K_ROOT = "1ZlYt4iot-K6d0fZTb7hGwwnRgUV6Pdwh"
@@ -5487,7 +5487,7 @@ NỘI DUNG BÀI GIẢNG & NOTE:
                             fresh = {
                                 "bankName": str(d.get("bankName") or "ACB"),
                                 "bankCode": str(d.get("bankCode") or "ACB"),
-                                "accountNumber": str(d.get("accountNumber") or "1074592167"),
+                                "accountNumber": str(d.get("accountNumber") or "27820961"),
                                 "accountName": str(d.get("accountName") or "TRINH DUC THINH"),
                                 "provider": f"Ngân hàng {d.get('bankName') or 'ACB'} - Chuyển khoản 24/7",
                                 "_ts": time.time(),
@@ -5770,7 +5770,7 @@ NỘI DUNG BÀI GIẢNG & NOTE:
                     "verified": False,
                     "paid": False,
                     "status": status_str,
-                    "message": "Hệ thống chưa nhận được Email biến động số dư ngân hàng Vietcombank cho mã đơn này. Vui lòng quét mã QR chuyển khoản đúng nội dung!"
+                    "message": "Hệ thống chưa nhận được Email biến động số dư ngân hàng ACB cho mã đơn này. Vui lòng quét mã QR chuyển khoản đúng nội dung!"
                 }
         except Exception:
             pass

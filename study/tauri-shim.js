@@ -567,7 +567,7 @@ window.folderUrlWithAuth = function (rawUrl, emailStr) {
         catch { return { deviceId: getDeviceId(), unlockedCourses: [] }; }
     }
       if (cmd === "dvtl_get_payment_account") {
-        return { bankId: "VCB", bankName: "Vietcombank", accountNo: "1074592167", accountName: "TRINH DUC THINH" };
+        return { bankId: "ACB", bankName: "ACB", accountNo: "27820961", accountName: "TRINH DUC THINH" };
     }
       if (cmd === "dvtl_verify_account_device" || cmd === "dvtl_save_customer_profile") {
         const em = String(args.email || "").trim().toLowerCase();

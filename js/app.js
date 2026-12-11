@@ -1596,10 +1596,10 @@ function flushDocOrderToBackendNow_() {
         sku: state.selectedDoc.code || "",
         itemName: state.selectedDoc.name || "",
         price: state.selectedDoc.price || 50000,
-        bank: currentActiveAccount ? currentActiveAccount.bankName : "VCB",
+        bank: currentActiveAccount ? currentActiveAccount.bankName : "ACB",
         orderType: "Mua File",
         school: state.selectedDoc.school || "Toàn quốc",
-        stkNhan: currentActiveAccount ? currentActiveAccount.accountNumber : "1074592167",
+        stkNhan: currentActiveAccount ? currentActiveAccount.accountNumber : "27820961",
         driveId: state.selectedDoc.driveId || ""
     };
     saveOrderToLocal(payload);
@@ -1716,10 +1716,10 @@ function openDocCheckoutModal(docId, customTitle = null) {
             sku: doc.code || "",
             itemName: docDisplayName,
             price: doc.price || 50000,
-            bank: currentActiveAccount ? currentActiveAccount.bankName : "VCB",
+            bank: currentActiveAccount ? currentActiveAccount.bankName : "ACB",
             orderType: "Mua File",
             school: uniInfo.code,
-            stkNhan: currentActiveAccount ? currentActiveAccount.accountNumber : "1074592167",
+            stkNhan: currentActiveAccount ? currentActiveAccount.accountNumber : "27820961",
             driveId: doc.driveId || ""
         };
         saveOrderToLocal(payload);
@@ -1741,7 +1741,7 @@ let currentActiveAccount = null;
 function getInstantCachedBankAccount() {
     if (currentActiveAccount && currentActiveAccount.accountNumber) return currentActiveAccount;
     try {
-        const raw = localStorage.getItem("dvtl_active_bank_cache_v9");
+        const raw = localStorage.getItem("dvtl_active_bank_cache_acb_v10");
         if (raw) {
             const parsed = JSON.parse(raw);
             if (parsed && parsed.accountNumber && parsed.bankCode) {
@@ -1751,9 +1751,9 @@ function getInstantCachedBankAccount() {
         }
     } catch (_) {}
     currentActiveAccount = {
-        bankName: (typeof PAYMENT_INFO !== "undefined" && PAYMENT_INFO.bankName) ? PAYMENT_INFO.bankName : "Vietcombank",
-        bankCode: (typeof PAYMENT_INFO !== "undefined" && PAYMENT_INFO.bankCode) ? PAYMENT_INFO.bankCode : "VCB",
-        accountNumber: (typeof PAYMENT_INFO !== "undefined" && PAYMENT_INFO.accountNumber) ? PAYMENT_INFO.accountNumber : "1074592167",
+        bankName: (typeof PAYMENT_INFO !== "undefined" && PAYMENT_INFO.bankName) ? PAYMENT_INFO.bankName : "ACB",
+        bankCode: (typeof PAYMENT_INFO !== "undefined" && PAYMENT_INFO.bankCode) ? PAYMENT_INFO.bankCode : "ACB",
+        accountNumber: (typeof PAYMENT_INFO !== "undefined" && PAYMENT_INFO.accountNumber) ? PAYMENT_INFO.accountNumber : "27820961",
         accountName: (typeof PAYMENT_INFO !== "undefined" && PAYMENT_INFO.accountName) ? PAYMENT_INFO.accountName : "TRINH DUC THINH",
         cachedAt: 0
     };
@@ -1789,15 +1789,15 @@ async function layTaiKhoanVaHienQR(amount, orderMemo) {
         const acc = await res.json();
         if (acc && acc.accountNumber && !acc.error) {
             const freshAcc = {
-                bankName: acc.bankName || "VCB",
-                bankCode: acc.bankCode || "VCB",
-                accountNumber: acc.accountNumber || "1074592167",
+                bankName: acc.bankName || "ACB",
+                bankCode: acc.bankCode || "ACB",
+                accountNumber: acc.accountNumber || "27820961",
                 accountName: acc.accountName || "TRINH DUC THINH",
                 cachedAt: Date.now()
             };
             const stkChanged = (freshAcc.accountNumber !== instantAcc.accountNumber || freshAcc.bankCode !== instantAcc.bankCode);
             currentActiveAccount = freshAcc;
-            try { localStorage.setItem("dvtl_active_bank_cache_v9", JSON.stringify(freshAcc)); } catch (_) {}
+            try { localStorage.setItem("dvtl_active_bank_cache_acb_v10", JSON.stringify(freshAcc)); } catch (_) {}
             if (stkChanged) {
                 applyBankInfoToDocQrDom(freshAcc, amount, encodedMemo);
             }
@@ -1853,10 +1853,10 @@ function goToDocPaymentStep(e) {
         sku: state.selectedDoc?.code || "",
         itemName: state.selectedDoc?.name || "",
         price: state.selectedDoc?.price || 0,
-        bank: currentActiveAccount ? currentActiveAccount.bankName : "VCB",
+        bank: currentActiveAccount ? currentActiveAccount.bankName : "ACB",
         orderType: "Mua File",
         school: state.selectedDoc?.school || (state.selectedUniversity ? (UNIVERSITIES.find(u => u.id === state.selectedUniversity)?.code) : "Toàn quốc"),
-        stkNhan: currentActiveAccount ? currentActiveAccount.accountNumber : "1074592167",
+        stkNhan: currentActiveAccount ? currentActiveAccount.accountNumber : "27820961",
         driveId: state.selectedDoc?.driveId || "",
         deviceId: getWebDeviceId()
     };
@@ -1997,10 +1997,10 @@ async function confirmDocManualPayment() {
         sku: state.selectedDoc?.code || "",
         itemName: state.selectedDoc?.name || "",
         price: state.selectedDoc?.price || 50000,
-        bank: currentActiveAccount ? currentActiveAccount.bankName : "VCB",
+        bank: currentActiveAccount ? currentActiveAccount.bankName : "ACB",
         orderType: "Mua File",
         school: state.selectedDoc?.school || "Toàn quốc",
-        stkNhan: currentActiveAccount ? currentActiveAccount.accountNumber : "1074592167",
+        stkNhan: currentActiveAccount ? currentActiveAccount.accountNumber : "27820961",
         driveId: state.selectedDoc?.driveId || "",
         deviceId: getWebDeviceId()
     };
@@ -4246,8 +4246,8 @@ function flushCourseOrderToBackendNow_() {
         phone: phoneVal,
         email: effectiveEmail,
         deviceId: getWebDeviceId(),
-        bank: "VCB",
-        stkNhan: "1074592167",
+        bank: "ACB",
+        stkNhan: "27820961",
         timestamp: new Date().toISOString()
     };
     try { sendWebhookData(payload); } catch (_) {}
@@ -4355,7 +4355,7 @@ function goToCoursePaymentStep(isAutoFromSavedProfile = false) {
     if (amtEl) amtEl.textContent = `${course.price.toLocaleString("vi-VN")} VNĐ`;
     const qrImg = document.getElementById("courseQrImage");
     if (qrImg) {
-        qrImg.src = `https://img.vietqr.io/image/VCB-1074592167-compact2.png?amount=${course.price}&addInfo=${encodeURIComponent(transferMemo)}&accountName=TRINH%20DUC%20THINH`;
+        qrImg.src = `https://img.vietqr.io/image/ACB-27820961-compact2.png?amount=${course.price}&addInfo=${encodeURIComponent(transferMemo)}&accountName=TRINH%20DUC%20THINH`;
     }
 
     const initDigitsPhone = rawPhone.replace(/\D+/g, "");
@@ -4377,8 +4377,8 @@ function goToCoursePaymentStep(isAutoFromSavedProfile = false) {
             phone: rawPhone,
             email: email,
             deviceId: getWebDeviceId(),
-            bank: "VCB",
-            stkNhan: "1074592167",
+            bank: "ACB",
+            stkNhan: "27820961",
             timestamp: new Date().toISOString()
         };
         try { sendWebhookData(payload); } catch (e) {}
@@ -4895,7 +4895,7 @@ function renderSyncedCustomerEntitlements(cust) {
     btls.forEach(b => {
         const remAmt = Number(b.remainAmt || 0);
         const remCode = b.remainCode || (String(b.orderCode || "").startsWith("COC") ? ("TT" + String(b.orderCode).slice(3)) : ("TT" + b.orderCode));
-        const remQr = b.remainQrUrl || (remAmt > 0 ? `https://img.vietqr.io/image/VCB-1074592167-compact2.png?amount=${remAmt}&addInfo=${encodeURIComponent(remCode)}&accountName=TRINH%20DUC%20THINH` : "");
+        const remQr = b.remainQrUrl || (remAmt > 0 ? `https://img.vietqr.io/image/ACB-27820961-compact2.png?amount=${remAmt}&addInfo=${encodeURIComponent(remCode)}&accountName=TRINH%20DUC%20THINH` : "");
         const stUp = String(b.status || "").toUpperCase();
         const canPayRemain = remAmt > 0 && (stUp === "ĐÃ CỌC" || stUp === "ĐANG LÀM");
         html += `<div class="p-3 bg-amber-50 border border-amber-200 rounded-xl flex flex-col gap-2">
@@ -5078,8 +5078,8 @@ async function verifyCourseBankPaymentNow() {
         phone: rawPhone,
         email: email,
         deviceId: getWebDeviceId(),
-        bank: "VCB",
-        stkNhan: "1074592167",
+        bank: "ACB",
+        stkNhan: "27820961",
         timestamp: new Date().toISOString()
     };
     try { sendWebhookData(payload); } catch (e) {}
@@ -5434,9 +5434,9 @@ function openSuccessModal(type, orderData) {
         const custName = orderData?.customer?.name || getSyncedCustomerLocal()?.name || "";
         const cleanName = removeVietnameseTones(custName).replace(/[^a-zA-Z0-9 ]/g, " ").toUpperCase().trim().slice(0, 18);
         const memo = orderData?.transferMemo || `${cleanOrderId || "COCBTL"} ${cleanName}`.trim();
-        const qrSrc = `https://img.vietqr.io/image/VCB-1074592167-compact2.png?amount=${depAmount}&addInfo=${encodeURIComponent(memo)}&accountName=TRINH%20DUC%20THINH`;
+        const qrSrc = `https://img.vietqr.io/image/ACB-27820961-compact2.png?amount=${depAmount}&addInfo=${encodeURIComponent(memo)}&accountName=TRINH%20DUC%20THINH`;
         if (title) title.textContent = "Đã Ghi Nhận Đơn Đặt Làm Bài!";
-        if (desc) desc.textContent = "Quét mã VietQR bên dưới để đặt cọc 10% khởi động bài viết (Vietcombank · 1074592167 · TRINH DUC THINH):";
+        if (desc) desc.textContent = "Quét mã VietQR bên dưới để đặt cọc 10% khởi động bài viết (ACB · 27820961 · TRINH DUC THINH):";
         if (qrBox) {
             qrBox.classList.remove("hidden");
             qrBox.innerHTML = `
@@ -5486,7 +5486,7 @@ async function checkServicePaymentStatus(orderCode, email, isManual = false) {
     isServiceVerifyInFlight = true;
     const stEl = document.getElementById("serviceVerifyStatusText");
     if (isManual && stEl) {
-        stEl.textContent = " Đang kiểm tra biến động số dư ngân hàng Vietcombank cho mã #" + orderCode + "...";
+        stEl.textContent = " Đang kiểm tra biến động số dư ngân hàng ACB cho mã #" + orderCode + "...";
     }
     try {
         const verifyUrl = `${state.webhookUrl}?action=verify&orderType=btl&orderId=${encodeURIComponent(orderCode)}&email=${encodeURIComponent(email || "")}${isManual ? "&manual=1" : ""}`;
@@ -5523,7 +5523,7 @@ async function checkServicePaymentStatus(orderCode, email, isManual = false) {
                 }
             } else {
                 if (title) title.textContent = " Đã Xác Nhận Đặt Cọc 10% BTL!";
-                if (desc) desc.textContent = "Hệ thống đã nhận cọc 10% qua Vietcombank và gửi bản xem trước qua Email cho bạn.";
+                if (desc) desc.textContent = "Hệ thống đã nhận cọc 10% qua ACB và gửi bản xem trước qua Email cho bạn.";
                 if (qrBox) {
                     qrBox.innerHTML = `
                         <div class="p-3 bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-300 rounded-xl text-left space-y-2">

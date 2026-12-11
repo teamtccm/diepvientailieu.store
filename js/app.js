@@ -1908,7 +1908,7 @@ function startDocPaymentPolling(orderCode, email) {
 
     setTimeout(() => checkDocPaymentStatus(orderCode, email, false), 1500);
 
-    const docDeadline = Date.now() + 60 * 1000;
+    const docDeadline = Date.now() + 5 * 60 * 1000;
     if (window._docTimerInterval) clearInterval(window._docTimerInterval);
     if (timerEl) timerEl.classList.remove("hidden");
     const updateDocTimer = () => {
@@ -4428,7 +4428,7 @@ function startCoursePaymentPolling(orderCode, courseTitle, email) {
 
     setTimeout(() => checkCoursePaymentStatus(orderCode, courseTitle, email, false), 1500);
 
-    const courseDeadline = Date.now() + 60 * 1000;
+    const courseDeadline = Date.now() + 5 * 60 * 1000;
     if (window._courseTimerInterval) clearInterval(window._courseTimerInterval);
     if (timerEl) timerEl.classList.remove("hidden");
     const updateCourseTimer = () => {
@@ -5444,7 +5444,7 @@ function openSuccessModal(type, orderData) {
                 <div class="text-xs font-black text-[#0D1677] dark:text-amber-400">Số tiền cọc (10%): ${depAmount.toLocaleString("vi-VN")} VNĐ</div>
                 <div class="text-[11px] font-mono text-slate-600 dark:text-slate-300 mt-0.5">Nội dung CK: <strong>${memo}</strong></div>
                 <div id="serviceVerifyStatusText" class="text-[11px] text-amber-700 dark:text-amber-300 font-bold mt-2">Sau khi thanh toán, hệ thống sẽ gửi về mail đăng ký trong vòng 5 phút</div>
-                <div id="servicePaymentTimer" class="text-[11px] font-bold text-amber-600 dark:text-amber-300 font-mono mt-1">Tự động đóng sau: 01:00</div>
+                <div id="servicePaymentTimer" class="text-[11px] font-bold text-amber-600 dark:text-amber-300 font-mono mt-1">Tự động đóng sau: 05:00</div>
                 <button type="button" onclick="checkServicePaymentStatus('${cleanOrderId}', '${custEmail}', true)" class="mt-2.5 w-full py-2 px-3 bg-[#0D1677] hover:bg-[#1E40AF] text-white font-bold text-xs rounded-xl shadow transition">
                      HOÀN THÀNH GIAO DỊCH
                 </button>
@@ -5460,7 +5460,7 @@ function startServicePaymentPolling(orderCode, email) {
     window._dvtlActivePaymentWatch = { kind: "btl", orderCode, email };
     if (servicePollingInterval) clearInterval(servicePollingInterval);
     if (window._serviceTimerInterval) clearInterval(window._serviceTimerInterval);
-    const srvDeadline = Date.now() + 60 * 1000;
+    const srvDeadline = Date.now() + 5 * 60 * 1000;
     const updateSrvTimer = () => {
         const timerEl = document.getElementById("servicePaymentTimer");
         const remainSec = Math.max(0, Math.ceil((srvDeadline - Date.now()) / 1000));

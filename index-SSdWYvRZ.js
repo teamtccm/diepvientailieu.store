@@ -5375,14 +5375,14 @@ function DvsDiepVienCheckoutModal({
   const verifiedGoogle = useDvsVerifiedGoogleUser();
   const googleEmail = String(verifiedGoogle?.email || defaultEmail || "").trim().toLowerCase();
   const isGoogleLoggedIn = Boolean(googleEmail && googleEmail.includes("@"));
-  const [remainSec, setRemainSec] = E.useState(60);
+  const [remainSec, setRemainSec] = E.useState(300);
   E.useEffect(() => {
     if (!open) {
-      setRemainSec(60);
+      setRemainSec(300);
       return;
     }
-    const deadline = Date.now() + 60 * 1000;
-    setRemainSec(60);
+    const deadline = Date.now() + 5 * 60 * 1000;
+    setRemainSec(300);
     const id = setInterval(() => {
       const nextSec = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
       setRemainSec(nextSec);

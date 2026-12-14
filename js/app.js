@@ -994,7 +994,9 @@ function isExcludedOutlineDoc(d) {
     if (!d) return true;
     const norm = removeVietnameseTones(`${d.baseName || ""} ${d.rawName || ""} ${d.code || ""}`);
     if (norm.includes("quan ly hanh chinh nha nuoc")) return true;
-    if (norm.includes("htddhdvtl") || norm.includes("httdhdvtl")) return true;
+    if (norm.includes("htddhdvtl") || norm.includes("httdhdvtl") || norm.includes("he thong tu dong hoa")) return true;
+    const baseClean = removeVietnameseTones(d.baseName || d.rawName || "").replace(/\.(docx?|pdf|xlsx?|pptx?|txt)$/i, "").replace(/^(?:bo\s+)?de\s+cuong\s+/i, "").trim();
+    if (/^de\s*(?:so|thi(?:\s*so)?)?\s*(?:\d+|n)\b/i.test(baseClean)) return true;
     return false;
 }
 
@@ -4569,7 +4571,9 @@ function mergeLiveProductsArrayIntoCatalog(liveProducts) {
         if (skuUpper.startsWith("COURSE-") || skuUpper.startsWith("SUBJ-") || skuUpper === "ALL-COURSES-399K" || /^DC_\d{4}$/.test(skuUpper)) return;
         if (/\.(txt|json)$/i.test(rawName) || rawName.includes("Danh Sách Đề Cương Kiểm Tra")) return;
         const normRawCheck = removeVietnameseTones(`${rawName} ${sku}`);
-        if (normRawCheck.includes("quan ly hanh chinh nha nuoc") || normRawCheck.includes("htddhdvtl") || normRawCheck.includes("httdhdvtl")) return;
+        const cleanLiveCheck = removeVietnameseTones(rawName).replace(/\.(docx?|pdf|xlsx?|pptx?|txt)$/i, "").replace(/^(?:bo\s+)?de\s+cuong\s+/i, "").trim();
+        if (normRawCheck.includes("quan ly hanh chinh nha nuoc") || normRawCheck.includes("htddhdvtl") || normRawCheck.includes("httdhdvtl") || normRawCheck.includes("he thong tu dong hoa")) return;
+        if (/^de\s*(?:so|thi(?:\s*so)?)?\s*(?:\d+|n)\b/i.test(cleanLiveCheck)) return;
 
         const driveId = String(item.driveId || "").trim();
         const driveType = item.driveType === "folder" ? "folder" : "file";

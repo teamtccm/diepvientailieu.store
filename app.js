@@ -67,7 +67,8 @@ const state = {
 
     serviceType: "btl",
 
-    servicePages: 15,
+    servicePages: 0,
+    serviceTargetScore: 8,
 
     serviceDeadline: "",
 
@@ -993,7 +994,9 @@ function isExcludedOutlineDoc(d) {
     if (!d) return true;
     const norm = removeVietnameseTones(`${d.baseName || ""} ${d.rawName || ""} ${d.code || ""}`);
     if (norm.includes("quan ly hanh chinh nha nuoc")) return true;
-    if (norm.includes("htddhdvtl") || norm.includes("httdhdvtl")) return true;
+    if (norm.includes("htddhdvtl") || norm.includes("httdhdvtl") || norm.includes("he thong tu dong hoa")) return true;
+    const baseClean = removeVietnameseTones(d.baseName || d.rawName || "").replace(/\.(docx?|pdf|xlsx?|pptx?|txt)$/i, "").replace(/^(?:bo\s+)?de\s+cuong\s+/i, "").trim();
+    if (/^de\s*(?:so|thi(?:\s*so)?)?\s*(?:\d+|n)\b/i.test(baseClean)) return true;
     return false;
 }
 
@@ -1560,16 +1563,75 @@ function syncDocCheckoutGoogleUi() {
     }
 }
 
-function onDocCheckoutContactInput() {
+function isValidCheckoutEmail_(em) {
+    return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(em || "").trim());
+}
+
+let _docContactSyncTimer = null;
+function updateDocQrGuardUi_() {
+    const cust = (typeof getSyncedCustomerLocal === "function" ? getSyncedCustomerLocal() : null) || {};
+    const typedEmail = (document.getElementById("checkoutEmailInput")?.value || "").trim().toLowerCase();
+    const fallbackSaved = String(cust.email || localStorage.getItem("dvs_cust_email") || localStorage.getItem("dvtl_guest_checkout_email") || "").trim().toLowerCase();
+    const effectiveEmail = typedEmail || fallbackSaved;
+    const valid = isValidCheckoutEmail_(effectiveEmail);
+    const guard = document.getElementById("docQrGuardOverlay");
+    if (guard) guard.classList.toggle("hidden", valid);
+    return { valid, effectiveEmail, cust };
+}
+
+function flushDocOrderToBackendNow_() {
+    const { valid, effectiveEmail, cust } = updateDocQrGuardUi_();
+    if (!valid || !state.selectedDoc) return;
+    const orderCode = (document.getElementById("checkoutOrderCode")?.textContent || "").split(" ")[0].trim();
+    if (!orderCode || orderCode === "DVTL_ORDER") return;
+    const phoneVal = ((document.getElementById("checkoutPhoneInput")?.value || "").trim() || cust.phone || "").replace(/\[.*\]/g, "").trim();
+    const nameVal = (cust.name || "").trim() || effectiveEmail.split("@")[0] || "Khách Hàng";
+    const payload = {
+        action: "createOrder",
+        silent: "1",
+        orderCode: orderCode,
+        transferMemo: orderCode,
+        name: nameVal,
+        email: effectiveEmail,
+        phone: phoneVal,
+        deviceId: getWebDeviceId(),
+        sku: state.selectedDoc.code || "",
+        itemName: state.selectedDoc.name || "",
+        price: state.selectedDoc.price || 50000,
+        bank: currentActiveAccount ? currentActiveAccount.bankName : "ACB",
+        orderType: "Mua File",
+        school: state.selectedDoc.school || "Toàn quốc",
+        stkNhan: currentActiveAccount ? currentActiveAccount.accountNumber : "27820961",
+        driveId: state.selectedDoc.driveId || ""
+    };
+    saveOrderToLocal(payload);
+    try { sendWebhookData(payload); } catch (_) {}
+    const chip = document.getElementById("docContactSavedChip");
+    if (chip) chip.classList.remove("hidden");
+    if (window._dvtlActivePaymentWatch && window._dvtlActivePaymentWatch.kind === "doc") {
+        window._dvtlActivePaymentWatch.email = effectiveEmail;
+    }
+}
+
+function onDocCheckoutContactInput(immediate = false) {
     const emailVal = (document.getElementById("checkoutEmailInput")?.value || "").trim().toLowerCase();
     const phoneVal = (document.getElementById("checkoutPhoneInput")?.value || "").replace(/\[.*\]/g, "").trim();
     try {
         if (phoneVal) localStorage.setItem("dvs_cust_phone", phoneVal);
-        if (emailVal && emailVal.includes("@")) localStorage.setItem("dvtl_guest_checkout_email", emailVal);
+        if (isValidCheckoutEmail_(emailVal)) localStorage.setItem("dvtl_guest_checkout_email", emailVal);
     } catch (_) {}
     const cust = (typeof getSyncedCustomerLocal === "function" ? getSyncedCustomerLocal() : null) || {};
     if (isCustomerGoogleLoggedIn(cust) && phoneVal.length >= 9) {
         saveCustomerProfileEverywhere({ name: cust.name, phone: phoneVal, email: cust.email, verifiedByGoogle: true, source: "WEB_DOC_QR_INPUT" });
+    } else if (isValidCheckoutEmail_(emailVal)) {
+        saveCustomerProfileEverywhere({ name: cust.name || emailVal.split("@")[0], phone: phoneVal, email: emailVal, source: "WEB_DOC_QR_INPUT" });
+    }
+    updateDocQrGuardUi_();
+    if (_docContactSyncTimer) clearTimeout(_docContactSyncTimer);
+    if (immediate) {
+        flushDocOrderToBackendNow_();
+    } else {
+        _docContactSyncTimer = setTimeout(flushDocOrderToBackendNow_, 450);
     }
 }
 
@@ -1606,7 +1668,8 @@ function openDocCheckoutModal(docId, customTitle = null) {
     if (!uniInfo) uniInfo = UNIVERSITIES[0];
 
     const nat = typeof getNaturalWebDocStats === "function" ? getNaturalWebDocStats(doc, 0) : { pages: doc.pages || 28, price: doc.price || 50000 };
-    const docDisplayName = customTitle || `Đề Cương ${doc.baseName} (${uniInfo.code})`;
+    const cleanBaseTitle = String(doc.baseName || "").replace(/^\s*đề\s*cương\s+/i, "").trim();
+    const docDisplayName = customTitle || `Đề Cương ${cleanBaseTitle} (${uniInfo.code})`;
 
     state.selectedDoc = {
         ...doc,
@@ -1631,6 +1694,9 @@ function openDocCheckoutModal(docId, customTitle = null) {
     if (payAmountEl) payAmountEl.textContent = `${(doc.price || 50000).toLocaleString('vi-VN')} VNĐ`;
 
     syncDocCheckoutGoogleUi();
+    updateDocQrGuardUi_();
+    const docChip = document.getElementById("docContactSavedChip");
+    if (docChip) docChip.classList.add("hidden");
     layTaiKhoanVaHienQR(doc.price || 50000, orderCode);
 
     const cust = getSyncedCustomerLocal() || {};
@@ -1844,13 +1910,18 @@ function startDocPaymentPolling(orderCode, email) {
 
     setTimeout(() => checkDocPaymentStatus(orderCode, email, false), 1500);
 
-    const docDeadline = Date.now() + 15 * 60 * 1000;
+    const docDeadline = Date.now() + 5 * 60 * 1000;
     if (window._docTimerInterval) clearInterval(window._docTimerInterval);
+    if (timerEl) timerEl.classList.remove("hidden");
     const updateDocTimer = () => {
         const remainSec = Math.max(0, Math.ceil((docDeadline - Date.now()) / 1000));
         const mins = Math.floor(remainSec / 60);
         const secs = remainSec % 60;
-        if (timerEl) timerEl.textContent = `Thời gian giữ mã thanh toán: ${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+        if (timerEl) timerEl.textContent = `Tự động đóng sau: ${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+        if (remainSec <= 0) {
+            if (window._docTimerInterval) { clearInterval(window._docTimerInterval); window._docTimerInterval = null; }
+            closeDocCheckoutModal();
+        }
     };
     updateDocTimer();
     window._docTimerInterval = setInterval(updateDocTimer, 1000);
@@ -1940,7 +2011,7 @@ async function confirmDocManualPayment() {
 
     if (fbEl) {
         fbEl.classList.remove("hidden");
-        fbEl.textContent = " Đang đối soát giao dịch ngân hàng ACB & mở khóa Google Drive cho mã đơn #" + orderCode + "...";
+        fbEl.textContent = " Đang kiểm tra giao dịch... Sau khi thanh toán, hệ thống sẽ gửi về mail đăng ký trong vòng 5 phút.";
     }
     if (!state.webhookUrl || !orderCode) return;
     try {
@@ -1950,11 +2021,11 @@ async function confirmDocManualPayment() {
         if (data && (data.verified === true || data.paid === true)) {
             onDocPaymentConfirmed(orderCode, email || data.email || "", data.driveUrl || "");
         } else if (fbEl) {
-            fbEl.textContent = " Hệ thống đang chờ xác nhận chuyển khoản từ ngân hàng ACB cho mã #" + orderCode + " (" + email + " · " + rawPhone + "). Ngay khi tiền về sẽ tự động mở file Google Drive!";
+            fbEl.textContent = " Sau khi thanh toán, hệ thống sẽ gửi về mail đăng ký trong vòng 5 phút.";
         }
     } catch (e) {
         if (fbEl) {
-            fbEl.textContent = " Đang kết nối máy chủ đối soát ACB cho mã #" + orderCode + ". Vui lòng đợi vài giây...";
+            fbEl.textContent = " Sau khi thanh toán, hệ thống sẽ gửi về mail đăng ký trong vòng 5 phút.";
         }
     }
 }
@@ -1980,63 +2051,120 @@ function backToDocStep1() {
 
 
 
+const ACADEMIC_SERVICE_PRICING_V19 = {
+    tieu_luan: { label: "Tiểu Luận", base: 250000, bonus9: 50000 },
+    btl:       { label: "Bài Tập Lớn", base: 450000, bonus9: 100000 },
+    bao_cao:   { label: "Báo Cáo", base: 950000, bonus9: 250000 }
+};
+
+function getAcademicServiceQuote(type, rawScore) {
+    const cfg = ACADEMIC_SERVICE_PRICING_V19[type] || ACADEMIC_SERVICE_PRICING_V19.btl;
+    const score = Number(rawScore) || 8;
+    const isHigh9 = score >= 9;
+    const bonus = isHigh9 ? cfg.bonus9 : 0;
+    const totalEst = cfg.base + bonus;
+    const depositEst = Math.max(50000, Math.round(totalEst * 0.1));
+    const scoreLabel = isHigh9 ? "9–10 điểm (A+)" : "7–8 điểm";
+    return { cfg, score, isHigh9, bonus, totalEst, depositEst, scoreLabel };
+}
+
+window.setServiceTargetScore = function(scoreVal) {
+    const slider = document.getElementById("srvTargetScoreSlider");
+    if (slider) {
+        slider.value = String(scoreVal);
+        slider.dispatchEvent(new Event("input", { bubbles: true }));
+    }
+};
+
+window.selectServiceAndOpen = function(typeKey, scoreVal) {
+    switchView("service");
+    const sel = document.getElementById("srvTypeSelect");
+    if (sel && ACADEMIC_SERVICE_PRICING_V19[typeKey]) {
+        sel.value = typeKey;
+        sel.dispatchEvent(new Event("change", { bubbles: true }));
+    }
+    if (scoreVal) window.setServiceTargetScore(scoreVal);
+};
+
 function initServiceCalculator() {
-
     const typeSelect = document.getElementById("srvTypeSelect");
+    const scoreSlider = document.getElementById("srvTargetScoreSlider");
+    if (!typeSelect) return;
 
-    const pagesInput = document.getElementById("srvPagesInput");
+    let lastTypeForCode = "";
+    const updateCalc = (regenCode = false) => {
+        const type = typeSelect.value || "btl";
+        const score = scoreSlider ? (parseFloat(scoreSlider.value) || 8) : 8;
+        state.serviceType = type;
+        state.serviceTargetScore = score;
 
-    
+        const q = getAcademicServiceQuote(type, score);
 
-    if (!typeSelect || !pagesInput) return;
+        // Update slider visual progress & thumb class
+        if (scoreSlider) {
+            const pct = Math.max(0, Math.min(100, ((q.score - 7) / 2) * 100));
+            scoreSlider.style.setProperty("--score-pct", `${pct}%`);
+            scoreSlider.classList.toggle("score-tier-high", q.isHigh9);
+        }
 
-    
+        // Update clean inline score text & active tick
+        const badge = document.getElementById("srvScoreLiveBadge");
+        if (badge) {
+            if (q.isHigh9) {
+                badge.textContent = `9 – 10 Điểm (+${q.cfg.bonus9.toLocaleString("vi-VN")}đ)`;
+                badge.className = "text-xs font-extrabold text-amber-600 dark:text-amber-400";
+            } else {
+                badge.textContent = `${q.score === 7 ? "7" : "7 – 8"} Điểm (Giá gốc)`;
+                badge.className = "text-xs font-extrabold text-[#0D1677] dark:text-sky-300";
+            }
+        }
 
-    const updateCalc = () => {
+        const deltaChip = document.getElementById("srvHighScoreDeltaChip");
+        if (deltaChip) deltaChip.textContent = `+${Math.round(q.cfg.bonus9 / 1000)}k`;
 
-        const type = typeSelect.value;
+        [7, 8, 9].forEach(val => {
+            const tick = document.getElementById(`tickScore${val}`);
+            if (!tick) return;
+            const active = Math.round(q.score) === val;
+            tick.className = active
+                ? (val === 9 ? "text-amber-600 dark:text-amber-400 font-extrabold transition" : "text-[#0D1677] dark:text-white font-extrabold transition")
+                : "text-slate-400 dark:text-slate-500 hover:text-slate-700 dark:hover:text-slate-200 font-semibold transition";
+        });
 
-        const pages = parseInt(pagesInput.value) || 10;
+        // Update Right-Column Breakdown
+        const baseEl = document.getElementById("calcPricePerP");
+        if (baseEl) baseEl.textContent = `${q.cfg.base.toLocaleString("vi-VN")} VNĐ`;
+        const rightScoreLbl = document.getElementById("calcScoreLabelRight");
+        if (rightScoreLbl) rightScoreLbl.textContent = q.scoreLabel;
+        const surchargeEl = document.getElementById("calcScoreSurcharge");
+        if (surchargeEl) {
+            surchargeEl.textContent = q.bonus > 0 ? `+${q.bonus.toLocaleString("vi-VN")} VNĐ` : "+0đ (Giá gốc)";
+            surchargeEl.className = q.bonus > 0 ? "text-amber-600 dark:text-amber-400 font-black" : "text-emerald-700 dark:text-emerald-400 font-bold";
+        }
+        const totEl = document.getElementById("calcTotalEst");
+        if (totEl) totEl.textContent = `${q.totalEst.toLocaleString("vi-VN")} VNĐ`;
+        const depEl = document.getElementById("calcDepositEst");
+        if (depEl) depEl.textContent = `${q.depositEst.toLocaleString("vi-VN")} VNĐ`;
 
-        
+        // Update Inline Mobile/Form Cost Bar
+        const inlineMeta = document.getElementById("srvInlineSummaryMeta");
+        if (inlineMeta) inlineMeta.textContent = `${q.cfg.label} · Mục tiêu ${q.scoreLabel} (Trọn gói)`;
+        const inlineTot = document.getElementById("srvInlineTotalText");
+        if (inlineTot) inlineTot.textContent = `${q.totalEst.toLocaleString("vi-VN")} VNĐ`;
+        const inlineDep = document.getElementById("srvInlineDepositText");
+        if (inlineDep) inlineDep.textContent = `${q.depositEst.toLocaleString("vi-VN")} VNĐ`;
 
-        let pricePerP = 32000;
-
-        if (type === "btl") pricePerP = 32000;
-
-        else if (type === "tieu_luan") pricePerP = 22000;
-
-        else if (type === "bao_cao") pricePerP = 45000;
-
-        
-
-        const totalEst = pages * pricePerP;
-
-        const depositEst = Math.max(50000, Math.round(totalEst * 0.1));
-
-        
-
-        document.getElementById("calcPricePerP").textContent = `${pricePerP.toLocaleString('vi-VN')}đ / trang`;
-
-        document.getElementById("calcTotalEst").textContent = `${totalEst.toLocaleString('vi-VN')} VNĐ`;
-
-        document.getElementById("calcDepositEst").textContent = `${depositEst.toLocaleString('vi-VN')} VNĐ`;
-
-        
-
-        const cleanType = String(type || "BTL").replace(/[^A-Za-z0-9]/g, "").toUpperCase();
-
-        const depositOrderCode = `COC${cleanType}${Math.floor(1000 + Math.random() * 9000)}`;
-
-        document.getElementById("srvDepositCode").textContent = depositOrderCode;
-
+        if (regenCode || lastTypeForCode !== type) {
+            lastTypeForCode = type;
+            const cleanType = String(type || "BTL").replace(/[^A-Za-z0-9]/g, "").toUpperCase();
+            const depositOrderCode = `COC${cleanType}${Math.floor(1000 + Math.random() * 9000)}`;
+            const codeEl = document.getElementById("srvDepositCode");
+            if (codeEl) codeEl.textContent = depositOrderCode;
+        }
     };
 
-    
-
-    typeSelect.addEventListener("change", updateCalc);
-
-    pagesInput.addEventListener("input", updateCalc);
+    typeSelect.addEventListener("change", () => updateCalc(true));
+    if (scoreSlider) scoreSlider.addEventListener("input", () => updateCalc(false));
 
     
 
@@ -2120,7 +2248,9 @@ async function submitServiceOrder(e) {
     const subject = document.getElementById("srvSubjectInput").value.trim();
     const topic = document.getElementById("srvTopicInput").value.trim();
     const type = document.getElementById("srvTypeSelect").value;
-    const pages = document.getElementById("srvPagesInput").value;
+    const targetScoreNum = Number(document.getElementById("srvTargetScoreSlider")?.value || 8) || 8;
+    const quoteNow = getAcademicServiceQuote(type, targetScoreNum);
+    const pages = "";
     const deadline = document.getElementById("srvDeadlineInput").value;
     const depositCode = document.getElementById("srvDepositCode").textContent.split(" ")[0].trim();
     const depositAmount = document.getElementById("calcDepositEst").textContent;
@@ -2194,9 +2324,11 @@ async function submitServiceOrder(e) {
             subject: subject,
             topic: topic,
             pages: pages,
+            targetScore: quoteNow.score,
+            targetScoreLabel: quoteNow.scoreLabel,
             deadline: deadline,
-            totalEst: totalEst,
-            depositAmount: depositAmount
+            totalEst: `${quoteNow.totalEst.toLocaleString("vi-VN")} VNĐ`,
+            depositAmount: `${quoteNow.depositEst.toLocaleString("vi-VN")} VNĐ`
         }
     };
 
@@ -4078,16 +4210,75 @@ function syncCourseCheckoutGoogleUi() {
     }
 }
 
-function onCourseCheckoutContactInput() {
+let _courseContactSyncTimer = null;
+function updateCourseQrGuardUi_() {
+    const cust = (typeof getSyncedCustomerLocal === "function" ? getSyncedCustomerLocal() : null) || {};
+    const typedEmail = (document.getElementById("courseStudentEmail")?.value || "").trim().toLowerCase();
+    const fallbackSaved = String(cust.email || localStorage.getItem("dvs_cust_email") || localStorage.getItem("dvtl_guest_checkout_email") || "").trim().toLowerCase();
+    const effectiveEmail = typedEmail || fallbackSaved;
+    const valid = isValidCheckoutEmail_(effectiveEmail);
+    const guard = document.getElementById("courseQrGuardOverlay");
+    if (guard) guard.classList.toggle("hidden", valid);
+    return { valid, effectiveEmail, cust };
+}
+
+function flushCourseOrderToBackendNow_() {
+    const { valid, effectiveEmail, cust } = updateCourseQrGuardUi_();
+    if (!valid || !selectedCourseForCheckout) return;
+    const noteEl = document.getElementById("courseTransferNote");
+    const orderCode = noteEl?.dataset?.orderCode || (noteEl?.textContent || "").split(" ")[0].trim();
+    if (!orderCode) return;
+    const phoneVal = ((document.getElementById("courseStudentPhone")?.value || "").trim() || cust.phone || "").replace(/\[.*\]/g, "").trim();
+    const nameVal = (cust.name || "").trim() || effectiveEmail.split("@")[0] || "Học Viên Điệp Viên";
+    const course = selectedCourseForCheckout;
+    const payload = {
+        action: "createOrder",
+        silent: "1",
+        type: "COURSE_REGISTRATION",
+        orderType: "Khóa Học",
+        status: "PENDING",
+        orderCode: orderCode,
+        transferMemo: noteEl?.textContent || orderCode,
+        sku: course.id,
+        itemName: course.title,
+        price: course.price,
+        amount: course.price,
+        driveId: course.driveFolderId || "",
+        name: nameVal,
+        phone: phoneVal,
+        email: effectiveEmail,
+        deviceId: getWebDeviceId(),
+        bank: "ACB",
+        stkNhan: "27820961",
+        timestamp: new Date().toISOString()
+    };
+    try { sendWebhookData(payload); } catch (_) {}
+    const chip = document.getElementById("courseContactSavedChip");
+    if (chip) chip.classList.remove("hidden");
+    if (window._dvtlActivePaymentWatch && window._dvtlActivePaymentWatch.kind === "course") {
+        window._dvtlActivePaymentWatch.email = effectiveEmail;
+    }
+}
+
+function onCourseCheckoutContactInput(immediate = false) {
     const emailVal = (document.getElementById("courseStudentEmail")?.value || "").trim().toLowerCase();
     const phoneVal = (document.getElementById("courseStudentPhone")?.value || "").replace(/\[.*\]/g, "").trim();
     try {
         if (phoneVal) localStorage.setItem("dvs_cust_phone", phoneVal);
-        if (emailVal && emailVal.includes("@")) localStorage.setItem("dvtl_guest_checkout_email", emailVal);
+        if (isValidCheckoutEmail_(emailVal)) localStorage.setItem("dvtl_guest_checkout_email", emailVal);
     } catch (_) {}
     const cust = (typeof getSyncedCustomerLocal === "function" ? getSyncedCustomerLocal() : null) || {};
     if (isCustomerGoogleLoggedIn(cust) && phoneVal.length >= 9) {
         saveCustomerProfileEverywhere({ name: cust.name, phone: phoneVal, email: cust.email, verifiedByGoogle: true, source: "WEB_COURSE_QR_INPUT" });
+    } else if (isValidCheckoutEmail_(emailVal)) {
+        saveCustomerProfileEverywhere({ name: cust.name || emailVal.split("@")[0], phone: phoneVal, email: emailVal, source: "WEB_COURSE_QR_INPUT" });
+    }
+    updateCourseQrGuardUi_();
+    if (_courseContactSyncTimer) clearTimeout(_courseContactSyncTimer);
+    if (immediate) {
+        flushCourseOrderToBackendNow_();
+    } else {
+        _courseContactSyncTimer = setTimeout(flushCourseOrderToBackendNow_, 450);
     }
 }
 
@@ -4141,6 +4332,9 @@ function closeCourseCheckoutModal() {
 function goToCoursePaymentStep(isAutoFromSavedProfile = false) {
     if (!selectedCourseForCheckout) return;
     syncCourseCheckoutGoogleUi();
+    updateCourseQrGuardUi_();
+    const cChip = document.getElementById("courseContactSavedChip");
+    if (cChip) cChip.classList.add("hidden");
 
     const cust = getSyncedCustomerLocal() || {};
     const email = ((document.getElementById("courseStudentEmail")?.value || "").trim() || cust.email || "").toLowerCase();
@@ -4236,13 +4430,18 @@ function startCoursePaymentPolling(orderCode, courseTitle, email) {
 
     setTimeout(() => checkCoursePaymentStatus(orderCode, courseTitle, email, false), 1500);
 
-    const courseDeadline = Date.now() + 15 * 60 * 1000;
+    const courseDeadline = Date.now() + 5 * 60 * 1000;
     if (window._courseTimerInterval) clearInterval(window._courseTimerInterval);
+    if (timerEl) timerEl.classList.remove("hidden");
     const updateCourseTimer = () => {
         const remainSec = Math.max(0, Math.ceil((courseDeadline - Date.now()) / 1000));
         const mins = Math.floor(remainSec / 60);
         const secs = remainSec % 60;
-        if (timerEl) timerEl.textContent = `Thời gian giữ mã thanh toán: ${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+        if (timerEl) timerEl.textContent = `Tự động đóng sau: ${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+        if (remainSec <= 0) {
+            if (window._courseTimerInterval) { clearInterval(window._courseTimerInterval); window._courseTimerInterval = null; }
+            closeCourseCheckoutModal();
+        }
     };
     updateCourseTimer();
     window._courseTimerInterval = setInterval(updateCourseTimer, 1000);
@@ -4372,7 +4571,9 @@ function mergeLiveProductsArrayIntoCatalog(liveProducts) {
         if (skuUpper.startsWith("COURSE-") || skuUpper.startsWith("SUBJ-") || skuUpper === "ALL-COURSES-399K" || /^DC_\d{4}$/.test(skuUpper)) return;
         if (/\.(txt|json)$/i.test(rawName) || rawName.includes("Danh Sách Đề Cương Kiểm Tra")) return;
         const normRawCheck = removeVietnameseTones(`${rawName} ${sku}`);
-        if (normRawCheck.includes("quan ly hanh chinh nha nuoc") || normRawCheck.includes("htddhdvtl") || normRawCheck.includes("httdhdvtl")) return;
+        const cleanLiveCheck = removeVietnameseTones(rawName).replace(/\.(docx?|pdf|xlsx?|pptx?|txt)$/i, "").replace(/^(?:bo\s+)?de\s+cuong\s+/i, "").trim();
+        if (normRawCheck.includes("quan ly hanh chinh nha nuoc") || normRawCheck.includes("htddhdvtl") || normRawCheck.includes("httdhdvtl") || normRawCheck.includes("he thong tu dong hoa")) return;
+        if (/^de\s*(?:so|thi(?:\s*so)?)?\s*(?:\d+|n)\b/i.test(cleanLiveCheck)) return;
 
         const driveId = String(item.driveId || "").trim();
         const driveType = item.driveType === "folder" ? "folder" : "file";
@@ -4887,7 +5088,7 @@ async function verifyCourseBankPaymentNow() {
     };
     try { sendWebhookData(payload); } catch (e) {}
 
-    if (statusText) statusText.textContent = " Đang đối soát giao dịch ngân hàng ACB & kích hoạt khóa học cho mã #" + orderCode + "...";
+    if (statusText) statusText.textContent = " Đang kiểm tra giao dịch... Sau khi thanh toán, hệ thống sẽ gửi về mail đăng ký trong vòng 5 phút.";
     if (!state.webhookUrl || !orderCode) return;
     try {
         const verifyUrl = buildCourseVerifyUrl(orderCode, email) + '&manual=1';
@@ -4896,11 +5097,11 @@ async function verifyCourseBankPaymentNow() {
         if (data && (data.verified === true || data.paid === true)) {
             onCoursePaymentConfirmed(orderCode, selectedCourseForCheckout.title, email || data.email || "", data.driveUrl || "");
         } else if (statusText) {
-            statusText.textContent = " Hệ thống đang chờ xác nhận chuyển khoản ACB cho mã #" + orderCode + " (" + email + " · " + rawPhone + "). Ngay khi tiền về sẽ tự động mở khóa!";
+            statusText.textContent = " Sau khi thanh toán, hệ thống sẽ gửi về mail đăng ký trong vòng 5 phút.";
         }
     } catch (e) {
         if (statusText) {
-            statusText.textContent = " Đang kết nối máy chủ đối soát ngân hàng ACB cho mã #" + orderCode + ". Vui lòng thử lại sau vài giây!";
+            statusText.textContent = " Sau khi thanh toán, hệ thống sẽ gửi về mail đăng ký trong vòng 5 phút.";
         }
     }
 }
@@ -4936,7 +5137,7 @@ function isAppOtpVerifiedLocal() {
 function updateVerifiedAppDownloadUI() {
     const hdrLabel = document.getElementById("headerDownloadAppLabel");
     if (hdrLabel) {
-        hdrLabel.textContent = "APP Diep Vien study";
+        hdrLabel.textContent = "Học Tại Web";
     }
     validateAppDownloadGate();
 }
@@ -5080,6 +5281,19 @@ function closeGlobalPaymentSuccessModal() {
 }
 
 function showGlobalPaymentSuccessModal({ orderCode = "", email = "", itemTitle = "", serviceType = "DỊCH VỤ", driveUrl = "", extraNote = "", allowReopenKey = "" } = {}) {
+    try {
+        if (typeof docPollingInterval !== "undefined" && docPollingInterval) { clearInterval(docPollingInterval); docPollingInterval = null; }
+        if (typeof coursePollingInterval !== "undefined" && coursePollingInterval) { clearInterval(coursePollingInterval); coursePollingInterval = null; }
+        if (typeof servicePollingInterval !== "undefined" && servicePollingInterval) { clearInterval(servicePollingInterval); servicePollingInterval = null; }
+        if (window._docTimerInterval) { clearInterval(window._docTimerInterval); window._docTimerInterval = null; }
+        if (window._courseTimerInterval) { clearInterval(window._courseTimerInterval); window._courseTimerInterval = null; }
+        if (window._serviceTimerInterval) { clearInterval(window._serviceTimerInterval); window._serviceTimerInterval = null; }
+    } catch (_) {}
+
+    try { if (typeof closeDocCheckoutModal === "function") closeDocCheckoutModal(); } catch (_) {}
+    try { if (typeof closeCourseCheckoutModal === "function") closeCourseCheckoutModal(); } catch (_) {}
+    try { if (typeof closeSuccessModal === "function") closeSuccessModal(); } catch (_) {}
+
     const cleanOrder = String(orderCode || "").trim();
     const dedupeKey = allowReopenKey || `${serviceType}::${cleanOrder}`;
     if (cleanOrder && window._dvtlHandledPaymentSuccessKeys.has(dedupeKey)) {
@@ -5088,17 +5302,6 @@ function showGlobalPaymentSuccessModal({ orderCode = "", email = "", itemTitle =
     if (cleanOrder) {
         window._dvtlHandledPaymentSuccessKeys.add(dedupeKey);
     }
-
-    try {
-        if (typeof docPollingInterval !== "undefined" && docPollingInterval) { clearInterval(docPollingInterval); docPollingInterval = null; }
-        if (typeof coursePollingInterval !== "undefined" && coursePollingInterval) { clearInterval(coursePollingInterval); coursePollingInterval = null; }
-        if (typeof servicePollingInterval !== "undefined" && servicePollingInterval) { clearInterval(servicePollingInterval); servicePollingInterval = null; }
-        if (window._courseTimerInterval) { clearInterval(window._courseTimerInterval); window._courseTimerInterval = null; }
-    } catch (_) {}
-
-    try { if (typeof closeDocCheckoutModal === "function") closeDocCheckoutModal(); } catch (_) {}
-    try { if (typeof closeCourseCheckoutModal === "function") closeCourseCheckoutModal(); } catch (_) {}
-    try { if (typeof closeSuccessModal === "function") closeSuccessModal(); } catch (_) {}
 
     try {
         if (typeof switchView === "function") switchView("home");
@@ -5129,13 +5332,13 @@ function showGlobalPaymentSuccessModal({ orderCode = "", email = "", itemTitle =
                 </div>
                 <div class="mt-5 space-y-2.5">
                     <button type="button" id="dvtlGlobalStudyCourseBtn" onclick="openWebCourseStudyHubFromSuccess()" class="hidden w-full py-3 px-4 bg-[#FFA000] hover:bg-amber-400 text-slate-950 font-black text-xs sm:text-sm rounded-xl shadow-lg flex items-center justify-center gap-2 transition">
-                        <span>🎓 Vào Học Ngay Trên Điệp Viên Study</span>
+                        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10L12 5 2 10l10 5 10-5z"/><path d="M6 12.5V17c0 1.7 2.7 3 6 3s6-1.3 6-3v-4.5"/><path d="M22 10v6"/></svg><span>Vào Học Ngay Trên Điệp Viên Study</span>
                     </button>
                     <a id="dvtlGlobalDriveBtn" href="#" target="_blank" rel="noopener noreferrer" class="hidden w-full py-3.5 px-4 bg-[#059669] hover:bg-[#047857] text-white font-black text-xs sm:text-sm rounded-xl shadow-lg flex items-center justify-center gap-2 transition uppercase tracking-wider">
-                        <span>📂 MỞ ĐỀ CƯƠNG / TÀI LIỆU NGAY</span>
+                        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg><span>MỞ ĐỀ CƯƠNG / TÀI LIỆU NGAY</span>
                     </a>
                     <a id="dvtlGlobalCheckMailBtn" href="#" target="_blank" rel="noopener noreferrer" class="w-full py-2.5 px-4 bg-[#0D1677] hover:bg-[#1E40AF] text-white font-bold text-xs rounded-xl shadow flex items-center justify-center gap-2 transition">
-                        <span>📩 Kiểm Tra Email Của Tôi</span>
+                        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg><span>Kiểm Tra Email Của Tôi</span>
                     </a>
                     <button type="button" onclick="closeGlobalPaymentSuccessModal()" class="w-full py-2.5 px-4 bg-slate-100 hover:bg-slate-200 dark:bg-white/10 dark:hover:bg-white/15 text-slate-700 dark:text-slate-200 font-bold text-xs rounded-xl transition">
                         Về Màn Hình Chính
@@ -5193,6 +5396,10 @@ function closeSuccessModal() {
         clearInterval(servicePollingInterval);
         servicePollingInterval = null;
     }
+    if (window._serviceTimerInterval) {
+        clearInterval(window._serviceTimerInterval);
+        window._serviceTimerInterval = null;
+    }
     const modal = document.getElementById("successModal");
     if (modal) modal.classList.add("hidden");
 }
@@ -5240,9 +5447,10 @@ function openSuccessModal(type, orderData) {
                 <img id="serviceDepositQrImg" src="${qrSrc}" alt="VietQR Đặt Cọc 10% BTL" class="w-44 h-44 mx-auto rounded-xl border border-slate-200 bg-white p-1.5 shadow-sm mb-2 object-contain">
                 <div class="text-xs font-black text-[#0D1677] dark:text-amber-400">Số tiền cọc (10%): ${depAmount.toLocaleString("vi-VN")} VNĐ</div>
                 <div class="text-[11px] font-mono text-slate-600 dark:text-slate-300 mt-0.5">Nội dung CK: <strong>${memo}</strong></div>
-                <div id="serviceVerifyStatusText" class="text-[11px] text-amber-700 dark:text-amber-300 font-bold mt-2"> Đang tự động quét biến động số dư ACB & đối soát hạn nộp (Deadline)...</div>
+                <div id="serviceVerifyStatusText" class="text-[11px] text-amber-700 dark:text-amber-300 font-bold mt-2">Sau khi thanh toán, hệ thống sẽ gửi về mail đăng ký trong vòng 5 phút</div>
+                <div id="servicePaymentTimer" class="text-[11px] font-bold text-amber-600 dark:text-amber-300 font-mono mt-1">Tự động đóng sau: 05:00</div>
                 <button type="button" onclick="checkServicePaymentStatus('${cleanOrderId}', '${custEmail}', true)" class="mt-2.5 w-full py-2 px-3 bg-[#0D1677] hover:bg-[#1E40AF] text-white font-bold text-xs rounded-xl shadow transition">
-                     Tôi Đã Chuyển Khoản Cọc — Kiểm Tra & Nhận Bản Check Ngay
+                     HOÀN THÀNH GIAO DỊCH
                 </button>
             `;
         }
@@ -5255,11 +5463,25 @@ function openSuccessModal(type, orderData) {
 function startServicePaymentPolling(orderCode, email) {
     window._dvtlActivePaymentWatch = { kind: "btl", orderCode, email };
     if (servicePollingInterval) clearInterval(servicePollingInterval);
+    if (window._serviceTimerInterval) clearInterval(window._serviceTimerInterval);
+    const srvDeadline = Date.now() + 5 * 60 * 1000;
+    const updateSrvTimer = () => {
+        const timerEl = document.getElementById("servicePaymentTimer");
+        const remainSec = Math.max(0, Math.ceil((srvDeadline - Date.now()) / 1000));
+        const mins = Math.floor(remainSec / 60);
+        const secs = remainSec % 60;
+        if (timerEl) timerEl.textContent = `Tự động đóng sau: ${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+        if (remainSec <= 0) {
+            closeSuccessModal();
+        }
+    };
+    updateSrvTimer();
+    window._serviceTimerInterval = setInterval(updateSrvTimer, 1000);
     if (!orderCode) return;
     setTimeout(() => checkServicePaymentStatus(orderCode, email, false), 2000);
     servicePollingInterval = setInterval(() => {
         checkServicePaymentStatus(orderCode, email, false);
-    }, 5000);
+    }, 4000);
 }
 
 async function checkServicePaymentStatus(orderCode, email, isManual = false) {
@@ -5305,7 +5527,7 @@ async function checkServicePaymentStatus(orderCode, email, isManual = false) {
                 }
             } else {
                 if (title) title.textContent = " Đã Xác Nhận Đặt Cọc 10% BTL!";
-                if (desc) desc.textContent = "Hệ thống đã nhận cọc 10% qua ACB, gửi bản xem trước qua Email và hẹn giờ tự động bàn giao bản Full đúng Deadline!";
+                if (desc) desc.textContent = "Hệ thống đã nhận cọc 10% qua ACB và gửi bản xem trước qua Email cho bạn.";
                 if (qrBox) {
                     qrBox.innerHTML = `
                         <div class="p-3 bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-300 rounded-xl text-left space-y-2">
@@ -5351,15 +5573,15 @@ async function checkServicePaymentStatus(orderCode, email, isManual = false) {
                 driveUrl: data.btlDelivered ? fullUrl : (fullUrl || previewUrl),
                 extraNote: data.btlDelivered
                     ? `Đã bàn giao bản hoàn chỉnh đúng hạn (${deadlineStr}).`
-                    : `Đã xác nhận cọc 10% & gửi bản xem trước. Bản hoàn chỉnh sẽ tự động bàn giao vào: ${deadlineStr}.`,
+                    : `Đã xác nhận cọc 10% & gửi bản xem trước. Hạn nộp bài: ${deadlineStr}.`,
                 allowReopenKey: `BTL::${orderCode}::${data.btlDelivered ? "FULL" : "COC"}`
             });
         } else if (isManual && stEl) {
-            stEl.textContent = " Chưa nhận được Email biến động số dư từ ngân hàng ACB cho mã #" + orderCode + ". Hệ thống sẽ tự động cập nhật ngay khi tiền về!";
+            stEl.textContent = " Sau khi thanh toán, hệ thống sẽ gửi về mail đăng ký trong vòng 5 phút.";
         }
     } catch (e) {
         if (isManual && stEl) {
-            stEl.textContent = " Đang kết nối máy chủ đối soát ACB. Hệ thống vẫn đang quét tự động mỗi 5 giây...";
+            stEl.textContent = " Sau khi thanh toán, hệ thống sẽ gửi về mail đăng ký trong vòng 5 phút.";
         }
     } finally {
         isServiceVerifyInFlight = false;
@@ -5971,39 +6193,49 @@ dvtlRefreshHeaderGoogleBtn = function(cust) {
 
     window.syncDocCheckoutGoogleUi = function() {
         const cust = (typeof getSyncedCustomerLocal === "function" ? getSyncedCustomerLocal() : null) || {};
-        const loggedIn = isCustomerGoogleLoggedIn(cust);
-        const savedEmail = loggedIn ? String(cust.email || "").trim().toLowerCase() : "";
-        const savedName = loggedIn ? String(cust.name || "").trim() : "";
+        const rawSavedEmail = String(cust.email || localStorage.getItem("dvs_cust_email") || localStorage.getItem("dvtl_guest_checkout_email") || "").trim().toLowerCase();
+        const savedEmail = isValidCheckoutEmail_(rawSavedEmail) ? rawSavedEmail : "";
+        const savedName = String(cust.name || localStorage.getItem("dvs_cust_name") || "").trim();
         const savedPhone = String(cust.phone || localStorage.getItem("dvs_cust_phone") || "").replace(/\[.*\]/g, "").trim();
+        const hasValidPhone = /^0\d{9,10}$/.test(savedPhone.replace(/\D+/g, ""));
 
         const bannerEl = document.getElementById("docGoogleLoggedBanner");
         const emailWrapEl = document.getElementById("docEmailInputWrap");
         const savedTxtEl = document.getElementById("docSavedAccountText");
         const emailInputEl = document.getElementById("checkoutEmailInput");
         const phoneInputEl = document.getElementById("checkoutPhoneInput");
+        const phoneWrapEl = phoneInputEl ? phoneInputEl.parentElement : null;
+        const stepHdrEl = bannerEl ? bannerEl.previousElementSibling : null;
 
+        if (emailInputEl && savedEmail && !emailInputEl.value) emailInputEl.value = savedEmail;
         if (phoneInputEl && savedPhone && !phoneInputEl.value) phoneInputEl.value = savedPhone;
 
-        if (loggedIn && savedEmail) {
+        if (savedEmail) {
             if (bannerEl) bannerEl.classList.remove("hidden");
             if (emailWrapEl) emailWrapEl.classList.add("hidden");
-            if (savedTxtEl) savedTxtEl.textContent = savedName ? `${savedName} (${savedEmail})` : savedEmail;
+            if (phoneWrapEl) phoneWrapEl.classList.toggle("hidden", hasValidPhone);
+            if (stepHdrEl) stepHdrEl.classList.toggle("hidden", hasValidPhone);
+            if (savedTxtEl) {
+                const base = savedName ? `${savedName} (${savedEmail})` : savedEmail;
+                savedTxtEl.textContent = hasValidPhone ? `${base} · ${savedPhone}` : base;
+            }
             if (emailInputEl) emailInputEl.value = savedEmail;
         } else {
             if (bannerEl) bannerEl.classList.add("hidden");
             if (emailWrapEl) emailWrapEl.classList.remove("hidden");
-            if (emailInputEl && emailInputEl.value === String(cust.email || "").trim().toLowerCase() && !loggedIn) {
-                emailInputEl.value = "";
-            }
+            if (phoneWrapEl) phoneWrapEl.classList.remove("hidden");
+            if (stepHdrEl) stepHdrEl.classList.remove("hidden");
         }
+        try { updateDocQrGuardUi_(); } catch (_) {}
     };
 
     window.syncCourseCheckoutGoogleUi = function() {
         const cust = (typeof getSyncedCustomerLocal === "function" ? getSyncedCustomerLocal() : null) || {};
-        const loggedIn = isCustomerGoogleLoggedIn(cust);
-        const savedEmail = loggedIn ? String(cust.email || "").trim().toLowerCase() : "";
-        const savedName = loggedIn ? String(cust.name || "").trim() : "";
+        const rawSavedEmail = String(cust.email || localStorage.getItem("dvs_cust_email") || localStorage.getItem("dvtl_guest_checkout_email") || "").trim().toLowerCase();
+        const savedEmail = isValidCheckoutEmail_(rawSavedEmail) ? rawSavedEmail : "";
+        const savedName = String(cust.name || localStorage.getItem("dvs_cust_name") || "").trim();
         const savedPhone = String(cust.phone || localStorage.getItem("dvs_cust_phone") || "").replace(/\[.*\]/g, "").trim();
+        const hasValidPhone = /^0\d{9,10}$/.test(savedPhone.replace(/\D+/g, ""));
 
         const bannerEl = document.getElementById("courseSavedAccountBanner");
         const emailWrapEl = document.getElementById("courseEmailInputWrap");
@@ -6011,22 +6243,30 @@ dvtlRefreshHeaderGoogleBtn = function(cust) {
         const emailInputEl = document.getElementById("courseStudentEmail");
         const phoneInputEl = document.getElementById("courseStudentPhone");
         const nameInputEl = document.getElementById("courseStudentName");
+        const phoneWrapEl = phoneInputEl ? phoneInputEl.parentElement : null;
+        const stepHdrEl = bannerEl ? bannerEl.previousElementSibling : null;
 
         if (nameInputEl && savedName) nameInputEl.value = savedName;
+        if (emailInputEl && savedEmail && !emailInputEl.value) emailInputEl.value = savedEmail;
         if (phoneInputEl && savedPhone && !phoneInputEl.value) phoneInputEl.value = savedPhone;
 
-        if (loggedIn && savedEmail) {
+        if (savedEmail) {
             if (bannerEl) bannerEl.classList.remove("hidden");
             if (emailWrapEl) emailWrapEl.classList.add("hidden");
-            if (savedTxtEl) savedTxtEl.textContent = savedName ? `${savedName} (${savedEmail})` : savedEmail;
+            if (phoneWrapEl) phoneWrapEl.classList.toggle("hidden", hasValidPhone);
+            if (stepHdrEl) stepHdrEl.classList.toggle("hidden", hasValidPhone);
+            if (savedTxtEl) {
+                const base = savedName ? `${savedName} (${savedEmail})` : savedEmail;
+                savedTxtEl.textContent = hasValidPhone ? `${base} · ${savedPhone}` : base;
+            }
             if (emailInputEl) emailInputEl.value = savedEmail;
         } else {
             if (bannerEl) bannerEl.classList.add("hidden");
             if (emailWrapEl) emailWrapEl.classList.remove("hidden");
-            if (emailInputEl && emailInputEl.value === String(cust.email || "").trim().toLowerCase() && !loggedIn) {
-                emailInputEl.value = "";
-            }
+            if (phoneWrapEl) phoneWrapEl.classList.remove("hidden");
+            if (stepHdrEl) stepHdrEl.classList.remove("hidden");
         }
+        try { updateCourseQrGuardUi_(); } catch (_) {}
     };
 
     window.adjustCheckoutFormForAuthState = function(modalType) {
@@ -6304,7 +6544,7 @@ function renderFacultyOptions(list) {
         <span class="dvs-uni-name-text">
           ${item.name}
         </span>
-        ${isSel ? '<span class="dvs-uni-check">✓</span>' : ''}
+        ${isSel ? '<span class="dvs-uni-check"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>' : ''}
       </div>
     `;
   }).join("");
@@ -6482,4 +6722,78 @@ function toggleStudyEmbedFullscreen() {
   } else {
     setTimeout(applyUrlQueryFilters, 250);
   }
+})();
+
+
+// Sync active Signal Gold highlight on mobileBottomNav
+(function () {
+  function syncMainWebMobileBottomNav(viewId) {
+    var nav = document.getElementById("mobileBottomNav");
+    if (!nav) return;
+    nav.querySelectorAll("button[data-mob-view]").forEach(function (btn) {
+      var active = btn.getAttribute("data-mob-view") === viewId;
+      btn.classList.toggle("text-[#FFA000]", active);
+      btn.classList.toggle("bg-white/15", active);
+      btn.classList.toggle("text-white/80", !active);
+    });
+  }
+  var origSwitchView = window.switchView;
+  if (typeof origSwitchView === "function") {
+    window.switchView = function (viewName) {
+      var res = origSwitchView.apply(this, arguments);
+      syncMainWebMobileBottomNav(viewName || "home");
+      return res;
+    };
+  }
+  document.addEventListener("DOMContentLoaded", function () {
+    var hash = (window.location.hash || "").replace("#", "") || "home";
+    syncMainWebMobileBottomNav(hash);
+  });
+})();
+
+
+/* ==========================================================================
+   v19.0 MOBILE QUICK MENU, DARK MODE & NON-INTRUSIVE FLOATING SUPPORT GUARD
+   ========================================================================== */
+
+
+window.toggleWebDarkMode = function() {
+    const root = document.documentElement;
+    const isDark = root.classList.toggle("dark");
+    try { localStorage.setItem("dvtl_web_theme", isDark ? "dark" : "light"); } catch (_) {}
+};
+
+(function initV19MobileUxGuards() {
+    try {
+        const savedTheme = localStorage.getItem("dvtl_web_theme");
+        if (savedTheme === "dark") document.documentElement.classList.add("dark");
+    } catch (_) {}
+
+    document.addEventListener("focusin", (ev) => {
+        const t = ev.target;
+        if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "SELECT") && t.type !== "range" && t.type !== "checkbox") {
+            document.body.classList.add("dvtl-input-focused");
+            const stack = document.getElementById("dvtlFloatingSupportStack");
+            if (stack) stack.classList.remove("mob-support-expanded");
+        }
+    });
+    document.addEventListener("focusout", () => {
+        setTimeout(() => {
+            const a = document.activeElement;
+            const stillInput = a && (a.tagName === "INPUT" || a.tagName === "TEXTAREA" || a.tagName === "SELECT") && a.type !== "range" && a.type !== "checkbox";
+            if (!stillInput) document.body.classList.remove("dvtl-input-focused");
+        }, 120);
+    });
+    document.addEventListener("click", (ev) => {
+        const stack = document.getElementById("dvtlFloatingSupportStack");
+        if (stack && stack.classList.contains("mob-support-expanded") && !stack.contains(ev.target)) {
+            stack.classList.remove("mob-support-expanded");
+        }
+    });
+    document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState === "hidden") {
+            try { flushDocOrderToBackendNow_(); } catch (_) {}
+            try { flushCourseOrderToBackendNow_(); } catch (_) {}
+        }
+    });
 })();

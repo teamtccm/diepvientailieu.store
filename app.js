@@ -996,7 +996,7 @@ function isExcludedOutlineDoc(d) {
     if (norm.includes("quan ly hanh chinh nha nuoc")) return true;
     if (norm.includes("htddhdvtl") || norm.includes("httdhdvtl") || norm.includes("he thong tu dong hoa")) return true;
     const baseClean = removeVietnameseTones(d.baseName || d.rawName || "").replace(/\.(docx?|pdf|xlsx?|pptx?|txt)$/i, "").replace(/^(?:bo\s+)?de\s+cuong\s+/i, "").trim();
-    if (/^de\s*(?:so|thi(?:\s*so)?)?\s*(?:\d+|n)\b/i.test(baseClean)) return true;
+    if (/(?:^|[\s\-_(])de\s*(?:so|thi(?:\s*so)?)?\s*(?:\d+|n)(?:$|[\s\-_.)])/i.test(baseClean)) return true;
     return false;
 }
 
@@ -1086,6 +1086,161 @@ function scoreDocMatch(d, qLower, qNorm, qClean) {
 }
 
 
+
+window._onDemandOutlineCache = window._onDemandOutlineCache || {};
+window._onDemandRejectedInfo = null;
+
+function isValidVietnameseWordOrLoanword(wordRaw) {
+    const w = String(wordRaw || "").trim();
+    if (!w) return false;
+    if (/^([1-9]\d?|i{1,3}|iv|v|vi{0,3}|ix|x|a|b|c\+\+|c#)$/i.test(w)) return true;
+    if (/(.)\1\1/i.test(w)) return false;
+
+    const wLow = w.toLowerCase();
+    const asciiLoanwords = new Set([
+        "marketing", "logistics", "accounting", "finance", "economics", "microeconomics", "macroeconomics",
+        "econometrics", "management", "audit", "auditing", "tax", "banking", "business", "commerce",
+        "tourism", "hotel", "law", "civil", "criminal", "python", "java", "javascript", "typescript",
+        "sql", "mysql", "postgresql", "mongodb", "html", "css", "react", "nodejs", "php", "cpp", "csharp",
+        "ai", "ml", "data", "bigdata", "cloud", "linux", "devops", "autocad", "solidworks", "revit",
+        "sap", "erp", "spss", "stata", "eviews", "excel", "word", "powerpoint", "photoshop", "illustrator",
+        "figma", "english", "chinese", "japanese", "korean", "french", "german", "toeic", "ielts", "hsk",
+        "topik", "jlpt", "cad", "bim", "plc", "iot", "robotics", "vlsi", "fpga", "calculus", "algebra",
+        "statistics", "probability", "physics", "chemistry", "biology", "anatomy", "physiology", "nursing",
+        "blockchain", "fintech", "startup", "pr", "seo", "digital", "content", "media", "design", "ui", "ux",
+        "micro", "macro", "supply", "chain", "corporate", "financial", "international", "public", "project"
+    ]);
+    if (asciiLoanwords.has(wLow)) return true;
+
+    if (/[jwzf]/i.test(wLow)) return false;
+    const vnSyllableRe = /^(?:b|ch|c|đ|d|gh|gi|g|h|kh|k|l|m|ngh|ng|nh|n|ph|p|qu|r|s|th|tr|t|v|x)?[aàáảãạăằắẳẵặâầấẩẫậeèéẻẽẹêềếểễệiìíỉĩịoòóỏõọôồốổỗộơờớởỡợuùúủũụưừứửữựyỳýỷỹỵ]{1,3}(?:ch|ng|nh|c|m|n|p|t)?$/i;
+    if (!vnSyllableRe.test(wLow)) return false;
+    if (/(.)\1$/i.test(wLow)) return false;
+    return true;
+}
+
+function classifySubjectDisciplineStrict(normSubject) {
+    const t = String(normSubject || "").toLowerCase().trim();
+    if (!t || t.length < 4) return null;
+
+    const nonSubjectStop = /^(xin chao|con meo|con cho|banh mi|tra sua|dien thoai|xe may|di choi|hom nay|ngay mai|cam on|tam biet)$/;
+    if (nonSubjectStop.test(t)) return null;
+
+    const rules = [
+        { disc: "Y_DUOC", cat: "Y - Dược", re: /\b(giai phau|sinh ly|duoc ly|bao che|hoa duoc|duoc lam sang|benh hoc|noi khoa|ngoai khoa|san phu khoa|nhi khoa|dieu duong|y hoc|vi sinh y|ky sinh trung|mien dich|huyet hoc|rang ham mat|y te cong cong|dinh duong|dich te|chan doan hinh anh|phuc hoi chuc nang|y sinh|duoc lieu|kiem nghiem thuoc)\b/ },
+        { disc: "LUAT", cat: "Luật & Pháp Lý", re: /\b(luat|phap luat|to tung|hien phap|tu phap|hinh su|dan su|toi pham hoc|cong chung|hanh chinh|so huu tri tue|canh tranh|hon nhan)\b/ },
+        { disc: "CONG_NGHE", cat: "Công Nghệ & Kỹ Thuật", re: /\b(cong nghe|lap trinh|phan mem|co so du lieu|kien truc may tinh|tri tue nhan tao|hoc may|thi giac may tinh|xu ly anh|an toan|an ninh mang|mang may tinh|he dieu hanh|cau truc du lieu|giai thuat|dien tu|vi dieu khien|xu ly tin hieu|co hoc|suc ben vat lieu|thuy luc|nhiet dong luc|ky thuat|tu dong hoa|robot|autocad|ket cau|be tong|dia ky thuat|trac dia|vat lieu xay dung|xay dung|kien truc|co khi|che tao may|o to|hang khong|vien thong|tin hoc|web|python|java|sql|iot|plc|cad|bim)\b/ },
+        { disc: "TAI_CHINH", cat: "Tài Chính - Ngân Hàng - Kế Toán", re: /\b(tai chinh|ngan hang|ke toan|kiem toan|thue|chung khoan|thanh toan quoc te|tham dinh gia|dau tu|bao hiem|tien te|tin dung|bao cao tai chinh|ngan sach|tai san)\b/ },
+        { disc: "QUAN_TRI", cat: "Kinh Tế - Quản Trị - Marketing", re: /\b(quan tri|marketing|logistics|chuoi cung ung|thuong mai dien tu|kinh doanh|kinh te|hanh vi khach hang|hanh vi nguoi tieu dung|khoi nghiep|du an|nhan luc|ban hang|thuong hieu|chien luoc|ngoai thuong|xuat nhap khau|hai quan|thuong mai)\b/ },
+        { disc: "NGOAI_NGU", cat: "Ngoại Ngữ", re: /\b(tieng anh|tieng trung|tieng nhat|tieng han|tieng phap|tieng duc|ngu am|ngu phap|ngu nghia|ngu dung|bien dich|phien dich|dich thuat|van hoc anh|van hoa anh my|giao tiep lien van hoa|english|chinese|japanese|korean|toeic|ielts|hsk|topik|jlpt)\b/ },
+        { disc: "SU_PHAM", cat: "Sư Phạm & Giáo Dục", re: /\b(giao duc|su pham|day hoc|ly luan day hoc|tam ly hoc lua tuoi|tam ly hoc su pham|quan ly giao duc|mam non|tieu hoc)\b/ },
+        { disc: "DU_LICH", cat: "Du Lịch - Khách Sạn", re: /\b(du lich|khach san|nha hang|lu hanh|le tan|buong phong|tuyen diem|am thuc|su kien)\b/ },
+        { disc: "XA_HOI", cat: "Xã Hội - Tâm Lý - Truyền Thông", re: /\b(tam ly|xa hoi hoc|cong tac xa hoi|quan he cong chung|bao chi|truyen thong|chinh tri hoc|quan he quoc te|van hoc|lich su|dia ly|ngon ngu hoc|van hoa|nhan hoc|luu tru)\b/ },
+        { disc: "DAI_CUONG", cat: "Các Môn Đại Cương", re: /\b(triet hoc|kinh te chinh tri|chu nghia xa hoi|tu tuong ho chi minh|lich su dang|phap luat dai cuong|toan cao cap|giai tich|dai so|xac suat|thong ke|vat ly|hoa hoc|sinh hoc|tin hoc dai cuong|logic hoc|phuong phap nghien cuu|ky nang mem|giao duc quoc phong|moi truong)\b/ }
+    ];
+
+    for (const r of rules) {
+        if (r.re.test(t)) return { discipline: r.disc, category: r.cat };
+    }
+    return null;
+}
+
+function toTitleCaseSubject(raw) {
+    return String(raw || "")
+        .replace(/^(?:bộ\s+)?đề\s+cương\s+/i, "")
+        .replace(/^(?:môn|học\s+phần)\s+/i, "")
+        .trim()
+        .split(/\s+/)
+        .map(w => (/^[A-Z0-9+#]{2,6}$/.test(w) ? w : (w.charAt(0).toUpperCase() + w.slice(1))))
+        .join(" ");
+}
+
+function findMatchingUniversitiesForDiscipline(discipline) {
+    if (typeof UNIVERSITIES === "undefined" || typeof getUniAllowedDisciplines !== "function") return [];
+    return UNIVERSITIES.filter(u => getUniAllowedDisciplines(u.id, u.name).has(discipline));
+}
+
+function buildOnDemandOutlineIfValid(rawQuery) {
+    window._onDemandRejectedInfo = null;
+    const strippedRaw = String(rawQuery || "")
+        .replace(/^(?:bộ\s+)?đề\s+cương\s+/i, "")
+        .replace(/^(?:môn|học\s+phần)\s+/i, "")
+        .replace(/\s+/g, " ")
+        .trim();
+    if (!strippedRaw || strippedRaw.length < 4 || strippedRaw.length > 90) return null;
+
+    const words = strippedRaw.split(/\s+/);
+    if (words.length < 2 && !/^(marketing|logistics|econometrics|macroeconomics|microeconomics|autocad|solidworks|python|photoshop)$/i.test(strippedRaw)) {
+        return null;
+    }
+    if (!words.every(isValidVietnameseWordOrLoanword)) return null;
+
+    const normCleanSubject = removeVietnameseTones(strippedRaw);
+    const cls = classifySubjectDisciplineStrict(normCleanSubject);
+    if (!cls) return null;
+
+    const matchingUnis = findMatchingUniversitiesForDiscipline(cls.discipline);
+    if (!matchingUnis.length) return null;
+
+    let targetUni = null;
+    if (state.selectedUniversity && state.selectedUniversity !== "all") {
+        const selU = UNIVERSITIES.find(u => u.id === state.selectedUniversity);
+        if (selU) {
+            const allowed = getUniAllowedDisciplines(selU.id, selU.name);
+            if (!allowed.has(cls.discipline)) {
+                window._onDemandRejectedInfo = {
+                    subject: toTitleCaseSubject(strippedRaw),
+                    category: cls.category,
+                    selectedUniCode: selU.code,
+                    selectedUniName: selU.name,
+                    suggestedUnis: matchingUnis.slice(0, 3).map(u => u.code).join(", ")
+                };
+                return null;
+            }
+            targetUni = selU;
+        }
+    }
+
+    if (!targetUni) {
+        const preferredMap = {
+            "LUAT": "hlu", "Y_DUOC": "hmu", "CONG_NGHE": "bkhn", "TAI_CHINH": "hvtc",
+            "QUAN_TRI": "neu", "NGOAI_NGU": "ulis", "SU_PHAM": "hnue", "DU_LICH": "tmu",
+            "XA_HOI": "ussh", "DAI_CUONG": "neu"
+        };
+        const prefId = preferredMap[cls.discipline];
+        targetUni = matchingUnis.find(u => u.id === prefId) || matchingUnis[0];
+    }
+
+    const titleSubject = toTitleCaseSubject(strippedRaw);
+    const slugSku = normCleanSubject.replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "").toUpperCase().slice(0, 28);
+    const docObj = {
+        id: "ONDEMAND-" + slugSku + "-" + targetUni.id.toUpperCase(),
+        code: "ONDEMAND_" + slugSku,
+        baseName: "Đề Cương " + titleSubject,
+        rawName: "Đề Cương " + titleSubject + ".docx",
+        category: cls.category,
+        discipline: cls.discipline,
+        icon: "",
+        gradient: "from-blue-900 via-indigo-950 to-[#0A143D]",
+        accentColor: "text-amber-300",
+        pages: 32,
+        rating: 4.9,
+        reviewsCount: 64,
+        downloads: "1.1k+",
+        price: 50000,
+        originalPrice: 140000,
+        badge: "Chuẩn Ngành " + cls.category,
+        tags: ["Đúng Ngành " + targetUni.code, "Có Ở " + matchingUnis.length + " Trường"],
+        description: `Tài liệu môn ${titleSubject} (${cls.category}) xác thực đào tạo tại ${targetUni.name} (${targetUni.code}) và ${Math.max(1, matchingUnis.length - 1)} trường cùng khối ngành.`,
+        driveId: "",
+        isReal: true,
+        isOnDemand: true,
+        university: targetUni.id,
+        matchingUniCodes: matchingUnis.slice(0, 6).map(u => u.code)
+    };
+    window._onDemandOutlineCache[docObj.id] = docObj;
+    return docObj;
+}
 
 function filterDocuments() {
 
@@ -1200,11 +1355,14 @@ function filterDocuments() {
             displayScored.sort((a, b) => b.score - a.score);
         }
 
-        // Prioritize real documents; strictly NO fallback to forbidden-discipline outlines!
+        // Prioritize real documents; if none found, validate spelling + discipline + university for on-demand creation
         if (realScored.length > 0) {
             list = realScored.map(item => item.doc);
-        } else {
+        } else if (displayScored.length > 0) {
             list = displayScored.map(item => item.doc);
+        } else {
+            const onDemandDoc = buildOnDemandOutlineIfValid(rawQ);
+            list = onDemandDoc ? [onDemandDoc] : [];
         }
 
     } else {
@@ -1255,7 +1413,7 @@ function filterDocuments() {
     }
 
     // Category tab filter
-    if (state.activeCategory && state.activeCategory !== "all") {
+    if (state.activeCategory && state.activeCategory !== "all" && !hasSearch) {
         list = list.filter(d => d.category === state.activeCategory);
     }
 
@@ -1467,11 +1625,14 @@ function renderDocuments(preserveScrollLimit = false) {
     }
 
     if (docs.length === 0) {
+        const rej = window._onDemandRejectedInfo;
         const selectedUniObj = UNIVERSITIES.find(u => u.id === state.selectedUniversity);
         const fallbackBadge = selectedUniObj?.code || "ĐẠI CƯƠNG TOÀN QUỐC";
-        const uniFilterNote = selectedUniObj
-            ? `Hệ thống đang lọc chặt theo nhóm ngành đào tạo của trường <strong>${selectedUniObj.code} — ${selectedUniObj.name}</strong> để tránh hiển thị nhầm môn trái ngành. Nếu bạn cần tra cứu mở rộng hoặc đặt soạn riêng, hãy bấm tìm tất cả trường hoặc nhắn Zalo!`
-            : `Đừng lo! Điệp Viên Tài Liệu có kho tài liệu riêng đầy đủ mọi môn theo trường ${fallbackBadge}. Bạn hãy nhắn Zalo để nhân viên gửi link Google Drive cho bạn ngay nhé!`;
+        const uniFilterNote = rej
+            ? `${rej.selectedUniName} không đào tạo chuyên ngành <strong>${rej.category}</strong> cho môn <strong>${rej.subject}</strong>. Bạn hãy chọn các trường có ngành này như: <strong>${rej.suggestedUnis}</strong> hoặc bấm Tìm trên Tất Cả Trường!`
+            : (selectedUniObj
+                ? `Hệ thống đang lọc chặt theo nhóm ngành đào tạo của trường <strong>${selectedUniObj.code} — ${selectedUniObj.name}</strong> để tránh hiển thị nhầm môn trái ngành. Nếu bạn cần tra cứu mở rộng hoặc kiểm tra lại đúng chính tả, hãy bấm tìm tất cả trường hoặc nhắn Zalo!`
+                : `Vui lòng kiểm tra lại <strong>đúng chính tả tên môn học</strong> hoặc nhắn Zalo để nhân viên hỗ trợ tìm đúng tài liệu trường ${fallbackBadge} cho bạn ngay nhé!`);
         const expandSearchBtn = selectedUniObj
             ? `<button onclick="clearUniSelection(event)" class="inline-flex items-center gap-2 px-5 py-3 bg-amber-400 hover:bg-amber-300 text-slate-950 font-black rounded-xl shadow transition">
                     <span>Mở rộng tìm trên Tất Cả Trường</span>
@@ -1637,10 +1798,11 @@ function onDocCheckoutContactInput(immediate = false) {
 
 function openDocCheckoutModal(docId, customTitle = null) {
     let doc = (typeof REAL_DOCUMENTS_DATABASE !== 'undefined' ? REAL_DOCUMENTS_DATABASE.find(d => d.id === docId) : null)
-           || DOCUMENTS_DATABASE.find(d => d.id === docId);
+           || DOCUMENTS_DATABASE.find(d => d.id === docId)
+           || (window._onDemandOutlineCache ? window._onDemandOutlineCache[docId] : null);
     if (!doc) return;
 
-    if (!doc.driveId && typeof REAL_DOCUMENTS_DATABASE !== 'undefined') {
+    if (!doc.driveId && !doc.isOnDemand && typeof REAL_DOCUMENTS_DATABASE !== 'undefined') {
         const codeU = String(doc.code || "").trim().toUpperCase();
         const strippedCode = codeU.replace(/\d+$/, "");
         const normBase = removeVietnameseTones(doc.baseName || "").replace(/\b(de|cuong|mon|hoc|phan|on|tap|ung|dung|full)\b/g, "").replace(/\s+/g, " ").trim();

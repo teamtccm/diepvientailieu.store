@@ -4565,7 +4565,7 @@ NỘI DUNG BÀI GIẢNG & NOTE:
     # =========================================================================
     DVTL_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbxMOdsNkhY8-5xQtZ_86STf781VdFJbRsLkK6n8qRF4ENqreMsl4CdELYn-85wHcqvx/exec"
     DVTL_KHO_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbxMOdsNkhY8-5xQtZ_86STf781VdFJbRsLkK6n8qRF4ENqreMsl4CdELYn-85wHcqvx/exec"
-    DVTL_TELEGRAM_BOT_TOKEN = "8783402263:AAHBLBGamMK4IRaYpW3tRrc719T4FREMRYg"
+    DVTL_TELEGRAM_BOT_TOKEN = ""
     DVTL_TELEGRAM_GROUP_ID = "-5515040883"
     DVTL_DEFAULT_BANK = {
         "bankName": "ACB",
@@ -4579,9 +4579,7 @@ NỘI DUNG BÀI GIẢNG & NOTE:
     # CHẾ ĐỘ KIỂM TRA TẠM THỜI: Khi True, ấn Mua trên App sẽ mở khóa ngay không cần xác thực thanh toán.
     # Đổi thành False để khóa lại: bắt buộc mua khóa nào mở khóa đó theo đúng Email + SĐT.
     DVTL_TEMP_AUTO_UNLOCK_ON_BUY = False
-    DVTL_ADMIN_ACCOUNTS = {
-        "diepvientailieu@gmail.com": ("0792453169", "dvtl@2026", "admin123", ""),
-    }
+    DVTL_ADMIN_ACCOUNTS = {}
     DVTL_DRIVE_COURSES_MAP = {
             "ALL-COURSES-399K": {
                     "folderId": "1xEi1TWFZKLTBBp4tJVXoOv9XB9qNUo_a",
@@ -5429,6 +5427,8 @@ NỘI DUNG BÀI GIẢNG & NOTE:
         return sess
 
     def _send_dvtl_telegram(self, html_msg: str) -> bool:
+        if not self.DVTL_TELEGRAM_BOT_TOKEN:
+            return False
         try:
             sess = self._get_dvtl_http()
             url = f"https://api.telegram.org/bot{self.DVTL_TELEGRAM_BOT_TOKEN}/sendMessage"
@@ -5716,8 +5716,7 @@ NỘI DUNG BÀI GIẢNG & NOTE:
                                     sess.post(
                                         self.DVTL_KHO_WEBHOOK_URL,
                                         json={
-                                            "secret": "DVTL_SECRET_2026_TCCM_TO_DIEPVIEN",
-                                            "email": cust_email,
+                                                                                        "email": cust_email,
                                             "name": cust_name,
                                             "orderCode": order_code,
                                             "itemName": item_name or c_info.get("folderName"),
@@ -5734,8 +5733,7 @@ NỘI DUNG BÀI GIẢNG & NOTE:
                                     sess.post(
                                         self.DVTL_KHO_WEBHOOK_URL,
                                         json={
-                                            "secret": "DVTL_SECRET_2026_TCCM_TO_DIEPVIEN",
-                                            "email": cust_email,
+                                                                                        "email": cust_email,
                                             "name": cust_name,
                                             "orderCode": order_code,
                                             "itemName": item_name or f"Đề Cương #{sku_unlocked}",

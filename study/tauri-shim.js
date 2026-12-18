@@ -15,6 +15,67 @@ window.folderUrlWithAuth = function (rawUrl, emailStr) {
   const isMobileTouch = (navigator.maxTouchPoints > 0 && /iPhone|iPad|iPod|Android|Mobile/i.test(navigator.userAgent || ""));
   const WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbxMOdsNkhY8-5xQtZ_86STf781VdFJbRsLkK6n8qRF4ENqreMsl4CdELYn-85wHcqvx/exec";
 
+  // Course Bundle & License Expansion (100% parity with Desktop App & GAS)
+  const ALL_KNOWN_COURSE_KEYS = ["ALL-COURSES-399K", "C199-HSA", "C199-KHTN1", "C199-KHTN2", "C199-KHXH1", "C199-KHXH2", "C199-TSA", "C199-VACT", "COURSE-BCA-QDA-VSAT", "COURSE-DGNL-HSA", "COURSE-DGNL-VACT", "COURSE-DGTD-TSA", "COURSE-ITEM-01", "COURSE-ITEM-02", "COURSE-ITEM-03", "COURSE-ITEM-04", "COURSE-ITEM-05", "COURSE-ITEM-06", "COURSE-ITEM-07", "COURSE-ITEM-08", "COURSE-ITEM-09", "COURSE-ITEM-10", "COURSE-ITEM-11", "COURSE-ITEM-12", "COURSE-ITEM-13", "COURSE-ITEM-14", "COURSE-ITEM-15", "COURSE-ITEM-16", "COURSE-ITEM-17", "COURSE-ITEM-18", "COURSE-ITEM-19", "COURSE-ITEM-20", "COURSE-ITEM-21", "COURSE-ITEM-22", "COURSE-ITEM-23", "COURSE-ITEM-24", "COURSE-ITEM-25", "COURSE-ITEM-26", "COURSE-ITEM-27", "COURSE-ITEM-28", "COURSE-ITEM-29", "COURSE-ITEM-30", "COURSE-ITEM-31", "COURSE-ITEM-32", "COURSE-ITEM-33", "COURSE-ITEM-34", "COURSE-ITEM-35", "COURSE-ITEM-36", "COURSE-ITEM-37", "COURSE-ITEM-38", "COURSE-ITEM-39", "COURSE-ITEM-40", "COURSE-ITEM-41", "COURSE-ITEM-42", "COURSE-ITEM-43", "COURSE-ITEM-44", "COURSE-ITEM-45", "COURSE-ITEM-46", "COURSE-ITEM-47", "COURSE-ITEM-48", "COURSE-ITEM-49", "COURSE-ITEM-50", "COURSE-K10-LOP11", "COURSE-K9-LOP12", "COURSE-SUBJ-ANH12-2K9", "COURSE-SUBJ-HOA11-2K10", "COURSE-SUBJ-HOA12-2K9", "COURSE-SUBJ-LY11-2K10", "COURSE-SUBJ-LY12-2K9", "COURSE-SUBJ-TIN11-2K10", "COURSE-SUBJ-TOAN11-2K10", "COURSE-SUBJ-TOAN12-2K9", "COURSE-SUBJ-TOPUNI12-2K9", "DV199HSA", "DV199KHTN1", "DV199KHTN2", "DV199KHXH1", "DV199KHXH2", "DV199TSA", "DV199VACT", "DV69ANHLIEU", "DV69ANHMP", "DV69ANHNT", "DV69DIATAI", "DV69DIATUNG", "DV69HOANGOC", "DV69HOATRONG", "DV69HSAEDU", "DV69HSAEMP", "DV69HSAHM", "DV69HSAMAP", "DV69LYBIEN", "DV69LYTIEN", "DV69LYUNG", "DV69SINHDUONG", "DV69SINHNGHE", "DV69SUHUONG", "DV69SUSEN", "DV69TOANDUC", "DV69TOANMAP", "DV69TOANNT", "DV69TOANSHIP", "DV69TOANTIEN", "DV69TSABMC", "DV69TSAHM", "DV69VACTEMP", "DV69VACTHM", "DV69VACTMAP", "DV69VANNT", "DV69VANSM", "DVFULL399", "ENG-01", "FULL-COMBO-399K", "HSA-01", "K69-ANH-LIEU", "K69-ANH-MP", "K69-ANH-NT", "K69-DIA-TAI", "K69-DIA-TUNG", "K69-HOA-NGOC", "K69-HOA-TRONG", "K69-HSA-EDU", "K69-HSA-EMPIRE", "K69-HSA-HOCMAI", "K69-HSA-MAP", "K69-LY-BIEN", "K69-LY-TIEN", "K69-LY-UNG", "K69-SINH-DUONG", "K69-SINH-NGHE", "K69-SU-HUONG", "K69-SU-SEN", "K69-TOAN-DUC", "K69-TOAN-MAP", "K69-TOAN-NT", "K69-TOAN-SHIPPER", "K69-TOAN-TIEN", "K69-TSA-BMC", "K69-TSA-HOCMAI", "K69-VACT-EMPIRE", "K69-VACT-HOCMAI", "K69-VACT-MAP", "K69-VAN-NT", "K69-VAN-SM", "KT-01", "LAW-01", "MAC-01", "RES-01", "TCC-01", "TSA-01", "VACT-01"];
+  const COMBO_CHILD_COURSES_MAP = {"ALL-COURSES-399K": ["C199-HSA", "C199-KHTN1", "C199-KHTN2", "C199-KHXH1", "C199-KHXH2", "C199-TSA", "C199-VACT", "DV199HSA", "DV199KHTN1", "DV199KHTN2", "DV199KHXH1", "DV199KHXH2", "DV199TSA", "DV199VACT", "DV69ANHLIEU", "DV69ANHMP", "DV69ANHNT", "DV69DIATAI", "DV69DIATUNG", "DV69HOANGOC", "DV69HOATRONG", "DV69HSAEDU", "DV69HSAEMP", "DV69HSAHM", "DV69HSAMAP", "DV69LYBIEN", "DV69LYTIEN", "DV69LYUNG", "DV69SINHDUONG", "DV69SINHNGHE", "DV69SUHUONG", "DV69SUSEN", "DV69TOANDUC", "DV69TOANMAP", "DV69TOANNT", "DV69TOANSHIP", "DV69TOANTIEN", "DV69TSABMC", "DV69TSAHM", "DV69VACTEMP", "DV69VACTHM", "DV69VACTMAP", "DV69VANNT", "DV69VANSM", "DVFULL399", "K69-ANH-LIEU", "K69-ANH-MP", "K69-ANH-NT", "K69-DIA-TAI", "K69-DIA-TUNG", "K69-HOA-NGOC", "K69-HOA-TRONG", "K69-HSA-EDU", "K69-HSA-EMPIRE", "K69-HSA-HOCMAI", "K69-HSA-MAP", "K69-LY-BIEN", "K69-LY-TIEN", "K69-LY-UNG", "K69-SINH-DUONG", "K69-SINH-NGHE", "K69-SU-HUONG", "K69-SU-SEN", "K69-TOAN-DUC", "K69-TOAN-MAP", "K69-TOAN-NT", "K69-TOAN-SHIPPER", "K69-TOAN-TIEN", "K69-TSA-BMC", "K69-TSA-HOCMAI", "K69-VACT-EMPIRE", "K69-VACT-HOCMAI", "K69-VACT-MAP", "K69-VAN-NT", "K69-VAN-SM"], "DVFULL399": ["C199-HSA", "C199-KHTN1", "C199-KHTN2", "C199-KHXH1", "C199-KHXH2", "C199-TSA", "C199-VACT", "DV199HSA", "DV199KHTN1", "DV199KHTN2", "DV199KHXH1", "DV199KHXH2", "DV199TSA", "DV199VACT", "DV69ANHLIEU", "DV69ANHMP", "DV69ANHNT", "DV69DIATAI", "DV69DIATUNG", "DV69HOANGOC", "DV69HOATRONG", "DV69HSAEDU", "DV69HSAEMP", "DV69HSAHM", "DV69HSAMAP", "DV69LYBIEN", "DV69LYTIEN", "DV69LYUNG", "DV69SINHDUONG", "DV69SINHNGHE", "DV69SUHUONG", "DV69SUSEN", "DV69TOANDUC", "DV69TOANMAP", "DV69TOANNT", "DV69TOANSHIP", "DV69TOANTIEN", "DV69TSABMC", "DV69TSAHM", "DV69VACTEMP", "DV69VACTHM", "DV69VACTMAP", "DV69VANNT", "DV69VANSM", "DVFULL399", "K69-ANH-LIEU", "K69-ANH-MP", "K69-ANH-NT", "K69-DIA-TAI", "K69-DIA-TUNG", "K69-HOA-NGOC", "K69-HOA-TRONG", "K69-HSA-EDU", "K69-HSA-EMPIRE", "K69-HSA-HOCMAI", "K69-HSA-MAP", "K69-LY-BIEN", "K69-LY-TIEN", "K69-LY-UNG", "K69-SINH-DUONG", "K69-SINH-NGHE", "K69-SU-HUONG", "K69-SU-SEN", "K69-TOAN-DUC", "K69-TOAN-MAP", "K69-TOAN-NT", "K69-TOAN-SHIPPER", "K69-TOAN-TIEN", "K69-TSA-BMC", "K69-TSA-HOCMAI", "K69-VACT-EMPIRE", "K69-VACT-HOCMAI", "K69-VACT-MAP", "K69-VAN-NT", "K69-VAN-SM"], "C199-KHTN1": ["DV199KHTN1", "DV69LYBIEN", "DV69SINHNGHE", "DV69TOANDUC", "K69-LY-BIEN", "K69-SINH-NGHE", "K69-TOAN-DUC"], "DV199KHTN1": ["DV199KHTN1", "DV69LYBIEN", "DV69SINHNGHE", "DV69TOANDUC", "K69-LY-BIEN", "K69-SINH-NGHE", "K69-TOAN-DUC"], "C199-KHTN2": ["DV199KHTN2", "DV69ANHMP", "DV69LYTIEN", "DV69TOANDUC", "K69-ANH-MP", "K69-LY-TIEN", "K69-TOAN-DUC"], "DV199KHTN2": ["DV199KHTN2", "DV69ANHMP", "DV69LYTIEN", "DV69TOANDUC", "K69-ANH-MP", "K69-LY-TIEN", "K69-TOAN-DUC"], "C199-KHXH1": ["DV199KHXH1", "DV69DIATUNG", "DV69SUHUONG", "DV69VANSM", "K69-DIA-TUNG", "K69-SU-HUONG", "K69-VAN-SM"], "DV199KHXH1": ["DV199KHXH1", "DV69DIATUNG", "DV69SUHUONG", "DV69VANSM", "K69-DIA-TUNG", "K69-SU-HUONG", "K69-VAN-SM"], "C199-KHXH2": ["DV199KHXH2", "DV69ANHMP", "DV69TOANDUC", "DV69VANSM", "K69-ANH-MP", "K69-TOAN-DUC", "K69-VAN-SM"], "DV199KHXH2": ["DV199KHXH2", "DV69ANHMP", "DV69TOANDUC", "DV69VANSM", "K69-ANH-MP", "K69-TOAN-DUC", "K69-VAN-SM"], "C199-HSA": ["DV199HSA", "DV69HSAEDU", "DV69HSAEMP", "DV69HSAHM", "DV69HSAMAP", "K69-HSA-EDU", "K69-HSA-EMPIRE", "K69-HSA-HOCMAI", "K69-HSA-MAP"], "DV199HSA": ["DV199HSA", "DV69HSAEDU", "DV69HSAEMP", "DV69HSAHM", "DV69HSAMAP", "K69-HSA-EDU", "K69-HSA-EMPIRE", "K69-HSA-HOCMAI", "K69-HSA-MAP"], "C199-TSA": ["DV199TSA", "DV69TSABMC", "DV69TSAHM", "K69-TSA-BMC", "K69-TSA-HOCMAI"], "DV199TSA": ["DV199TSA", "DV69TSABMC", "DV69TSAHM", "K69-TSA-BMC", "K69-TSA-HOCMAI"], "C199-VACT": ["DV199VACT", "DV69VACTEMP", "DV69VACTHM", "DV69VACTMAP", "K69-VACT-EMPIRE", "K69-VACT-HOCMAI", "K69-VACT-MAP"], "DV199VACT": ["DV199VACT", "DV69VACTEMP", "DV69VACTHM", "DV69VACTMAP", "K69-VACT-EMPIRE", "K69-VACT-HOCMAI", "K69-VACT-MAP"], "K69-TOAN-DUC": ["DV69TOANDUC"], "DV69TOANDUC": ["DV69TOANDUC"], "K69-TOAN-TIEN": ["DV69TOANTIEN"], "DV69TOANTIEN": ["DV69TOANTIEN"], "K69-TOAN-SHIPPER": ["DV69TOANSHIP"], "DV69TOANSHIP": ["DV69TOANSHIP"], "K69-TOAN-MAP": ["DV69TOANMAP"], "DV69TOANMAP": ["DV69TOANMAP"], "K69-TOAN-NT": ["DV69TOANNT"], "DV69TOANNT": ["DV69TOANNT"], "K69-LY-BIEN": ["DV69LYBIEN"], "DV69LYBIEN": ["DV69LYBIEN"], "K69-LY-TIEN": ["DV69LYTIEN"], "DV69LYTIEN": ["DV69LYTIEN"], "K69-LY-UNG": ["DV69LYUNG"], "DV69LYUNG": ["DV69LYUNG"], "K69-HOA-TRONG": ["DV69HOATRONG"], "DV69HOATRONG": ["DV69HOATRONG"], "K69-HOA-NGOC": ["DV69HOANGOC"], "DV69HOANGOC": ["DV69HOANGOC"], "K69-VAN-SM": ["DV69VANSM"], "DV69VANSM": ["DV69VANSM"], "K69-VAN-NT": ["DV69VANNT"], "DV69VANNT": ["DV69VANNT"], "K69-ANH-MP": ["DV69ANHMP"], "DV69ANHMP": ["DV69ANHMP"], "K69-ANH-LIEU": ["DV69ANHLIEU"], "DV69ANHLIEU": ["DV69ANHLIEU"], "K69-ANH-NT": ["DV69ANHNT"], "DV69ANHNT": ["DV69ANHNT"], "K69-SINH-NGHE": ["DV69SINHNGHE"], "DV69SINHNGHE": ["DV69SINHNGHE"], "K69-SINH-DUONG": ["DV69SINHDUONG"], "DV69SINHDUONG": ["DV69SINHDUONG"], "K69-SU-HUONG": ["DV69SUHUONG"], "DV69SUHUONG": ["DV69SUHUONG"], "K69-SU-SEN": ["DV69SUSEN"], "DV69SUSEN": ["DV69SUSEN"], "K69-DIA-TUNG": ["DV69DIATUNG"], "DV69DIATUNG": ["DV69DIATUNG"], "K69-DIA-TAI": ["DV69DIATAI"], "DV69DIATAI": ["DV69DIATAI"], "K69-HSA-HOCMAI": ["DV69HSAHM"], "DV69HSAHM": ["DV69HSAHM"], "K69-HSA-MAP": ["DV69HSAMAP"], "DV69HSAMAP": ["DV69HSAMAP"], "K69-HSA-EMPIRE": ["DV69HSAEMP"], "DV69HSAEMP": ["DV69HSAEMP"], "K69-HSA-EDU": ["DV69HSAEDU"], "DV69HSAEDU": ["DV69HSAEDU"], "K69-TSA-BMC": ["DV69TSABMC"], "DV69TSABMC": ["DV69TSABMC"], "K69-TSA-HOCMAI": ["DV69TSAHM"], "DV69TSAHM": ["DV69TSAHM"], "K69-VACT-HOCMAI": ["DV69VACTHM"], "DV69VACTHM": ["DV69VACTHM"], "K69-VACT-EMPIRE": ["DV69VACTEMP"], "DV69VACTEMP": ["DV69VACTEMP"], "K69-VACT-MAP": ["DV69VACTMAP"], "DV69VACTMAP": ["DV69VACTMAP"]};
+
+  function expandUnlockedCoursesWeb(rawList) {
+    const set = new Set(
+      (Array.isArray(rawList) ? rawList : [])
+        .map(x => String(x || "").trim().toUpperCase())
+        .filter(Boolean)
+    );
+    if (
+      set.has("ALL-COURSES-399K") ||
+      set.has("COURSE-FULL-399K") ||
+      set.has("DVFULL399") ||
+      set.has("__ALL_COURSES_399K__")
+    ) {
+      set.add("ALL-COURSES-399K");
+      set.add("COURSE-FULL-399K");
+      set.add("DVFULL399");
+      set.add("__ALL_COURSES_399K__");
+      ALL_KNOWN_COURSE_KEYS.forEach(k => set.add(k));
+      return Array.from(set).sort();
+    }
+    const initial = Array.from(set);
+    for (const k of initial) {
+      const children = COMBO_CHILD_COURSES_MAP[k];
+      if (Array.isArray(children)) {
+        children.forEach(c => set.add(String(c).trim().toUpperCase()));
+      }
+    }
+    return Array.from(set).sort();
+  }
+
+  function normalizeWebDeviceLicense(rawObj, fallbackDevId) {
+    const src = (rawObj && typeof rawObj === "object") ? rawObj : {};
+    const devId = String(src.deviceId || fallbackDevId || "").trim() || (typeof getDeviceId === "function" ? getDeviceId() : "DVS-WB-GUEST");
+    const email = String(src.email || src.boundEmail || localStorage.getItem("dvs_cust_email") || "").trim().toLowerCase();
+    const name = String(src.name || localStorage.getItem("dvs_cust_name") || "").trim();
+    const phone = String(src.phone || localStorage.getItem("dvs_cust_phone") || "").trim();
+    const isAdmin = (email === "diepvientailieu@gmail.com");
+    const baseCourses = isAdmin
+      ? ["ALL-COURSES-399K"]
+      : (Array.isArray(src.unlockedCourses) ? src.unlockedCourses : []);
+    const expanded = expandUnlockedCoursesWeb(baseCourses);
+    return {
+      ...src,
+      ok: src.deviceLocked ? false : true,
+      bound: Boolean(email),
+      activated: Boolean(email) || expanded.length > 0,
+      status: email ? "ACTIVE" : "GUEST",
+      isAdmin,
+      deviceId: devId,
+      email,
+      boundEmail: email,
+      name,
+      phone,
+      unlockedCourses: expanded
+    };
+  }
+
+
   // Pre-hydrate customer profile from query params or main website localStorage
   try {
     const qName = (params.get("u") || "").trim();
@@ -26,16 +87,18 @@ window.folderUrlWithAuth = function (rawUrl, emailStr) {
     if (finalEmail && finalEmail.includes("@")) localStorage.setItem("dvs_cust_email", finalEmail);
     if (finalName || finalEmail) {
       const existingLic = JSON.parse(localStorage.getItem("dvs_pwa_license") || "null") || {};
-      const mergedLic = {
+      const mergedCoursesRaw = [
+        ...(Array.isArray(existingLic.unlockedCourses) ? existingLic.unlockedCourses : []),
+        ...(Array.isArray(webSync.unlockedCourses) ? webSync.unlockedCourses : [])
+      ];
+      const mergedLic = normalizeWebDeviceLicense({
         ...existingLic,
         name: finalName || existingLic.name || "",
         email: finalEmail || existingLic.email || "",
         boundEmail: finalEmail || existingLic.boundEmail || "",
         phone: webSync.phone || existingLic.phone || localStorage.getItem("dvs_cust_phone") || "",
-        unlockedCourses: Array.isArray(webSync.unlockedCourses) && webSync.unlockedCourses.length
-          ? webSync.unlockedCourses
-          : (existingLic.unlockedCourses || [])
-      };
+        unlockedCourses: mergedCoursesRaw
+      });
       localStorage.setItem("dvs_pwa_license", JSON.stringify(mergedLic));
       if (finalEmail && finalEmail.includes("@")) {
         const prevG = JSON.parse(localStorage.getItem("dvs_google_user") || "null") || {};
@@ -744,14 +807,20 @@ window.folderUrlWithAuth = function (rawUrl, emailStr) {
   }
 
   async function processPdfFilesList(files, translateToVi = false) {
-    if (!files || !files.length) return;
-    pdfWordState = { running: true, message: `Đang khởi tạo bộ chuyển đổi cho ${files.length} file PDF...`, files: [] };
+    if (!files || !files.length || pdfWordState.running) return;
+    pdfWordState = { running: true, message: `Đang nạp ${files.length} file PDF vào bộ nhớ...`, files: [] };
     try {
+      const bufferedFiles = [];
+      for (const f of files) {
+        const ab = f._preBuf ? f._preBuf : await f.arrayBuffer();
+        bufferedFiles.push({ name: f.name || "Tai_Lieu.pdf", size: f.size || ab.byteLength, buf: ab });
+      }
+      pdfWordState = { running: true, message: `Đang khởi tạo bộ chuyển đổi cho ${bufferedFiles.length} file PDF...`, files: [] };
       await ensurePdfJsReady();
       const outFiles = [];
-      for (const f of files) {
+      for (const f of bufferedFiles) {
         const t0 = Date.now();
-        const buf = await f.arrayBuffer();
+        const buf = f.buf;
         const loadTask = window.pdfjsLib.getDocument({ data: buf, disableWorker: !pdfWorkerBlobUrl });
         const pdf = await loadTask.promise;
         const paras = [];
@@ -861,12 +930,24 @@ window.folderUrlWithAuth = function (rawUrl, emailStr) {
   }
 
   async function convertPdfViaBrowserDialog(translateToVi = false) {
+    if (pdfWordState.running) {
+      return { ok: true, started: true, count: 1, message: pdfWordState.message };
+    }
     const files = await openAttachedFilePicker(".pdf,application/pdf", true);
     if (!files.length) {
       return { ok: false, cancelled: true, message: "Chưa chọn file PDF." };
     }
-    processPdfFilesList(files, translateToVi);
-    return { ok: true, started: true, count: files.length };
+    const preRead = [];
+    for (const f of files) {
+      try {
+        const ab = await f.arrayBuffer();
+        preRead.push({ name: f.name, size: f.size, _preBuf: ab });
+      } catch (_) {
+        preRead.push(f);
+      }
+    }
+    processPdfFilesList(preRead, translateToVi);
+    return { ok: true, started: true, count: preRead.length };
   }
 
   async function pickLocalMediaDialog(accept) {
@@ -1001,11 +1082,17 @@ window.folderUrlWithAuth = function (rawUrl, emailStr) {
       }
       if (cmd === "dvtl_get_ota_status") return { version: "2026.12.18.v28", upToDate: true };
       if (cmd === "dvtl_get_device_license") {
-        try { return JSON.parse(localStorage.getItem("dvs_pwa_license") || "null") || { deviceId: getDeviceId(), unlockedCourses: [] }; }
-        catch { return { deviceId: getDeviceId(), unlockedCourses: [] }; }
+        try {
+          const parsed = JSON.parse(localStorage.getItem("dvs_pwa_license") || "null") || {};
+          const norm = normalizeWebDeviceLicense(parsed, getDeviceId());
+          localStorage.setItem("dvs_pwa_license", JSON.stringify(norm));
+          return norm;
+        } catch {
+          return normalizeWebDeviceLicense({}, getDeviceId());
+        }
       }
       if (cmd === "dvtl_get_payment_account") {
-        return { bankId: "ACB", bankName: "ACB", accountNo: "27820961", accountName: "TRINH DUC THINH" };
+        return { bankId: "ACB", bankName: "ACB", bankCode: "ACB", accountNo: "27820961", accountNumber: "27820961", accountName: "TRINH DUC THINH" };
       }
       if (cmd === "dvtl_verify_account_device" || cmd === "dvtl_save_customer_profile") {
         const em = String(args.email || "").trim().toLowerCase();
@@ -1015,7 +1102,20 @@ window.folderUrlWithAuth = function (rawUrl, emailStr) {
         const res = await fetch(`${WEBHOOK_URL}?action=getCustomerSync&email=${encodeURIComponent(em)}&phone=${encodeURIComponent(ph)}&name=${encodeURIComponent(nm)}&deviceId=${encodeURIComponent(devId)}`);
         const data = await res.json();
         if (data && data.customer) {
-          localStorage.setItem("dvs_pwa_license", JSON.stringify({ ...data.customer, deviceId: devId }));
+          let prevCourses = [];
+          try {
+            const prev = JSON.parse(localStorage.getItem("dvs_pwa_license") || "null") || {};
+            if (prev.email && prev.email === String(data.customer.email || em).toLowerCase()) {
+              prevCourses = Array.isArray(prev.unlockedCourses) ? prev.unlockedCourses : [];
+            }
+          } catch (_) {}
+          const normCust = normalizeWebDeviceLicense({
+            ...data.customer,
+            unlockedCourses: [...prevCourses, ...(Array.isArray(data.customer.unlockedCourses) ? data.customer.unlockedCourses : [])]
+          }, devId);
+          localStorage.setItem("dvs_pwa_license", JSON.stringify(normCust));
+          data.customer = normCust;
+          data.unlockedCourses = normCust.unlockedCourses;
         }
         return data;
       }
@@ -1056,8 +1156,13 @@ window.folderUrlWithAuth = function (rawUrl, emailStr) {
         if (data && (data.paid === true || data.verified === true) && Array.isArray(data.unlockedCourses)) {
           try {
             const lic = JSON.parse(localStorage.getItem("dvs_pwa_license") || "null") || { deviceId: getDeviceId(), unlockedCourses: [] };
-            lic.unlockedCourses = Array.from(new Set([...(lic.unlockedCourses || []), ...data.unlockedCourses]));
-            localStorage.setItem("dvs_pwa_license", JSON.stringify(lic));
+            const normLic = normalizeWebDeviceLicense({
+              ...lic,
+              email: lic.email || String(args.customerEmail || args.email || "").trim().toLowerCase(),
+              unlockedCourses: [...(lic.unlockedCourses || []), ...data.unlockedCourses]
+            }, getDeviceId());
+            localStorage.setItem("dvs_pwa_license", JSON.stringify(normLic));
+            data.unlockedCourses = normLic.unlockedCourses;
           } catch (_) {}
         }
         return data;
@@ -1691,8 +1796,11 @@ window.folderUrlWithAuth = function (rawUrl, emailStr) {
       });
       const inClassroom = Boolean(document.querySelector(".dvs-course-player-wrap"));
       document.body.classList.toggle("dvs-in-classroom", inClassroom);
+      const hasModalOpen = Boolean(document.querySelector(".dvs-qr-modal-backdrop, .dvs-unlock-modal-backdrop, .modal-backdrop, #dvsStudyZaloModal.open"));
+      document.body.classList.toggle("dvs-modal-open", hasModalOpen);
       const activeSideBtn = document.querySelector("aside.sidebar .nav-item.active");
       const activeTxt = (activeSideBtn ? activeSideBtn.textContent : "").trim().toLowerCase();
+      document.body.classList.toggle("dvs-on-typing", activeTxt.includes("luyện gõ"));
       let activeKey = "drawer";
       if (activeTxt.includes("trang chủ")) activeKey = "home";
       else if (activeTxt.includes("khóa học")) activeKey = "watch";

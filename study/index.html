@@ -22,7 +22,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800;900&family=Plus+Jakarta+Sans:wght@600;700;800;900&display=swap" rel="stylesheet">
-    <script src="./tauri-shim.js?v=28.1"></script>
+    <script src="./tauri-shim.js?v=28.2"></script>
     <script type="module" crossorigin src="./assets/index-SSdWYvRZ.js?v=28.0"></script>
     <link rel="stylesheet" crossorigin href="./assets/index-si95EOa3.css?v=28.0">
         <style id="dvs-mobile-responsive">
@@ -1649,6 +1649,38 @@
           min-height: 150px !important;
         }
       }
+
+        /* v28.2 Mobile Polish: Modal Z-Index, 1-Col Form Inputs in Payment Modal & Zero Chat Overlap */
+        #dvsStudyFloatingChat {
+          z-index: 9980 !important;
+        }
+        body.dvs-modal-open #dvsStudyFloatingChat {
+          display: none !important;
+        }
+        @media (max-width: 768px) {
+          #dvsStudyFloatingChat {
+            right: 8px !important;
+            bottom: calc(68px + env(safe-area-inset-bottom, 0px)) !important;
+            transform: scale(0.84) !important;
+            transform-origin: bottom right !important;
+          }
+          body.dvs-on-typing .main-stage {
+            padding-bottom: 136px !important;
+          }
+          body.dvs-on-typing #dvsMobileTypingInput {
+            padding-right: 118px !important;
+          }
+          body.dvs-on-typing #dvsStudyFloatingChat {
+            bottom: calc(66px + env(safe-area-inset-bottom, 0px)) !important;
+            opacity: 0.92;
+          }
+          .dvs-qr-modal-card div[style*="grid-template-columns"],
+          .dvs-unlock-modal-card div[style*="grid-template-columns"],
+          .modal-backdrop > div div[style*="grid-template-columns"] {
+            grid-template-columns: 1fr !important;
+            gap: 10px !important;
+          }
+        }
     </style>
   </head>
   <body>

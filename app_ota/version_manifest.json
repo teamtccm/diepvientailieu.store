@@ -1,10 +1,11 @@
 {
   "app": "DiepVienStudy",
-  "version": "2026.11.28.1",
+  "version": "2026.12.18.2",
+  "app_version": "2026.12.18.2",
   "channel": "stable",
-  "releasedAt": "2026-11-28T12:45:41Z",
+  "releasedAt": "2026-12-18T12:12:00Z",
   "minBootstrapVersion": "2026.04.19.1",
-  "notes": "v17.1: Sua loi Luyen go tu (181 bo tu dien hoat dong 100% offline/online), cap nhat Cloud OTA 2026.11.28.1.",
+  "notes": "v28.2: Dong bo bao mat toan he thong, mo khoa tu dong tron bo Combo/399K tren Web & App, toi uu PDF->Word & giao dien Mobile/PC.",
   "files": [
     {
       "path": "web_dist/index.html",
@@ -15,14 +16,14 @@
     {
       "path": "web_dist/assets/index-SSdWYvRZ.js",
       "otaFile": "app_ota/web_dist/assets/index-SSdWYvRZ.js",
-      "sha256": "97ffbcaf0ffa9ba2489210b118bbf4ee84db7d5c2cb209e40aea18e8b5ae4727",
-      "size": 2285492
+      "sha256": "fc5c29429456f54a2bfc16d050d02f6b4d5cd23cc0213d51c6fcf0763b5342b9",
+      "size": 2394178
     },
     {
       "path": "web_dist/assets/index-si95EOa3.css",
       "otaFile": "app_ota/web_dist/assets/index-si95EOa3.css",
-      "sha256": "a25ab0284f070d7b73b90dfaf3587cf03d5e0c246e153b26c56eed33f251c1a5",
-      "size": 367360
+      "sha256": "f756b6cfdda4ece39d89c57247a4f3e3c3c28afec50379c7ffac174d7f7a5d42",
+      "size": 367368
     },
     {
       "path": "web_dist/images/zalo_group_qr.jpg",
@@ -39,9 +40,8 @@
     {
       "path": "DiepVienStudy.pyw",
       "otaFile": "app_ota/DiepVienStudy.pyw",
-      "sha256": "473822ce8cc8a83f733af213eaecd078c1dfc40ca3221ab1cd69b1a42c4bc700",
-      "size": 434223
+      "sha256": "22cc7ee8eed91a541ab6d1e0d5ee3efa799a2815326eb9e74f80e07dc37345e4",
+      "size": 434064
     }
-  ],
-  "app_version": "2026.11.28.1"
+  ]
 }

@@ -2,9 +2,7 @@
   "id": "/study/",
   "name": "Điệp Viên Study — Không Gian Học Tập AI",
   "short_name": "Điệp Viên Study",
-  "lang": "vi",
-  "dir": "ltr",
-  "description": "Không gian học tập AI toàn diện: Khóa học Video HD ôn thi HSA/TSA/V-ACT/THPT, Ghi âm & Tóm tắt bài giảng AI, Chuyển đổi & Dịch PDF sang Word, Phiên dịch trực tiếp, Luyện gõ 181 bộ từ vựng & Luyện đọc Shadowing.",
+  "description": "Khóa học Video HD, 600+ Đề cương Đại học, Đặt BTL, Ghi âm bài giảng AI, Luyện gõ từ vựng & Shadowing.",
   "start_url": "/study/?window=main",
   "scope": "/study/",
   "display": "standalone",
@@ -13,16 +11,8 @@
     "standalone"
   ],
   "orientation": "any",
-  "categories": ["education", "productivity", "utilities"],
   "background_color": "#0D1677",
   "theme_color": "#0D1677",
-  "shortcuts": [
-    { "name": "Khóa học Video HD", "short_name": "Khóa học", "url": "/study/?page=watch" },
-    { "name": "Ghi chú & Ghi âm AI", "short_name": "Ghi chú", "url": "/study/?page=notes" },
-    { "name": "Chuyển PDF sang Word", "short_name": "PDF→Word", "url": "/study/?page=pdfword" },
-    { "name": "Luyện gõ từ vựng", "short_name": "Luyện gõ", "url": "/study/?page=typing" },
-    { "name": "Luyện đọc Shadowing", "short_name": "Shadowing", "url": "/study/?page=shadowing" }
-  ],
   "icons": [
     {
       "src": "./icon-192.png",

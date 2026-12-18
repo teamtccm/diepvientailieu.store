@@ -1085,7 +1085,7 @@ window.folderUrlWithAuth = function (rawUrl, emailStr) {
       if (cmd === "start_worker") {
         setTimeout(() => {
           dispatchLocalEvent("worker-message", { type: "connected", tts_available: "speechSynthesis" in window });
-          dispatchLocalEvent("worker-status", { state: "ready" });
+          dispatchLocalEvent("worker-status", "Sẵn sàng");
         }, 100);
         return { ok: true };
       }
@@ -1655,7 +1655,7 @@ window.folderUrlWithAuth = function (rawUrl, emailStr) {
       const mobTypingInp = document.getElementById("dvsMobileTypingInput");
       if (mobTypingInp && ev.target && ev.target.closest) {
         const clickedInteractive = ev.target.closest("button, select, a, input, textarea");
-        const inTypingStage = ev.target.closest(".main-stage .glass-card");
+        const inTypingStage = ev.target.closest(".typing-practice-panel, .main-stage .glass-card");
         if (inTypingStage && !clickedInteractive) {
           mobTypingInp.focus();
           try { inTypingStage.scrollIntoView({ behavior: "smooth", block: "center" }); } catch (_) {}

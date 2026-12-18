@@ -1224,8 +1224,8 @@ html.island-host,html.island-host body,html.island-host #root{background:#100e1e
   height: 64px !important;
   display: block !important;
   background-color: currentColor !important;
-  -webkit-mask-image: url("/diepvien_mono_mask.png") !important;
-  mask-image: url("/diepvien_mono_mask.png") !important;
+  -webkit-mask-image: url("../diepvien_mono_mask.png") !important;
+  mask-image: url("../diepvien_mono_mask.png") !important;
   -webkit-mask-size: contain !important;
   mask-size: contain !important;
   -webkit-mask-repeat: no-repeat !important;
@@ -1472,8 +1472,8 @@ html.island-host,html.island-host body,html.island-host #root{background:#100e1e
   height: 36px !important;
   display: block !important;
   background-color: var(--text) !important;
-  -webkit-mask-image: url("/diepvien_mono_mask.png") !important;
-  mask-image: url("/diepvien_mono_mask.png") !important;
+  -webkit-mask-image: url("../diepvien_mono_mask.png") !important;
+  mask-image: url("../diepvien_mono_mask.png") !important;
   -webkit-mask-size: contain !important;
   mask-size: contain !important;
   -webkit-mask-repeat: no-repeat !important;

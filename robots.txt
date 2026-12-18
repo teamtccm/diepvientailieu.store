@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /app_ota/
+Disallow: /downloads/
+
+Sitemap: https://diepvientailieu.store/sitemap.xml

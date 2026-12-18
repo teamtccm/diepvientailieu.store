@@ -1,5 +1,5 @@
 window.__DVS_IS_WEB_PWA__ = true;
-// Điệp Viên Study — Full Standalone Desktop Web/PWA Runtime Engine v16.3
+// Điệp Viên Study — Full Standalone Mobile & Desktop Web/PWA Runtime Engine v28.0
 window.folderUrlWithAuth = function (rawUrl, emailStr) {
   const base = String(rawUrl || "").trim();
   const em = String(emailStr || "").trim().toLowerCase();
@@ -7,10 +7,12 @@ window.folderUrlWithAuth = function (rawUrl, emailStr) {
   const sep = base.includes("?") ? "&" : "?";
   return base + sep + "authuser=" + encodeURIComponent(em);
 };
+
 (function () {
   const params = new URLSearchParams(window.location.search);
   const currentLabel = params.get("window") || "main";
   const isEmbedded = params.get("embed") === "1" || (function () { try { return window.self !== window.top; } catch { return true; } })();
+  const isMobileTouch = (navigator.maxTouchPoints > 0 && /iPhone|iPad|iPod|Android|Mobile/i.test(navigator.userAgent || ""));
   const WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbxMOdsNkhY8-5xQtZ_86STf781VdFJbRsLkK6n8qRF4ENqreMsl4CdELYn-85wHcqvx/exec";
 
   // Pre-hydrate customer profile from query params or main website localStorage
@@ -33,7 +35,7 @@ window.folderUrlWithAuth = function (rawUrl, emailStr) {
         unlockedCourses: Array.isArray(webSync.unlockedCourses) && webSync.unlockedCourses.length
           ? webSync.unlockedCourses
           : (existingLic.unlockedCourses || [])
-    };
+      };
       localStorage.setItem("dvs_pwa_license", JSON.stringify(mergedLic));
       if (finalEmail && finalEmail.includes("@")) {
         const prevG = JSON.parse(localStorage.getItem("dvs_google_user") || "null") || {};
@@ -42,17 +44,16 @@ window.folderUrlWithAuth = function (rawUrl, emailStr) {
             name: finalName || prevG.name || finalEmail.split("@")[0],
             email: finalEmail,
             picture: prevG.picture || ""
-    }));
-    }
-    }
+          }));
+        }
+      }
     }
   } catch (_) {}
 
-  // 1. PWA Service Worker (không hiện banner cài đặt gây rối mắt)
+  // 1. PWA Service Worker
   window.addEventListener("beforeinstallprompt", (e) => {
     e.preventDefault();
   });
-
   if ("serviceWorker" in navigator && !isEmbedded) {
     window.addEventListener("load", () => {
       navigator.serviceWorker.register("./sw.js").catch(() => {});
@@ -104,17 +105,28 @@ window.folderUrlWithAuth = function (rawUrl, emailStr) {
     return id;
   }
 
-  // 3. Free HTTPS Translation Helper
-  async function translateTextVi(text, targetLang = "vi") {
+  // 3. Multi-Fallback Bilingual Translation Helper (Client GTX -> GAS LanguageApp proxy)
+  async function translateTextLang(text, targetLang = "vi") {
     const clean = String(text || "").trim();
     if (!clean) return "";
     try {
       const u = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=${encodeURIComponent(targetLang)}&dt=t&q=${encodeURIComponent(clean)}`;
       const r = await fetch(u);
-      const j = await r.json();
-      if (Array.isArray(j) && Array.isArray(j[0])) {
-        return j[0].map(part => part[0]).join("");
-    }
+      if (r.ok) {
+        const j = await r.json();
+        if (Array.isArray(j) && Array.isArray(j[0])) {
+          const out = j[0].map(part => part[0]).join("");
+          if (out && out.trim()) return out;
+        }
+      }
+    } catch (_) {}
+    // Fallback to GAS server-side LanguageApp proxy (zero CORS / mobile network issues)
+    try {
+      const pr = await fetch(`${WEBHOOK_URL}?action=translateTextProxy&tl=${encodeURIComponent(targetLang)}&q=${encodeURIComponent(clean.slice(0, 1400))}`);
+      if (pr.ok) {
+        const pj = await pr.json();
+        if (pj && pj.ok && pj.translated) return pj.translated;
+      }
     } catch (_) {}
     return clean;
   }
@@ -123,10 +135,68 @@ window.folderUrlWithAuth = function (rawUrl, emailStr) {
     return /[àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđ]/i.test(String(text || ""));
   }
 
-  // 4. Smart Study AI Assistant Helper (Notes & Course Lessons)
+  function extractYouTubeId(rawUrl) {
+    const s = String(rawUrl || "").trim();
+    const m = s.match(/(?:v=|youtu\.be\/|embed\/|shorts\/|live\/)([A-Za-z0-9_-]{11})/);
+    if (m) return m[1];
+    if (/^[A-Za-z0-9_-]{11}$/.test(s)) return s;
+    return "";
+  }
+
+  // Real YouTube Transcript Fetcher via GAS Server-Side Proxy (zero CORS on Desktop & Mobile)
+  const ytTranscriptCache = new Map();
+  async function fetchRealYouTubeTranscript(videoId) {
+    if (!videoId) return null;
+    if (ytTranscriptCache.has(videoId)) return ytTranscriptCache.get(videoId);
+    try {
+      const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+      const t = ctrl ? setTimeout(() => ctrl.abort(), 22000) : null;
+      const res = await fetch(`${WEBHOOK_URL}?action=fetchYoutubeTranscript&videoId=${encodeURIComponent(videoId)}`, ctrl ? { signal: ctrl.signal } : undefined);
+      if (t) clearTimeout(t);
+      if (res.ok) {
+        const data = await res.json();
+        if (data && data.ok && Array.isArray(data.sentences) && data.sentences.length > 0) {
+          ytTranscriptCache.set(videoId, data);
+          return data;
+        }
+      }
+    } catch (_) {}
+    return null;
+  }
+
+  // 4. Smart Structured Study AI Helper (Notes, Summaries, Writing, Lesson Q&A)
+  function extractKeySentences(corpus, maxCount = 6) {
+    const rawSents = String(corpus || "")
+      .replace(/\r/g, "\n")
+      .split(/(?<=[.!?\n])\s+/)
+      .map(s => s.replace(/^[-•*\d.)\s]+/, "").trim())
+      .filter(s => s.length >= 16);
+    if (!rawSents.length) return [];
+    const wordFreq = {};
+    const stop = new Set(["và", "của", "là", "các", "những", "trong", "cho", "với", "được", "một", "này", "khi", "để", "không", "có", "the", "and", "for", "that", "with", "this", "from", "are", "was"]);
+    rawSents.forEach(s => {
+      s.toLowerCase().split(/[^\p{L}\p{N}]+/u).forEach(w => {
+        if (w.length >= 3 && !stop.has(w)) wordFreq[w] = (wordFreq[w] || 0) + 1;
+      });
+    });
+    const scored = rawSents.map((s, idx) => {
+      const words = s.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(w => w.length >= 3 && !stop.has(w));
+      const base = words.reduce((acc, w) => acc + (wordFreq[w] || 0), 0) / Math.max(4, words.length);
+      const bonus = /(\d+%|\d+[.,]\d+|định nghĩa|công thức|nguyên tắc|kết luận|quan trọng|lưu ý|bước|quy trình|phương pháp|important|formula|conclusion|key)/i.test(s) ? 1.8 : 0;
+      const posBonus = idx < 2 ? 0.5 : 0;
+      return { s, idx, score: base + bonus + posBonus };
+    });
+    return scored
+      .sort((a, b) => b.score - a.score)
+      .slice(0, maxCount)
+      .sort((a, b) => a.idx - b.idx)
+      .map(x => x.s);
+  }
+
   function buildStudyAiReply(args = {}) {
     const req = args.request || args;
-    const q = String(req.question || "").trim();
+    const q = String(req.question || req.instruction || req.prompt || "").trim();
+    const docKind = String(req.kind || req.documentType || req.mode || "").toLowerCase();
     const title = String(req.courseTitle || req.title || "Bài học").trim();
     const lesson = String(req.lessonTitle || req.driveFileName || "").trim();
     const summary = String(req.summary || "").trim();
@@ -134,49 +204,80 @@ window.folderUrlWithAuth = function (rawUrl, emailStr) {
     const segs = Array.isArray(req.segments) ? req.segments : [];
     const transcript = String(req.transcript || segs.map(s => s.cleanText || s.sourceText || s.text || "").join(" ")).trim();
     const corpus = [notes, summary, transcript].filter(Boolean).join("\n");
-    const sentences = corpus.split(/(?<=[.!?\n])\s+/).map(s => s.trim()).filter(s => s.length > 15);
-    const qWords = q.toLowerCase().split(/\s+/).filter(w => w.length >= 2 && !["là", "gì", "nào", "của", "cho", "về", "tóm", "tắt", "bài", "này", "trong", "các"].includes(w));
+    const sentences = corpus.split(/(?<=[.!?\n])\s+/).map(s => s.trim()).filter(s => s.length > 14);
+    const topSents = extractKeySentences(corpus, 6);
+    const qWords = q.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(w => w.length >= 2 && !["là", "gì", "nào", "của", "cho", "về", "tóm", "tắt", "bài", "này", "trong", "các", "hãy", "giúp", "mình", "viết"].includes(w));
 
-    const matched = sentences.filter(s => {
-      const sl = s.toLowerCase();
-      return qWords.some(w => sl.includes(w));
-    }).slice(0, 4);
+    const matched = qWords.length
+      ? sentences.filter(s => {
+          const sl = s.toLowerCase();
+          return qWords.some(w => sl.includes(w));
+        }).slice(0, 5)
+      : [];
 
+    const lowerQ = (q + " " + docKind).toLowerCase();
     let answer = "";
-    const lowerQ = q.toLowerCase();
-    if (lowerQ.includes("trắc nghiệm") || lowerQ.includes("câu hỏi")) {
-      answer = `### 3 Câu Hỏi Ôn Tập Nhanh (${lesson || title})\n\n` +
-        `1. **Câu 1 (Nhận biết):** Ý trọng tâm cốt lõi nhất được nhấn mạnh trong nội dung "${lesson || title}" là gì?\n` +
-        `   - *Gợi ý:* Đối chiếu mục khái niệm & định lý chính ở phần tóm tắt.\n` +
-        `2. **Câu 2 (Thông hiểu):** Khi áp dụng công thức/nguyên lý trong bài, điều kiện ràng buộc quan trọng nào cần kiểm tra trước?\n` +
-        `   - *Gợi ý:* Kiểm tra giả thiết bài toán và đơn vị chuẩn trước khi thế số.\n` +
-        `3. **Câu 3 (Vận dụng):** Nêu ít nhất 01 lỗi sai phổ biến học sinh/sinh viên hay mắc ở dạng bài này và cách khắc phục.\n`;
+
+    if (lowerQ.includes("biên bản") || docKind.includes("meeting")) {
+      answer = `## Biên Bản Buổi Học / Họp — ${lesson || title}\n\n` +
+        `### 1. Nội dung chính đã trao đổi\n` +
+        (topSents.length ? topSents.map(s => `- ${s}`).join("\n") : "- Đã ghi nhận nội dung phiên làm việc.") +
+        `\n\n### 2. Đầu việc & Lưu ý cần theo dõi\n` +
+        `- Ôn tập lại các khái niệm cốt lõi và kiểm tra bài tập liên quan.\n` +
+        `- Tổng hợp câu hỏi còn vướng mắc để giải đáp ở buổi tiếp theo.`;
+    } else if (lowerQ.includes("trắc nghiệm") || lowerQ.includes("câu hỏi") || lowerQ.includes("flashcard")) {
+      const k1 = topSents[0] || `Khái niệm nền tảng trong ${lesson || title}`;
+      const k2 = topSents[1] || `Điều kiện áp dụng nguyên lý chính của ${lesson || title}`;
+      const k3 = topSents[2] || `Ứng dụng thực tế và lỗi sai cần tránh trong ${lesson || title}`;
+      answer = `### Bộ Câu Hỏi Ôn Tập Nhanh (${lesson || title})\n\n` +
+        `1. **Câu 1 (Nhận biết):** Ý trọng tâm nào sau đây phản ánh đúng nội dung: *"${k1.slice(0, 120)}"*?\n` +
+        `   - *Gợi ý:* Đối chiếu trực tiếp phần khái niệm và từ khóa cốt lõi đã ghi nhận.\n` +
+        `2. **Câu 2 (Thông hiểu):** Phân tích ý nghĩa và điều kiện áp dụng của luận điểm: *"${k2.slice(0, 120)}"*.\n` +
+        `   - *Gợi ý:* Xác định rõ giả thiết, phạm vi và bước biến đổi chuẩn.\n` +
+        `3. **Câu 3 (Vận dụng):** Từ nội dung *"${k3.slice(0, 120)}"*, hãy nêu 1 ví dụ minh họa và lỗi sai phổ biến khi đi thi.\n`;
+    } else if (lowerQ.includes("tóm tắt") || lowerQ.includes("ý chính") || docKind.includes("summary") || docKind.includes("study")) {
+      if (topSents.length) {
+        answer = `### Tóm Tắt Trọng Tâm — ${lesson || title}\n\n` +
+          `**Tổng quan nhanh:** ${topSents.slice(0, 2).join(" ")}\n\n` +
+          `**Các luận điểm cốt lõi cần nhớ:**\n` +
+          topSents.map((m, idx) => `${idx + 1}. ${m}`).join("\n") +
+          `\n\n**Mẹo ghi nhớ:** Đánh dấu các mốc số liệu, điều kiện và từ khóa chính trước khi luyện đề.`;
+      } else {
+        answer = `### Tóm Tắt — ${lesson || title}\n\nChưa có đoạn văn bản hoặc bản ghi lời thoại dài để trích xuất. Hãy bấm **Bắt đầu ghi âm** hoặc dán nội dung bài học vào phần Ghi chú rồi bấm Tóm tắt lại nhé.`;
+      }
     } else if (matched.length > 0) {
-      answer = `### Giải đáp từ nội dung: ${lesson || title}\n\n` +
+      answer = `### Giải Đáp Chi Tiết — ${lesson || title}\n\n` +
         matched.map(m => `- ${m}`).join("\n") +
-        `\n\n**Ghi chú ôn thi:** Bạn hãy rà soát lại các mốc công thức/khái niệm vừa nêu và làm thêm bài tập ví dụ để nhớ sâu hơn.`;
-    } else if (summary) {
-      answer = `### Trọng tâm hỗ trợ: ${lesson || title}\n\n${summary.slice(0, 900)}\n\n**Gợi ý ôn tập:** Hãy ghi thêm từ khóa hoặc công thức vào khung **Ghi chú cá nhân** bên cạnh để AI trích xuất chính xác hơn.`;
+        `\n\n**Ghi chú ôn thi:** Bạn có thể hỏi tiếp về ví dụ minh họa hoặc yêu cầu tạo 3 câu hỏi trắc nghiệm từ đoạn trên.`;
+    } else if (topSents.length > 0) {
+      answer = `### Phân Tích Từ Nội Dung: ${lesson || title}\n\n` +
+        topSents.slice(0, 4).map(m => `- ${m}`).join("\n") +
+        (q ? `\n\n*Liên hệ câu hỏi "${q}":* Hãy bổ sung thêm từ khóa cụ thể vào ghi chú nếu bạn muốn phân tích sâu hơn về một mục riêng.` : "");
     } else {
-      answer = `### Trợ lý Điệp Viên Study — ${lesson || title}\n\n` +
-        `Hiện chưa có đoạn chép lời dài cho câu hỏi **"${q}"**. Bạn có thể:\n` +
-        `- Bật nút **Ghi âm & Tóm tắt** khi xem video bài giảng để AI chép lời tự động.\n` +
-        `- Hoặc dán trực tiếp đoạn nội dung/câu hỏi cần phân tích để hệ thống tổng hợp chi tiết cho bạn.`;
+      answer = `### Trợ Lý Điệp Viên Study — ${lesson || title}\n\n` +
+        `Hiện chưa có dữ liệu chép lời cho yêu cầu **"${q || title}"**. Bạn có thể:\n` +
+        `- Bật nút **Ghi âm** (hoặc **Phiên dịch trực tiếp**) để hệ thống tự động chép lời.\n` +
+        `- Hoặc dán đoạn ghi chú / câu hỏi bài tập vào khung soạn thảo để AI tóm tắt & giải đáp ngay.`;
     }
+
     return {
       answer,
-      evidenceIds: segs.slice(0, 2).map(s => s.id).filter(Boolean),
+      text: answer,
+      document: answer,
+      evidenceIds: segs.slice(0, 3).map(s => s.id).filter(Boolean),
       followUps: [
         "Tóm tắt 3 ý cốt lõi nhất cần nhớ",
-        "Nêu các bẫy đề thi thường gặp ở phần này",
-        "Tạo 3 câu hỏi trắc nghiệm ôn tập nhanh"
+        "Tạo 3 câu hỏi trắc nghiệm ôn tập nhanh",
+        "Lập dàn ý ghi chép ôn thi từ nội dung này"
       ]
     };
   }
 
-  // 5. Live Speech Recognition + Worker Bridge (Recording, Phiên dịch, Shadowing)
-  let workerState = { generation: 1, language: "auto" };
+  // 5. Bulletproof Speech Recognition + Worker Bridge (Desktop + Mobile iOS/Android)
+  let workerState = { generation: 1, language: "auto", feature: "meeting_note", micEnabled: true, sysEnabled: false };
   let speechRec = null;
+  let captureActive = false;
+  let shadowActive = false;
   let shadowState = {
     recording: false,
     startedAt: 0,
@@ -190,32 +291,62 @@ window.folderUrlWithAuth = function (rawUrl, emailStr) {
     error: ""
   };
   let micStream = null;
+  let micAudioCtx = null;
   let micAnimTimer = null;
 
-  async function startShadowingMic(lang = "en-US", workerMode = false) {
-    stopShadowingMic();
-    shadowState = {
-      recording: true,
-      startedAt: Date.now() / 1000,
-      level: 0.25,
-      bars: [22, 30, 26, 34, 28, 24, 30, 22],
-      liveTranscript: "",
-      liveWords: [],
-      voiceDetected: false,
-      speakingNow: false,
-      autoStopReady: false,
-      error: ""
-    };
+  function resolveCaptureLang(langCode, feature) {
+    const l = String(langCode || "auto").toLowerCase();
+    if (l.startsWith("zh")) return "zh-CN";
+    if (l.startsWith("en")) return "en-US";
+    if (l.startsWith("ja")) return "ja-JP";
+    if (l.startsWith("ko")) return "ko-KR";
+    if (l.startsWith("vi")) return "vi-VN";
+    // Auto: Vietnamese for lecture/meeting notes, English->Vietnamese for live translation
+    return feature === "live_translate" ? "en-US" : "vi-VN";
+  }
+
+  function startSyntheticWaveMeter(isWorker) {
+    if (micAnimTimer) { clearInterval(micAnimTimer); micAnimTimer = null; }
+    let tick = 0;
+    micAnimTimer = setInterval(() => {
+      if (!shadowState.recording && !captureActive) return;
+      tick++;
+      const activeBoost = shadowState.speakingNow ? 36 : 10;
+      const bars = [];
+      let sum = 0;
+      for (let i = 0; i < 8; i++) {
+        const wave = Math.sin(tick * 0.65 + i * 0.9) * activeBoost + activeBoost + 14;
+        const v = Math.max(14, Math.min(92, Math.round(wave)));
+        bars.push(v);
+        sum += v;
+      }
+      shadowState.bars = bars;
+      shadowState.level = Math.min(1, (sum / 8) / 90);
+      if (isWorker) {
+        dispatchLocalEvent("audio-source-status", { source: "microphone", state: "level", level: shadowState.level });
+      }
+    }, 110);
+  }
+
+  async function startDesktopMicMeter(isWorker) {
+    // CRITICAL FOR MOBILE: Never open getUserMedia simultaneously with SpeechRecognition on iOS/Android
+    // because mobile OS locks mic exclusively and aborts SpeechRecognition!
+    if (isMobileTouch || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      startSyntheticWaveMeter(isWorker);
+      return;
+    }
     try {
       micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      const ctx = new (window.AudioContext || window.webkitAudioContext)();
-      const src = ctx.createMediaStreamSource(micStream);
-      const analyser = ctx.createAnalyser();
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      micAudioCtx = new AudioCtx();
+      const src = micAudioCtx.createMediaStreamSource(micStream);
+      const analyser = micAudioCtx.createAnalyser();
       analyser.fftSize = 64;
       src.connect(analyser);
       const dataArr = new Uint8Array(analyser.frequencyBinCount);
+      if (micAnimTimer) clearInterval(micAnimTimer);
       micAnimTimer = setInterval(() => {
-        if (!shadowState.recording) return;
+        if (!shadowState.recording && !captureActive) return;
         analyser.getByteFrequencyData(dataArr);
         const bars = [];
         let sum = 0;
@@ -223,44 +354,79 @@ window.folderUrlWithAuth = function (rawUrl, emailStr) {
           const v = Math.max(14, Math.min(98, Math.round((dataArr[i * 2] || 0) * 0.42 + 14)));
           bars.push(v);
           sum += v;
-    }
+        }
         const avg = sum / 8;
         shadowState.bars = bars;
         shadowState.level = Math.min(1, avg / 90);
-        shadowState.speakingNow = avg > 26;
-        if (avg > 26) shadowState.voiceDetected = true;
-        if (workerMode) {
+        shadowState.speakingNow = avg > 24;
+        if (avg > 24) shadowState.voiceDetected = true;
+        if (isWorker) {
           dispatchLocalEvent("audio-source-status", { source: "microphone", state: "level", level: shadowState.level });
-    }
-    }, 90);
-      if (workerMode) {
+        }
+      }, 95);
+      if (isWorker) {
         dispatchLocalEvent("worker-message", { type: "asr_status", generation: workerState.generation, source: "microphone", state: "connected" });
-    }
+      }
     } catch (e) {
-      shadowState.error = "Vui lòng cấp quyền Micro trên trình duyệt để thu âm.";
-      if (workerMode) {
-        dispatchLocalEvent("worker-message", { type: "warning", message: shadowState.error });
+      // Fallback smoothly to synthetic meter if mic analyser permission denied or busy
+      startSyntheticWaveMeter(isWorker);
     }
-    }
+  }
+
+  async function startWorkerSpeechCapture(langCode, feature) {
+    stopAllMicCapture();
+    captureActive = true;
+    workerState.feature = feature || "meeting_note";
+    const srLang = resolveCaptureLang(langCode, workerState.feature);
+    shadowState = {
+      recording: true,
+      startedAt: Date.now() / 1000,
+      level: 0.2,
+      bars: [18, 24, 20, 28, 24, 20, 22, 18],
+      liveTranscript: "",
+      liveWords: [],
+      voiceDetected: false,
+      speakingNow: false,
+      autoStopReady: false,
+      error: ""
+    };
+
+    await startDesktopMicMeter(true);
 
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (SR) {
-      speechRec = new SR();
-      speechRec.continuous = true;
-      speechRec.interimResults = true;
-      speechRec.lang = lang.startsWith("zh") ? "zh-CN" : (lang.startsWith("vi") ? "vi-VN" : "en-US");
-      let finalAcc = "";
-      speechRec.onresult = (ev) => {
-        let interim = "";
-        for (let i = ev.resultIndex; i < ev.results.length; i++) {
-          const t = ev.results[i][0].transcript;
-          if (ev.results[i].isFinal) {
-            finalAcc += " " + t;
-            if (workerMode) {
-              const segId = "seg-" + Date.now() + "-" + i;
-              const cleanT = String(t || "").trim();
+    if (!SR) {
+      shadowState.error = "Trình duyệt hiện tại chưa hỗ trợ nhận diện giọng nói trực tiếp. Vui lòng dùng Chrome / Safari / Edge.";
+      dispatchLocalEvent("worker-message", { type: "warning", message: shadowState.error });
+      return { ok: true, warning: shadowState.error };
+    }
+
+    let segCounter = 0;
+    const bootRecognizer = () => {
+      if (!captureActive || !workerState.micEnabled) return;
+      try {
+        const rec = new SR();
+        speechRec = rec;
+        rec.continuous = !isMobileTouch; // Mobile Chrome/Safari works cleanly in phrase-restart mode
+        rec.interimResults = true;
+        rec.lang = srLang;
+
+        rec.onresult = (ev) => {
+          if (!captureActive) return;
+          let interim = "";
+          for (let i = ev.resultIndex; i < ev.results.length; i++) {
+            const t = String(ev.results[i][0]?.transcript || "");
+            if (ev.results[i].isFinal) {
+              const cleanT = t.trim();
               if (cleanT) {
-                const detLang = looksVietnamese(cleanT) ? "vi" : (lang.startsWith("zh") ? "zh" : "en");
+                segCounter++;
+                const segId = `seg-${Date.now()}-${segCounter}`;
+                const detLang = looksVietnamese(cleanT) ? "vi" : (srLang.startsWith("zh") ? "zh" : "en");
+                const nowSec = Date.now() / 1000;
+                shadowState.voiceDetected = true;
+                shadowState.speakingNow = true;
+                shadowState.liveTranscript = (shadowState.liveTranscript + " " + cleanT).trim();
+                shadowState.liveWords = shadowState.liveTranscript.split(/\s+/);
+
                 dispatchLocalEvent("worker-message", {
                   type: "transcript",
                   generation: workerState.generation,
@@ -268,60 +434,146 @@ window.folderUrlWithAuth = function (rawUrl, emailStr) {
                   text: cleanT,
                   raw_text: cleanT,
                   source: "microphone",
-                  started_at: Date.now() / 1000,
-                  ended_at: Date.now() / 1000,
+                  started_at: nowSec,
+                  ended_at: nowSec,
                   language: detLang
-    });
-                if (detLang !== "vi") {
-                  translateTextVi(cleanT, "vi").then((tr) => {
-                    dispatchLocalEvent("worker-message", {
-                      type: "live_translation",
-                      generation: workerState.generation,
-                      id: segId,
-                      text: tr,
-                      final: true,
-                      started_at: Date.now() / 1000
-    });
-    }).catch(() => {});
-    }
-    }
-    }
-    } else {
-            interim += " " + t;
-    }
-    }
-        const combined = (finalAcc + " " + interim).trim();
-        shadowState.liveTranscript = combined;
-        shadowState.liveWords = combined ? combined.split(/\s+/) : [];
-        if (combined) shadowState.voiceDetected = true;
-        if (workerMode && interim.trim()) {
-          dispatchLocalEvent("worker-message", {
-            type: "transcript_interim",
-            generation: workerState.generation,
-            id: `${workerState.generation}:microphone`,
-            text: interim.trim(),
-            source: "microphone",
-            started_at: Date.now() / 1000,
-            language: lang.startsWith("vi") ? "vi" : (lang.startsWith("zh") ? "zh" : "en")
-    });
-    }
+                });
+
+                // Live translation: En/Zh -> Vi, or Vi -> En in live_translate mode
+                const shouldTranslate = (detLang !== "vi") || (workerState.feature === "live_translate" && detLang === "vi");
+                if (shouldTranslate) {
+                  const targetTl = detLang === "vi" ? "en" : "vi";
+                  translateTextLang(cleanT, targetTl).then((tr) => {
+                    if (tr && tr.trim()) {
+                      dispatchLocalEvent("worker-message", {
+                        type: "live_translation",
+                        generation: workerState.generation,
+                        id: segId,
+                        text: tr.trim(),
+                        final: true,
+                        started_at: nowSec
+                      });
+                    }
+                  }).catch(() => {});
+                }
+              }
+            } else {
+              interim += " " + t;
+            }
+          }
+          const cleanInt = interim.trim();
+          if (cleanInt) {
+            shadowState.voiceDetected = true;
+            shadowState.speakingNow = true;
+            dispatchLocalEvent("worker-message", {
+              type: "transcript_interim",
+              generation: workerState.generation,
+              id: `${workerState.generation}:microphone`,
+              text: cleanInt,
+              source: "microphone",
+              started_at: Date.now() / 1000,
+              language: srLang.startsWith("vi") ? "vi" : (srLang.startsWith("zh") ? "zh" : "en")
+            });
+          }
+        };
+
+        rec.onerror = (ev) => {
+          const code = ev?.error || "";
+          if (code === "not-allowed" || code === "service-not-allowed") {
+            shadowState.error = "Vui lòng cấp quyền Micro cho trình duyệt rồi bấm Bắt đầu lại.";
+            dispatchLocalEvent("worker-message", { type: "warning", message: shadowState.error });
+            captureActive = false;
+          }
+        };
+
+        rec.onend = () => {
+          shadowState.speakingNow = false;
+          // Auto-restart seamlessly during active lecture recording / live translation
+          if (captureActive && workerState.micEnabled && speechRec === rec) {
+            setTimeout(() => {
+              if (captureActive && workerState.micEnabled) bootRecognizer();
+            }, 260);
+          }
+        };
+
+        rec.start();
+        dispatchLocalEvent("worker-message", { type: "asr_status", generation: workerState.generation, source: "microphone", state: "connected" });
+      } catch (_) {}
     };
-      try { speechRec.start(); } catch (_) {}
-    }
+
+    bootRecognizer();
     return { ok: true };
   }
 
-  function stopShadowingMic() {
+  // Shadowing Mic: NEVER spawn a duplicate SpeechRecognition (React bundle already runs its own `speechRecRef`!)
+  // That double SpeechRecognition was killing both desktop and mobile Shadowing!
+  async function startShadowingMeterOnly() {
+    stopAllMicCapture();
+    shadowActive = true;
+    shadowState = {
+      recording: true,
+      startedAt: Date.now() / 1000,
+      level: 0.25,
+      bars: [22, 32, 26, 36, 30, 24, 30, 22],
+      liveTranscript: "",
+      liveWords: [],
+      voiceDetected: true,
+      speakingNow: true,
+      autoStopReady: false,
+      error: ""
+    };
+    await startDesktopMicMeter(false);
+    return { ok: true };
+  }
+
+  function stopAllMicCapture() {
+    captureActive = false;
+    shadowActive = false;
     shadowState.recording = false;
+    shadowState.speakingNow = false;
     if (micAnimTimer) { clearInterval(micAnimTimer); micAnimTimer = null; }
-    if (micStream) { micStream.getTracks().forEach(t => t.stop()); micStream = null; }
-    if (speechRec) { try { speechRec.stop(); } catch (_) {} speechRec = null; }
+    if (micStream) {
+      try { micStream.getTracks().forEach(t => t.stop()); } catch (_) {}
+      micStream = null;
+    }
+    if (micAudioCtx) {
+      try { micAudioCtx.close(); } catch (_) {}
+      micAudioCtx = null;
+    }
+    if (speechRec) {
+      const ref = speechRec;
+      speechRec = null;
+      try { ref.onend = null; ref.stop(); } catch (_) {}
+    }
+  }
+
+  // Fuzzy Levenshtein Pronunciation Scorer (English, Chinese, Vietnamese)
+  function levenshtein(a, b) {
+    const m = a.length, n = b.length;
+    if (!m) return n;
+    if (!n) return m;
+    const dp = Array.from({ length: m + 1 }, () => new Array(n + 1).fill(0));
+    for (let i = 0; i <= m; i++) dp[i][0] = i;
+    for (let j = 0; j <= n; j++) dp[0][j] = j;
+    for (let i = 1; i <= m; i++) {
+      for (let j = 1; j <= n; j++) {
+        dp[i][j] = a[i - 1] === b[j - 1]
+          ? dp[i - 1][j - 1]
+          : 1 + Math.min(dp[i - 1][j], dp[i][j - 1], dp[i - 1][j - 1]);
+      }
+    }
+    return dp[m][n];
   }
 
   function scoreShadowingWords(targetText, spokenText) {
-    const clean = s => String(s || "").toLowerCase().replace(/[^a-z0-9'\s]/gi, " ").trim().split(/\s+/).filter(Boolean);
+    const clean = s => String(s || "")
+      .toLowerCase()
+      .replace(/['’]/g, "")
+      .replace(/[^\p{L}\p{N}\s]/gu, " ")
+      .trim()
+      .split(/\s+/)
+      .filter(Boolean);
     const origTokens = String(targetText || "").trim().split(/\s+/).filter(Boolean);
-    const targetNorm = clean(targetText);
     const spokenNorm = clean(spokenText);
     if (!spokenNorm.length) {
       return {
@@ -331,28 +583,39 @@ window.folderUrlWithAuth = function (rawUrl, emailStr) {
         fluencyScore: 0,
         completenessScore: 0,
         transcript: "",
-        feedback: "Chưa nhận diện được giọng đọc. Bạn hãy bật Micro và đọc to rõ câu mẫu nhé!",
+        feedback: "Chưa nhận diện được giọng đọc. Bạn hãy bật Micro, đọc to rõ từng cụm từ rồi bấm Dừng nhé!",
         words: origTokens.map(w => ({ word: w, status: "missing", score: 0 }))
-    };
+      };
     }
     const spokenSet = new Set(spokenNorm);
     let matched = 0;
-    const wordResults = origTokens.map((rawW, idx) => {
-      const nw = targetNorm[idx] || rawW.toLowerCase().replace(/[^a-z0-9]/g, "");
+    const wordResults = origTokens.map((rawW) => {
+      const nw = rawW.toLowerCase().replace(/['’]/g, "").replace(/[^\p{L}\p{N}]/gu, "");
+      if (!nw) return { word: rawW, status: "good", score: 95 };
       if (spokenSet.has(nw)) {
-        matched++;
+        matched += 1;
         return { word: rawW, status: "good", score: 96 };
-    }
-      const near = spokenNorm.some(sw => sw.startsWith(nw.slice(0, 3)) || nw.startsWith(sw.slice(0, 3)));
-      if (near && nw.length >= 3) {
-        matched += 0.65;
-        return { word: rawW, status: "warn", score: 72 };
-    }
-      return { word: rawW, status: "bad", score: 35 };
+      }
+      let bestSim = 0;
+      for (const sw of spokenNorm) {
+        const maxLen = Math.max(nw.length, sw.length);
+        if (!maxLen) continue;
+        const sim = 1 - levenshtein(nw, sw) / maxLen;
+        if (sim > bestSim) bestSim = sim;
+      }
+      if (bestSim >= 0.72) {
+        matched += 0.9;
+        return { word: rawW, status: "good", score: Math.round(bestSim * 100) };
+      }
+      if (bestSim >= 0.48) {
+        matched += 0.6;
+        return { word: rawW, status: "warn", score: Math.round(bestSim * 100) };
+      }
+      return { word: rawW, status: "bad", score: Math.max(20, Math.round(bestSim * 100)) };
     });
     const acc = Math.min(100, Math.round((matched / Math.max(1, origTokens.length)) * 100));
-    const comp = Math.min(100, Math.round((spokenNorm.length / Math.max(1, origTokens.length)) * 100));
-    const flu = Math.min(100, Math.round(acc * 0.7 + comp * 0.3));
+    const comp = Math.min(100, Math.round((Math.min(spokenNorm.length, origTokens.length) / Math.max(1, origTokens.length)) * 100));
+    const flu = Math.min(100, Math.round(acc * 0.72 + comp * 0.28));
     const overall = Math.round(acc * 0.55 + flu * 0.25 + comp * 0.20);
     return {
       ok: true,
@@ -361,133 +624,307 @@ window.folderUrlWithAuth = function (rawUrl, emailStr) {
       fluencyScore: flu,
       completenessScore: comp,
       transcript: spokenText,
-      feedback: overall >= 85 ? "Phát âm rất chuẩn xác! Tiếp tục phát huy nhé." : (overall >= 60 ? "Khá tốt! Chú ý phát âm rõ hơn các từ màu vàng/đỏ." : "Hãy nghe lại câu mẫu và đọc chậm từng cụm từ nhé."),
+      feedback: overall >= 85
+        ? "Phát âm rất chuẩn xác và tự nhiên! Tiếp tục phát huy nhé."
+        : (overall >= 60 ? "Khá tốt! Chú ý nhấn rõ hơn các từ màu vàng/đỏ." : "Hãy nghe chậm câu mẫu (0.75x) và đọc đuổi từng cụm ngắn nhé."),
       words: wordResults
     };
   }
 
-  // 6. Client-Side PDF to Word (.docx) Converter (pdf.js + JSZip OOXML)
+  // 6. Client-Side PDF to Word (.docx) Converter (Same-Origin Blob Worker + Mobile File Input + Scanned Page Fallback)
   let pdfWordState = { running: false, message: "", files: [] };
+  let pdfWorkerBlobUrl = null;
+  window.__dvsBlobDownloads = window.__dvsBlobDownloads || {};
+  window.__dvsPickedFilesMap = window.__dvsPickedFilesMap || {};
 
   async function loadScriptOnce(src) {
-    if (document.querySelector(`script[src="${src}"]`)) return;
+    const existing = document.querySelector(`script[src="${src}"]`);
+    if (existing && existing.dataset.loaded === "1") return;
     await new Promise((resolve, reject) => {
-      const s = document.createElement("script");
+      const s = existing || document.createElement("script");
       s.src = src;
-      s.onload = resolve;
+      s.onload = () => { s.dataset.loaded = "1"; resolve(); };
       s.onerror = reject;
-      document.head.appendChild(s);
+      if (!existing) document.head.appendChild(s);
     });
+  }
+
+  async function ensurePdfJsReady() {
+    await loadScriptOnce("https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js");
+    if (!pdfWorkerBlobUrl && window.pdfjsLib) {
+      try {
+        const wr = await fetch("https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js");
+        if (wr.ok) {
+          const code = await wr.text();
+          pdfWorkerBlobUrl = URL.createObjectURL(new Blob([code], { type: "application/javascript" }));
+          window.pdfjsLib.GlobalWorkerOptions.workerSrc = pdfWorkerBlobUrl;
+        }
+      } catch (_) {}
+    }
   }
 
   function escapeXml(s) {
     return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
   }
 
-  async function buildDocxBlobFromParagraphs(paragraphs) {
+  async function buildDocxBlobFromContent(paragraphs, pageImages = []) {
     await loadScriptOnce("https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js");
     const zip = new window.JSZip();
-    zip.file("[Content_Types].xml", `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>`);
-    zip.folder("_rels").file(".rels", `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>`);
-    const bodyXml = paragraphs.map(p => `<w:p><w:r><w:rPr><w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman"/><w:sz w:val="26"/></w:rPr><w:t xml:space="preserve">${escapeXml(p)}</w:t></w:r></w:p>`).join("");
-    zip.folder("word").file("document.xml", `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>${bodyXml}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1701"/></w:sectPr></w:body></w:document>`);
+    const hasImages = pageImages.length > 0;
+    zip.file(
+      "[Content_Types].xml",
+      `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
+      `<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">` +
+      `<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>` +
+      `<Default Extension="xml" ContentType="application/xml"/>` +
+      (hasImages ? `<Default Extension="png" ContentType="image/png"/>` : "") +
+      `<Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>` +
+      `</Types>`
+    );
+    zip.folder("_rels").file(
+      ".rels",
+      `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
+      `<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">` +
+      `<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/>` +
+      `</Relationships>`
+    );
+
+    const relEntries = [];
+    let bodyXml = "";
+    for (const p of paragraphs) {
+      bodyXml += `<w:p><w:pPr><w:spacing w:after="120" w:line="312" w:lineRule="auto"/></w:pPr><w:r><w:rPr><w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman"/><w:sz w:val="26"/></w:rPr><w:t xml:space="preserve">${escapeXml(p)}</w:t></w:r></w:p>`;
+    }
+    if (hasImages) {
+      const mediaFolder = zip.folder("word").folder("media");
+      pageImages.forEach((imgObj, idx) => {
+        const rId = `rIdImg${idx + 1}`;
+        const fname = `page_${idx + 1}.png`;
+        mediaFolder.file(fname, imgObj.bytes);
+        relEntries.push(`<Relationship Id="${rId}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/${fname}"/>`);
+        const cx = 5600000;
+        const cy = Math.round(cx * (imgObj.height / Math.max(1, imgObj.width)));
+        bodyXml +=
+          `<w:p><w:r><w:drawing><wp:inline xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture">` +
+          `<wp:extent cx="${cx}" cy="${cy}"/><wp:docPr id="${idx + 1}" name="${fname}"/>` +
+          `<a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic>` +
+          `<pic:nvPicPr><pic:cNvPr id="${idx + 1}" name="${fname}"/><pic:cNvPicPr/></pic:nvPicPr>` +
+          `<pic:blipFill><a:blip xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" r:embed="${rId}"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill>` +
+          `<pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${cx}" cy="${cy}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr>` +
+          `</pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>`;
+      });
+    }
+
+    zip.folder("word").folder("_rels").file(
+      "document.xml.rels",
+      `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
+      `<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${relEntries.join("")}</Relationships>`
+    );
+    zip.folder("word").file(
+      "document.xml",
+      `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
+      `<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">` +
+      `<w:body>${bodyXml || "<w:p><w:r><w:t></w:t></w:r></w:p>"}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1701"/></w:sectPr></w:body></w:document>`
+    );
     return await zip.generateAsync({ type: "blob", mimeType: "application/vnd.openxmlformats-officedocument.wordprocessingml.document" });
   }
 
-  async function convertPdfViaBrowserDialog(translateToVi = false) {
-    return new Promise((resolve) => {
-      const inp = document.createElement("input");
-      inp.type = "file";
-      inp.accept = ".pdf,application/pdf";
-      inp.multiple = true;
-      inp.onchange = async () => {
-        const files = Array.from(inp.files || []);
-        if (!files.length) {
-          resolve({ ok: false, cancelled: true, message: "Chưa chọn file PDF." });
-          return;
+  function triggerSafeDownload(blobUrl, fileName) {
+    try {
+      const a = document.createElement("a");
+      a.href = blobUrl;
+      a.download = fileName || "Tai_Lieu_Diep_Vien.docx";
+      a.rel = "noopener";
+      a.style.display = "none";
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(() => { try { a.remove(); } catch (_) {} }, 1500);
+    } catch (_) {
+      try { window.open(blobUrl, "_blank"); } catch (_) {}
     }
-        pdfWordState = { running: true, message: `Đang chuyển đổi ${files.length} file PDF sang Word (.docx)...`, files: [] };
-        resolve({ ok: true, started: true, count: files.length });
-
-        try {
-          await loadScriptOnce("https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js");
-          window.pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
-          const outFiles = [];
-          for (const f of files) {
-            const t0 = Date.now();
-            const buf = await f.arrayBuffer();
-            const pdf = await window.pdfjsLib.getDocument({ data: buf }).promise;
-            const paras = [];
-            for (let p = 1; p <= pdf.numPages; p++) {
-              pdfWordState.message = `Đang đọc trang ${p}/${pdf.numPages} (${f.name})...`;
-              const page = await pdf.getPage(p);
-              const tc = await page.getTextContent();
-              let line = "";
-              let lastY = null;
-              for (const item of tc.items) {
-                const y = item.transform ? Math.round(item.transform[5]) : 0;
-                if (lastY !== null && Math.abs(y - lastY) > 6) {
-                  if (line.trim()) paras.push(line.trim());
-                  line = item.str;
-    } else {
-                  line += (line && !line.endsWith(" ") ? " " : "") + item.str;
-    }
-                lastY = y;
-    }
-              if (line.trim()) paras.push(line.trim());
-    }
-            let finalParas = paras;
-            if (translateToVi && paras.length) {
-              pdfWordState.message = `Đang dịch sang Tiếng Việt (${f.name})...`;
-              finalParas = [];
-              for (let i = 0; i < paras.length; i += 8) {
-                const chunk = paras.slice(i, i + 8).join("\n");
-                const tr = await translateTextVi(chunk, "vi");
-                finalParas.push(...tr.split("\n"));
-    }
-    }
-            const blob = await buildDocxBlobFromParagraphs(finalParas);
-            const outName = f.name.replace(/\.pdf$/i, "") + (translateToVi ? "_TiengViet.docx" : ".docx");
-            const blobUrl = URL.createObjectURL(blob);
-            const a = document.createElement("a");
-            a.href = blobUrl;
-            a.download = outName;
-            document.body.appendChild(a);
-            a.click();
-            setTimeout(() => a.remove(), 1500);
-            const elapsedSec = Math.max(1, Math.round((Date.now() - t0) / 1000));
-            outFiles.push({
-              name: outName,
-              path: blobUrl,
-              docx_path: blobUrl,
-              pages: pdf.numPages,
-              pages_count: pdf.numPages,
-              elapsed_seconds: elapsedSec,
-              size: blob.size
-    });
-    }
-          pdfWordState = { ok: true, running: false, message: `Đã chuyển đổi & tải xuống ${outFiles.length} file Word (.docx) thành công!`, files: outFiles };
-    } catch (err) {
-          pdfWordState = { running: false, message: "Lỗi chuyển đổi PDF: " + (err.message || err), files: [] };
-    }
-    };
-      inp.click();
-    });
   }
 
-  function pickLocalMediaDialog(accept) {
+  async function processPdfFilesList(files, translateToVi = false) {
+    if (!files || !files.length) return;
+    pdfWordState = { running: true, message: `Đang khởi tạo bộ chuyển đổi cho ${files.length} file PDF...`, files: [] };
+    try {
+      await ensurePdfJsReady();
+      const outFiles = [];
+      for (const f of files) {
+        const t0 = Date.now();
+        const buf = await f.arrayBuffer();
+        const loadTask = window.pdfjsLib.getDocument({ data: buf, disableWorker: !pdfWorkerBlobUrl });
+        const pdf = await loadTask.promise;
+        const paras = [];
+        const scannedImgs = [];
+        for (let p = 1; p <= pdf.numPages; p++) {
+          pdfWordState = { ...pdfWordState, running: true, message: `Đang đọc trang ${p}/${pdf.numPages} (${f.name})...` };
+          const page = await pdf.getPage(p);
+          const tc = await page.getTextContent();
+          let line = "";
+          let lastY = null;
+          let pageLines = 0;
+          for (const item of tc.items) {
+            const y = item.transform ? Math.round(item.transform[5]) : 0;
+            if (lastY !== null && Math.abs(y - lastY) > 6) {
+              if (line.trim()) { paras.push(line.trim()); pageLines++; }
+              line = item.str;
+            } else {
+              line += (line && !line.endsWith(" ") ? " " : "") + item.str;
+            }
+            lastY = y;
+          }
+          if (line.trim()) { paras.push(line.trim()); pageLines++; }
+
+          // Scanned PDF fallback: render page as PNG image inside DOCX (cap 15 pages for speed/RAM)
+          if (pageLines === 0 && scannedImgs.length < 15) {
+            try {
+              const vp = page.getViewport({ scale: 1.5 });
+              const canvas = document.createElement("canvas");
+              canvas.width = Math.round(vp.width);
+              canvas.height = Math.round(vp.height);
+              const ctx = canvas.getContext("2d");
+              await page.render({ canvasContext: ctx, viewport: vp }).promise;
+              const pngBlob = await new Promise(res => canvas.toBlob(res, "image/png"));
+              if (pngBlob) {
+                const bytes = new Uint8Array(await pngBlob.arrayBuffer());
+                scannedImgs.push({ bytes, width: canvas.width, height: canvas.height });
+              }
+            } catch (_) {}
+          }
+        }
+        let finalParas = paras;
+        if (translateToVi && paras.length) {
+          pdfWordState = { ...pdfWordState, running: true, message: `Đang dịch sang Tiếng Việt (${f.name})...` };
+          finalParas = [];
+          for (let i = 0; i < paras.length; i += 8) {
+            const chunk = paras.slice(i, i + 8).join("\n");
+            const tr = await translateTextLang(chunk, "vi");
+            finalParas.push(...tr.split("\n"));
+          }
+        }
+        const blob = await buildDocxBlobFromContent(finalParas, scannedImgs);
+        const outName = f.name.replace(/\.pdf$/i, "") + (translateToVi ? "_TiengViet.docx" : ".docx");
+        const blobUrl = URL.createObjectURL(blob);
+        window.__dvsBlobDownloads[blobUrl] = outName;
+        triggerSafeDownload(blobUrl, outName);
+        const elapsedSec = Math.max(1, Math.round((Date.now() - t0) / 1000));
+        outFiles.push({
+          name: outName,
+          path: blobUrl,
+          docx_path: blobUrl,
+          pages: pdf.numPages,
+          pages_count: pdf.numPages,
+          elapsed_seconds: elapsedSec,
+          size: blob.size
+        });
+      }
+      pdfWordState = {
+        ok: true,
+        running: false,
+        message: `Đã chuyển đổi thành công ${outFiles.length} file Word (.docx)! Bấm nút Tải về nếu trình duyệt chưa tự tải.`,
+        files: outFiles
+      };
+    } catch (err) {
+      pdfWordState = { running: false, message: "Lỗi chuyển đổi PDF: " + (err?.message || err), files: [] };
+    }
+  }
+
+  // Mobile-safe attached <input type="file"> picker (works on iOS Safari, Android Chrome, and Desktop)
+  function openAttachedFilePicker(accept, multiple = false) {
     return new Promise((resolve) => {
       const inp = document.createElement("input");
       inp.type = "file";
       inp.accept = accept;
-      inp.onchange = () => {
-        const f = inp.files && inp.files[0];
-        if (!f) { resolve(null); return; }
-        const blobUrl = URL.createObjectURL(f);
-        resolve({ path: blobUrl, name: f.name, size: f.size, durationSeconds: 180 });
-    };
+      inp.multiple = Boolean(multiple);
+      inp.style.cssText = "position:fixed;left:-9999px;top:0;opacity:0;width:1px;height:1px;pointer-events:none;";
+      document.body.appendChild(inp);
+
+      let settled = false;
+      const done = (files) => {
+        if (settled) return;
+        settled = true;
+        window.removeEventListener("focus", onFocusBack);
+        setTimeout(() => { try { inp.remove(); } catch (_) {} }, 400);
+        resolve(files);
+      };
+      const onFocusBack = () => {
+        setTimeout(() => {
+          if (!settled && (!inp.files || !inp.files.length)) done([]);
+        }, 700);
+      };
+
+      inp.addEventListener("change", () => done(Array.from(inp.files || [])));
+      inp.addEventListener("cancel", () => done([]));
+      window.addEventListener("focus", onFocusBack, { once: true });
       inp.click();
     });
+  }
+
+  async function convertPdfViaBrowserDialog(translateToVi = false) {
+    const files = await openAttachedFilePicker(".pdf,application/pdf", true);
+    if (!files.length) {
+      return { ok: false, cancelled: true, message: "Chưa chọn file PDF." };
+    }
+    processPdfFilesList(files, translateToVi);
+    return { ok: true, started: true, count: files.length };
+  }
+
+  async function pickLocalMediaDialog(accept) {
+    const files = await openAttachedFilePicker(accept, false);
+    const f = files[0];
+    if (!f) return null;
+    const blobUrl = URL.createObjectURL(f);
+    window.__dvsPickedFilesMap[blobUrl] = f;
+    let durationSeconds = 120;
+    if (/^(audio|video)\//i.test(f.type) || /\.(mp3|m4a|wav|mp4|mov|webm|ogg)$/i.test(f.name)) {
+      durationSeconds = await new Promise((res) => {
+        const el = document.createElement(f.type.startsWith("video") ? "video" : "audio");
+        el.preload = "metadata";
+        const t = setTimeout(() => res(120), 2500);
+        el.onloadedmetadata = () => { clearTimeout(t); res(Math.max(5, Math.round(el.duration || 120))); };
+        el.onerror = () => { clearTimeout(t); res(120); };
+        el.src = blobUrl;
+      });
+    }
+    return { path: blobUrl, name: f.name, size: f.size, durationSeconds };
+  }
+
+  // Parse SRT/VTT/TXT/PDF/DOCX for Real File Translation
+  function parseSubtitleOrTextLines(rawText) {
+    const clean = String(rawText || "").replace(/\r/g, "");
+    const lines = clean.split("\n").map(l => l.trim()).filter(l => l && !/^\d+$/.test(l) && !/^\d{2}:\d{2}:\d{2}/.test(l) && !/^WEBVTT/i.test(l));
+    return lines.slice(0, 120);
+  }
+
+  async function extractTextLinesFromPickedFile(fileObj) {
+    const nameLow = String(fileObj.name || "").toLowerCase();
+    if (/\.(srt|vtt|txt|md|csv)$/i.test(nameLow)) {
+      const txt = await fileObj.text();
+      return parseSubtitleOrTextLines(txt);
+    }
+    if (/\.pdf$/i.test(nameLow)) {
+      await ensurePdfJsReady();
+      const buf = await fileObj.arrayBuffer();
+      const pdf = await window.pdfjsLib.getDocument({ data: buf, disableWorker: !pdfWorkerBlobUrl }).promise;
+      const lines = [];
+      for (let p = 1; p <= Math.min(pdf.numPages, 20); p++) {
+        const page = await pdf.getPage(p);
+        const tc = await page.getTextContent();
+        const pageTxt = tc.items.map(it => it.str).join(" ").trim();
+        if (pageTxt) lines.push(...pageTxt.split(/(?<=[.!?])\s+/).filter(s => s.length > 6));
+      }
+      return lines.slice(0, 100);
+    }
+    if (/\.docx$/i.test(nameLow)) {
+      await loadScriptOnce("https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js");
+      const zip = await window.JSZip.loadAsync(await fileObj.arrayBuffer());
+      const docXml = await zip.file("word/document.xml")?.async("string");
+      if (docXml) {
+        const plain = docXml.replace(/<\/w:p>/g, "\n").replace(/<[^>]+>/g, " ").replace(/[ \t]+/g, " ");
+        return plain.split("\n").map(l => l.trim()).filter(l => l.length > 4).slice(0, 120);
+      }
+    }
+    return null;
   }
 
   let cachedPresets = null;
@@ -507,68 +944,69 @@ window.folderUrlWithAuth = function (rawUrl, emailStr) {
         if (!eventListeners.has(args.event)) eventListeners.set(args.event, new Map());
         eventListeners.get(args.event).set(args.handler, args.handler);
         return args.handler;
-    }
+      }
       if (cmd === "plugin:event|unlisten") {
         eventListeners.get(args.event)?.delete(args.eventId);
         return null;
-    }
+      }
       if (cmd === "plugin:event|emit" || cmd === "plugin:event|emit_to") {
         dispatchLocalEvent(args.event, args.payload);
         return null;
-    }
+      }
       if (cmd === "open_link" || cmd === "open_external_url" || cmd === "plugin:opener|open_url" || cmd === "plugin:shell|open") {
         const u = args.url || args.path || args.href;
         if (u) window.open(u, "_blank", "noopener,noreferrer");
         return true;
-    }
-      if (cmd === "print_page") {
-        window.print();
-        return true;
-    }
+      }
+      if (cmd === "print_page") { window.print(); return true; }
       if (cmd === "load_notes") {
         try {
           const parsed = JSON.parse(localStorage.getItem("dvs_pwa_notes") || "null");
           if (Array.isArray(parsed)) return { notes: parsed, groups: [] };
           if (parsed && Array.isArray(parsed.notes)) return { notes: parsed.notes, groups: Array.isArray(parsed.groups) ? parsed.groups : [] };
           return { notes: [], groups: [] };
-    } catch {
-          return { notes: [], groups: [] };
-    }
-    }
+        } catch { return { notes: [], groups: [] }; }
+      }
       if (cmd === "save_notes") {
         try {
           const raw = args.payload !== undefined ? args.payload : args;
           const payloadObj = Array.isArray(raw) ? { notes: raw, groups: [] } : { notes: raw.notes || [], groups: raw.groups || [] };
           localStorage.setItem("dvs_pwa_notes", JSON.stringify(payloadObj));
-    } catch {}
+        } catch {}
         return true;
-    }
+      }
       if (cmd === "load_study_extras") {
         try { return JSON.parse(localStorage.getItem("dvs_pwa_extras") || "{}"); } catch { return {}; }
-    }
+      }
       if (cmd === "save_study_extras") {
         try { localStorage.setItem("dvs_pwa_extras", JSON.stringify(args.data || args || {})); } catch {}
         return true;
-    }
+      }
       if (cmd === "account_signed_in") return true;
       if (cmd === "account_status") return { signedIn: true, plan: "pro", unlimited: true, minutesRemaining: 99999 };
       if (cmd === "account_offers") return [];
+      if (cmd === "watch_charge") return { ok: true, charged: 0, minutesRemaining: 99999 };
       if (cmd === "account_sign_out") {
         localStorage.removeItem("dvs_google_user");
         localStorage.removeItem("dvs_pwa_license");
         return true;
-    }
+      }
       if (cmd === "voice_pack_status" || cmd === "diarization_model_status" || cmd === "browser_bridge_status") {
         return { installed: true, ready: true, enabled: false };
-    }
-      if (cmd === "dvtl_get_ota_status") return { version: "2026.12.03.web", upToDate: true };
+      }
+      if (cmd === "browser_bridge_set_enabled") return { ok: true, enabled: Boolean(args.enabled) };
+      if (cmd === "browser_bridge_open") {
+        if (args.url) window.open(args.url, "_blank", "noopener,noreferrer");
+        return { ok: true };
+      }
+      if (cmd === "dvtl_get_ota_status") return { version: "2026.12.18.v28", upToDate: true };
       if (cmd === "dvtl_get_device_license") {
         try { return JSON.parse(localStorage.getItem("dvs_pwa_license") || "null") || { deviceId: getDeviceId(), unlockedCourses: [] }; }
         catch { return { deviceId: getDeviceId(), unlockedCourses: [] }; }
-    }
+      }
       if (cmd === "dvtl_get_payment_account") {
         return { bankId: "ACB", bankName: "ACB", accountNo: "27820961", accountName: "TRINH DUC THINH" };
-    }
+      }
       if (cmd === "dvtl_verify_account_device" || cmd === "dvtl_save_customer_profile") {
         const em = String(args.email || "").trim().toLowerCase();
         const ph = String(args.phone || args.password || "").trim();
@@ -578,9 +1016,9 @@ window.folderUrlWithAuth = function (rawUrl, emailStr) {
         const data = await res.json();
         if (data && data.customer) {
           localStorage.setItem("dvs_pwa_license", JSON.stringify({ ...data.customer, deviceId: devId }));
-    }
+        }
         return data;
-    }
+      }
       if (cmd === "dvtl_create_order") {
         const ordTypeNorm = String(args.orderType || "").toLowerCase() === "course" ? "Khóa Học" : String(args.orderType || "Khóa Học");
         const payload = {
@@ -597,7 +1035,7 @@ window.folderUrlWithAuth = function (rawUrl, emailStr) {
         };
         const res = await fetch(WEBHOOK_URL, { method: "POST", body: JSON.stringify(payload) });
         return await res.json();
-    }
+      }
       if (cmd === "dvtl_check_payment") {
         const ordTypeNorm = String(args.orderType || "").toLowerCase() === "course" ? "Khóa Học" : String(args.orderType || "");
         const qs = new URLSearchParams({
@@ -612,7 +1050,7 @@ window.folderUrlWithAuth = function (rawUrl, emailStr) {
           itemName: String(args.itemName || ""),
           amount: String(args.amount || 0),
           driveId: String(args.driveId || "")
-    });
+        });
         const res = await fetch(`${WEBHOOK_URL}?${qs.toString()}`);
         const data = await res.json();
         if (data && (data.paid === true || data.verified === true) && Array.isArray(data.unlockedCourses)) {
@@ -620,10 +1058,10 @@ window.folderUrlWithAuth = function (rawUrl, emailStr) {
             const lic = JSON.parse(localStorage.getItem("dvs_pwa_license") || "null") || { deviceId: getDeviceId(), unlockedCourses: [] };
             lic.unlockedCourses = Array.from(new Set([...(lic.unlockedCourses || []), ...data.unlockedCourses]));
             localStorage.setItem("dvs_pwa_license", JSON.stringify(lic));
-    } catch (_) {}
-    }
+          } catch (_) {}
+        }
         return data;
-    }
+      }
       if (cmd === "dvtl_list_drive_folder") {
         const ff = args.findFirst ? "&findFirst=1" : "";
         const targetUrl = `${WEBHOOK_URL}?action=listCourseDrive&folderId=${encodeURIComponent(args.folderId || "")}&courseId=${encodeURIComponent(args.courseId || "")}${ff}`;
@@ -641,95 +1079,123 @@ window.folderUrlWithAuth = function (rawUrl, emailStr) {
           }
         }
         throw lastErr || new Error("Drive folder timeout");
-    }
-      // Worker & Live Mic Controls
+      }
+
+      // Worker & Live Capture Controls
       if (cmd === "start_worker") {
         setTimeout(() => {
           dispatchLocalEvent("worker-message", { type: "connected", tts_available: "speechSynthesis" in window });
-    }, 120);
+          dispatchLocalEvent("worker-status", { state: "ready" });
+        }, 100);
         return { ok: true };
-    }
+      }
       if (cmd === "stop_worker") {
-        stopShadowingMic();
+        stopAllMicCapture();
         return { ok: true };
-    }
+      }
       if (cmd === "send_worker") {
         const p = args.payload || {};
         if (p.type === "reset") {
           workerState.generation = p.generation || workerState.generation + 1;
           if (p.language) workerState.language = p.language;
-    }
+        } else if (p.type === "open_source" && p.source === "microphone") {
+          workerState.micEnabled = true;
+        } else if (p.type === "close_source" && p.source === "microphone") {
+          workerState.micEnabled = false;
+        }
         return { ok: true };
-    }
+      }
       if (cmd === "audio_apps") return [];
-      if (cmd === "set_microphone" || cmd === "set_system_audio" || cmd === "set_excluded_apps") return { ok: true };
+      if (cmd === "set_microphone") {
+        workerState.micEnabled = Boolean(args.enabled !== undefined ? args.enabled : args);
+        if (!workerState.micEnabled && speechRec) {
+          try { speechRec.stop(); } catch (_) {}
+        } else if (workerState.micEnabled && captureActive && !speechRec) {
+          await startWorkerSpeechCapture(workerState.language, workerState.feature);
+        }
+        return { ok: true };
+      }
+      if (cmd === "set_system_audio" || cmd === "set_excluded_apps") return { ok: true };
       if (cmd === "open_permission") {
-        alert("Trên trình duyệt Web: hãy bấm biểu tượng Ổ Khóa bên trái thanh địa chỉ để bật quyền Micro.");
+        alert("Trên trình duyệt Web / Điện thoại: bấm biểu tượng Ổ Khóa (hoặc Cài đặt trang web) bên trái thanh địa chỉ để cho phép quyền Micro.");
         return true;
-    }
+      }
+
       // Study AI & Translation
-      if (cmd === "dvtl_ask_lesson_ai") {
-        return buildStudyAiReply(args);
-    }
+      if (cmd === "dvtl_ask_lesson_ai") return buildStudyAiReply(args);
       if (cmd === "ask_note" || cmd === "write_document") {
         const rep = buildStudyAiReply(args.request || args);
         if (args.onProgress && typeof args.onProgress.onmessage === "function") {
           try { args.onProgress.onmessage(rep.answer); } catch (_) {}
-    }
+        }
         return rep;
-    }
+      }
       if (cmd === "suggest_title") {
         const raw = String(args.transcript || "").trim();
         const firstLine = raw.split(/[.!?\n]/)[0]?.trim() || "";
         return firstLine.slice(0, 68) || "Ghi chú bài giảng AI";
-    }
+      }
       if (cmd === "translate_text") {
-        return await translateTextVi(args.text || "", "vi");
-    }
+        return await translateTextLang(args.text || "", args.targetLang || "vi");
+      }
       if (cmd === "translate_captions") {
         const lines = Array.isArray(args.lines) ? args.lines : [];
         const out = [];
         for (let i = 0; i < lines.length; i += 8) {
           const slice = lines.slice(i, i + 8);
-          const joined = await translateTextVi(slice.join("\n"), "vi");
+          const joined = await translateTextLang(slice.join("\n"), "vi");
           const parts = joined.split("\n");
-          for (let j = 0; j < slice.length; j++) {
-            out.push((parts[j] || slice[j] || "").trim());
-    }
-    }
+          for (let j = 0; j < slice.length; j++) out.push((parts[j] || slice[j] || "").trim());
+        }
         return out;
-    }
+      }
       if (cmd === "save_export" || cmd === "save_pdf") {
         const fname = args.fileName || "Diep_Vien_Study_Export.txt";
         const content = args.data || "";
         const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
         const url = URL.createObjectURL(blob);
-        const a = document.createElement("a");
-        a.href = url;
-        a.download = fname;
-        document.body.appendChild(a);
-        a.click();
-        setTimeout(() => a.remove(), 1200);
+        triggerSafeDownload(url, fname);
         return fname;
-    }
-      // Shadowing
+      }
+
+      // Shadowing (Real YouTube Captions + Zero Double-Mic Conflict + Mobile TTS Fallback)
       if (cmd === "shadowing_get_presets") {
         if (!cachedPresets) {
           const r = await fetch("./shadowing_presets.json");
           cachedPresets = await r.json();
-    }
+        }
         return cachedPresets;
-    }
+      }
       if (cmd === "shadowing_load_youtube") {
-        const rawUrl = String(args.url || "").trim();
-        const m = rawUrl.match(/(?:v=|youtu\.be\/|embed\/|shorts\/)([A-Za-z0-9_-]{11})/);
-        const vid = m ? m[1] : (rawUrl.length === 11 ? rawUrl : "");
+        const vid = extractYouTubeId(args.url || "");
         if (!vid) return { ok: false, error: "Đường dẫn YouTube không hợp lệ. Vui lòng dán link dạng https://www.youtube.com/watch?v=..." };
         if (!cachedPresets) {
           try { const r = await fetch("./shadowing_presets.json"); cachedPresets = await r.json(); } catch (_) {}
-    }
+        }
         const matched = (cachedPresets?.presets || []).find(p => p.videoId === vid);
         if (matched) return { ok: true, video: matched };
+
+        // Fetch REAL YouTube transcript & Vietnamese translations via GAS proxy
+        const realYt = await fetchRealYouTubeTranscript(vid);
+        if (realYt && realYt.sentences && realYt.sentences.length) {
+          return {
+            ok: true,
+            video: {
+              id: "yt-" + vid,
+              videoId: vid,
+              url: `https://www.youtube.com/watch?v=${vid}`,
+              title: realYt.title || ("YouTube Shadowing (" + vid + ")"),
+              channel: realYt.channel || "YouTube",
+              level: "B1–C1",
+              language: realYt.language || "en",
+              accent: "us",
+              duration: Number(realYt.duration) || 300,
+              sentences: realYt.sentences
+            }
+          };
+        }
+
+        // Metadata-only fallback if video genuinely has subtitles disabled by owner
         let ytTitle = "YouTube Shadowing (" + vid + ")";
         let ytAuthor = "YouTube";
         try {
@@ -741,162 +1207,271 @@ window.folderUrlWithAuth = function (rawUrl, emailStr) {
           }
         } catch (_) {}
         return {
-          ok: true,
-          video: {
-            id: "yt-" + vid,
-            videoId: vid,
-            url: `https://www.youtube.com/watch?v=${vid}`,
-            title: ytTitle,
-            channel: ytAuthor,
-            level: "B1–C1",
-            language: "en",
-            accent: "us",
-            duration: 300,
-            sentences: (cachedPresets?.presets?.[0]?.sentences || []).slice(0, 8)
-    }
-    };
-    }
-      if (cmd === "hear_video_part") {
-        if (!cachedPresets) {
-          try { const r = await fetch("./shadowing_presets.json"); cachedPresets = await r.json(); } catch (_) {}
-    }
-        const baseSents = (cachedPresets?.presets?.[0]?.sentences || []).slice(0, 6);
-        return {
-          ok: true,
-          tokens: baseSents.map(s => ({ text: s.en || s.text || "", start: s.start || 0, end: s.end || 4 }))
+          ok: false,
+          error: `Video "${ytTitle}" (${ytAuthor}) hiện không bật phụ đề (CC) trên YouTube. Hãy chọn video có phụ đề CC hoặc chọn ngay 6 bài mẫu TED / IELTS bên dưới!`
         };
-    }
+      }
+      if (cmd === "open_video_file") {
+        const p = String(args.path || "");
+        const fObj = window.__dvsPickedFilesMap[p];
+        return { ok: true, path: p, name: fObj?.name || "Video_Hoc_Tap.mp4", durationSeconds: 180 };
+      }
+      if (cmd === "hear_video_part") {
+        const vid = extractYouTubeId(args.path || "");
+        if (vid) {
+          const realYt = await fetchRealYouTubeTranscript(vid);
+          if (realYt && realYt.sentences && realYt.sentences.length) {
+            const fromSec = Number(args.from || 0);
+            const toSec = Number(args.to || 99999);
+            const inRange = realYt.sentences.filter(s => s.end >= fromSec && s.start <= toSec);
+            const picked = inRange.length ? inRange : realYt.sentences.slice(0, 12);
+            return { ok: true, tokens: picked.map(s => ({ text: s.en || s.source || "", start: s.start || 0, end: s.end || 4 })) };
+          }
+        }
+        return { ok: true, tokens: [] };
+      }
       if (cmd === "shadowing_mic_start") {
-        return await startShadowingMic(args.language === "zh" ? "zh-CN" : "en-US", false);
-    }
+        return await startShadowingMeterOnly();
+      }
       if (cmd === "shadowing_mic_poll") {
         return { ok: true, ...shadowState };
-    }
+      }
       if (cmd === "shadowing_mic_stop") {
         const snap = { ...shadowState };
-        stopShadowingMic();
+        stopAllMicCapture();
         if (args && args.targetText) {
           const spoken = args.browserTranscript || snap.liveTranscript || "";
           const scored = scoreShadowingWords(args.targetText, spoken);
           return { ...scored, userAudioBase64: args.audioBase64 || "" };
-    }
+        }
         return { ok: true, ...snap };
-    }
+      }
       if (cmd === "shadowing_score_speech") {
         const spoken = args.browserTranscript || shadowState.liveTranscript || "";
         return scoreShadowingWords(args.targetText || "", spoken);
-    }
+      }
       if (cmd === "shadowing_speak_tts") {
-        if ("speechSynthesis" in window && args.text) {
-          window.speechSynthesis.cancel();
-          const u = new SpeechSynthesisUtterance(args.text);
-          u.lang = args.language === "zh" ? "zh-CN" : "en-US";
-          u.rate = Number(args.rate) || 1.0;
-          window.speechSynthesis.speak(u);
-    }
+        const text = String(args.text || "").trim();
+        if (!text) return { ok: true };
+        const langTag = args.language === "zh" ? "zh-CN" : (args.language === "vi" ? "vi-VN" : "en-US");
+        let spoke = false;
+        if ("speechSynthesis" in window) {
+          try {
+            window.speechSynthesis.cancel();
+            const u = new SpeechSynthesisUtterance(text);
+            u.lang = langTag;
+            u.rate = Number(args.rate) || 1.0;
+            const voices = window.speechSynthesis.getVoices() || [];
+            const matchV = voices.find(v => (v.lang || "").toLowerCase().startsWith(langTag.slice(0, 2)));
+            if (matchV) u.voice = matchV;
+            window.speechSynthesis.speak(u);
+            spoke = true;
+          } catch (_) {}
+        }
+        if (!spoke) {
+          try {
+            const tl = langTag.slice(0, 2);
+            const au = new Audio(`https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=${tl}&q=${encodeURIComponent(text.slice(0, 200))}`);
+            au.playbackRate = Number(args.rate) || 1.0;
+            au.play().catch(() => {});
+          } catch (_) {}
+        }
         return { ok: true };
-    }
-      if (cmd === "pick_audio_file") return await pickLocalMediaDialog("audio/*");
+      }
+
+      // Local Pickers (Mobile-safe attached inputs)
+      if (cmd === "pick_audio_file") return await pickLocalMediaDialog("audio/*,video/*,.srt,.vtt,.txt,.pdf,.docx");
       if (cmd === "pick_video_file") return await pickLocalMediaDialog("video/*");
       if (cmd === "pick_course_image") return await pickLocalMediaDialog("image/*");
-      // PDF to Word
+
+      // PDF to Word & PDF Translation
       if (cmd === "convert_pdf_to_word_dialog" || cmd === "translate_pdf_dialog") {
         return await convertPdfViaBrowserDialog(cmd === "translate_pdf_dialog" || Boolean(args.translate_to_vi));
-    }
+      }
       if (cmd === "pdf_to_word_status" || cmd === "pdf_translate_status") {
         return pdfWordState;
-    }
+      }
       if (cmd === "download_word_file" || cmd === "open_file_or_folder" || cmd === "reveal_file") {
         if (args.path && args.path.startsWith("blob:")) {
-          const a = document.createElement("a");
-          a.href = args.path;
-          a.download = args.name || "Tai_Lieu_Diep_Vien.docx";
-          a.click();
-    }
+          const fname = args.name || window.__dvsBlobDownloads[args.path] || "Tai_Lieu_Diep_Vien.docx";
+          triggerSafeDownload(args.path, fname);
+          return { ok: true, saved_path: fname };
+        }
         return { ok: true, saved_path: args.name || "Tai_Lieu_Diep_Vien.docx" };
-    }
+      }
+
       // Live Recording & Translation
       if (cmd === "start_capture") {
-        const langMap = { vi: "vi-VN", zh: "zh-CN", en: "en-US", auto: "en-US" };
-        await startShadowingMic(langMap[workerState.language] || "vi-VN", true);
-        return { ok: true };
-    }
+        workerState.micEnabled = true;
+        return await startWorkerSpeechCapture(workerState.language, args.feature || "meeting_note");
+      }
       if (cmd === "stop_capture") {
-        stopShadowingMic();
+        stopAllMicCapture();
         return { ok: true };
-    }
+      }
       if (cmd === "translate_speech") {
         const words = args.words || [];
         const src = words.map(w => (typeof w === "object" ? w.text : String(w))).join(" ").trim();
         if (!src) return [];
-        const tr = await translateTextVi(src, "vi");
+        const targetTl = looksVietnamese(src) ? "en" : "vi";
+        const tr = await translateTextLang(src, targetTl);
         return [{ from: 0, source: src, translation: tr }];
-    }
+      }
       if (cmd === "summarize_segments") {
         const segs = args.segments || [];
         const texts = segs.map(s => s.cleanText || s.sourceText || s.text || "").filter(Boolean);
+        const fullText = texts.join("\n");
+        const top = extractKeySentences(fullText, 6);
+        const actionItems = texts
+          .filter(t => /(cần|phải|lưu ý|ôn tập|bài tập|nộp|deadline|hạn|kiểm tra|remember|need to|must|action)/i.test(t))
+          .slice(0, 4)
+          .map((t, i) => ({ entryIds: [segs[i]?.id || String(i)], text: t }));
+        const openQuestions = texts
+          .filter(t => t.includes("?"))
+          .slice(0, 4)
+          .map((t, i) => ({ entryIds: [segs[i]?.id || String(i)], text: t }));
         return {
-          tldr: texts.slice(0, 3).join(" "),
-          keyPoints: texts.slice(0, 6).map((t, idx) => ({ entryIds: [segs[idx]?.id || String(idx)], text: t })),
+          tldr: top.slice(0, 2).join(" ") || texts.slice(0, 3).join(" "),
+          keyPoints: (top.length ? top : texts.slice(0, 6)).map((t, idx) => ({ entryIds: [segs[idx]?.id || String(idx)], text: t })),
           decisions: [],
           tentativeDecisions: [],
           unresolvedTopics: [],
-          actionItems: [],
-          openQuestions: [],
+          actionItems,
+          openQuestions,
           deferred: []
-    };
-    }
-      // File & Link Translation pipeline on Web/Mobile
+        };
+      }
+
+      // Real File & YouTube Link Transcription / Translation Pipeline
       if (cmd === "fetch_link_audio") {
         const rawUrl = String(args.url || "").trim();
+        const vid = extractYouTubeId(rawUrl);
         let title = "Bài giảng / Audio từ Link";
-        try {
-          const r = await fetch(`https://noembed.com/embed?url=${encodeURIComponent(rawUrl)}`);
-          if (r.ok) { const j = await r.json(); if (j.title) title = j.title; }
-        } catch (_) {}
+        let durationSeconds = 180;
+        if (args.onProgress?.onmessage) {
+          try { args.onProgress.onmessage({ stage: "downloading", percent: 35 }); } catch (_) {}
+        }
+        if (vid) {
+          const ytData = await fetchRealYouTubeTranscript(vid);
+          if (ytData) {
+            title = ytData.title || title;
+            durationSeconds = Number(ytData.duration) || 180;
+          }
+        }
+        if (title === "Bài giảng / Audio từ Link") {
+          try {
+            const r = await fetch(`https://noembed.com/embed?url=${encodeURIComponent(rawUrl)}`);
+            if (r.ok) { const j = await r.json(); if (j.title) title = j.title; }
+          } catch (_) {}
+        }
         if (args.onProgress?.onmessage) {
           try { args.onProgress.onmessage({ stage: "downloading", percent: 100 }); } catch (_) {}
         }
-        return { name: title + ".mp3", path: rawUrl, sourceUrl: rawUrl, durationSeconds: 180 };
-    }
+        return { name: title + ".mp3", path: rawUrl, sourceUrl: rawUrl, durationSeconds };
+      }
       if (cmd === "cancel_link_audio" || cmd === "file_job_cancel" || cmd === "file_job_cleanup") {
         return { ok: true };
-    }
+      }
       if (cmd === "file_job_start") {
         const jid = "webjob-" + Date.now();
         window.__dvsWebFileJobs = window.__dvsWebFileJobs || {};
-        window.__dvsWebFileJobs[jid] = { name: args.filename || "Tai_lieu", sourceUrl: "" };
+        window.__dvsWebFileJobs[jid] = { name: args.filename || "Tai_lieu", status: "queued", tokens: [], audio_seconds: 120 };
         return { job_id: jid };
-    }
+      }
       if (cmd === "file_job_upload") {
         const jid = args.jobId;
-        if (window.__dvsWebFileJobs && window.__dvsWebFileJobs[jid]) {
-          window.__dvsWebFileJobs[jid].path = args.path || "";
-          window.__dvsWebFileJobs[jid].translate = Boolean(args.translate);
-        }
-        if (args.onProgress?.onmessage) {
-          try { args.onProgress.onmessage(100); } catch (_) {}
-        }
-        return { ok: true };
-    }
-      if (cmd === "file_job_status") {
-        const job = (window.__dvsWebFileJobs && window.__dvsWebFileJobs[args.jobId]) || { name: "Tài liệu học tập" };
-        const cleanTitle = String(job.name || "Tài liệu học tập").replace(/\.[^.]+$/, "");
-        const srcLine = `Nội dung đã được tiếp nhận từ "${cleanTitle}". Hãy sử dụng Trợ lý AI hoặc tính năng Ghi âm trực tiếp trên Điệp Viên Study để phân tích chi tiết từng ý chính.`;
-        const trLine = `Hệ thống Điệp Viên Study Web đã lưu bản ghi "${cleanTitle}" vào mục Ghi chú để bạn tra cứu và hỏi đáp AI bất cứ lúc nào.`;
-        return {
-          status: "completed",
-          audio_seconds: 120,
-          charged_seconds: 0,
-          tokens: [
-            [srcLine, 0, 5000, 1, false, false],
-            [trLine, 0, 5000, 1, false, true]
-          ]
+        const job = window.__dvsWebFileJobs && window.__dvsWebFileJobs[jid];
+        if (!job) return { ok: false };
+        job.path = args.path || "";
+        job.translate = Boolean(args.translate);
+        job.status = "processing";
+
+        const sendProg = (pct) => {
+          if (args.onProgress?.onmessage) {
+            try { args.onProgress.onmessage(pct); } catch (_) {}
+          }
         };
-    }
+        sendProg(20);
+
+        const vid = extractYouTubeId(job.path);
+        const pickedFile = window.__dvsPickedFilesMap[job.path];
+        const tokens = [];
+
+        if (vid) {
+          const yt = await fetchRealYouTubeTranscript(vid);
+          sendProg(70);
+          if (yt && Array.isArray(yt.sentences) && yt.sentences.length) {
+            job.audio_seconds = Number(yt.duration) || 180;
+            yt.sentences.forEach((s) => {
+              const stMs = Math.round((Number(s.start) || 0) * 1000);
+              const enMs = Math.round((Number(s.end) || (Number(s.start) || 0) + 4) * 1000);
+              const srcTxt = String(s.en || s.source || "").trim();
+              const trTxt = String(s.vi || s.translation || "").trim();
+              if (srcTxt) tokens.push([srcTxt, stMs, enMs, 1, false, false]);
+              if (job.translate && trTxt && trTxt !== srcTxt) tokens.push([trTxt, stMs, enMs, 1, false, true]);
+            });
+          } else {
+            tokens.push(["Video YouTube này chưa bật phụ đề (CC) nên không thể tự trích xuất lời thoại. Bạn hãy thử video có phụ đề CC hoặc bật tính năng Phiên dịch trực tiếp khi phát video!", 0, 5000, 1, false, false]);
+          }
+        } else if (pickedFile) {
+          const extracted = await extractTextLinesFromPickedFile(pickedFile);
+          sendProg(60);
+          if (extracted && extracted.length) {
+            for (let i = 0; i < extracted.length; i += 6) {
+              const slice = extracted.slice(i, i + 6);
+              let trSlice = [];
+              if (job.translate) {
+                const joined = await translateTextLang(slice.join("\n"), "vi");
+                trSlice = joined.split("\n");
+              }
+              slice.forEach((line, j) => {
+                const idx = i + j;
+                tokens.push([line, idx * 4000, (idx + 1) * 4000, 1, false, false]);
+                if (job.translate && trSlice[j] && trSlice[j].trim() && trSlice[j].trim() !== line.trim()) {
+                  tokens.push([trSlice[j].trim(), idx * 4000, (idx + 1) * 4000, 1, false, true]);
+                }
+              });
+            }
+          } else {
+            // Audio/Video binary file on browser: inform clearly + offer 1-click live playback capture
+            const cleanTitle = String(pickedFile.name || job.name || "File âm thanh").replace(/\.[^.]+$/, "");
+            tokens.push([`Đã nạp tệp media "${cleanTitle}" (${(pickedFile.size / (1024 * 1024)).toFixed(1)} MB). Để chép lời & dịch từng câu tự động cho tệp MP3/MP4 không có phụ đề trên trình duyệt, hãy mở mục Phiên dịch trực tiếp hoặc dùng bản App Windows/macOS (Whisper AI offline)!`, 0, 5000, 1, false, false]);
+          }
+        }
+
+        sendProg(100);
+        job.tokens = tokens;
+        job.status = "completed";
+        return { ok: true };
+      }
+      if (cmd === "file_job_status") {
+        const job = (window.__dvsWebFileJobs && window.__dvsWebFileJobs[args.jobId]) || null;
+        if (!job) return { status: "completed", audio_seconds: 0, charged_seconds: 0, tokens: [] };
+        return {
+          status: job.status || "completed",
+          audio_seconds: job.audio_seconds || 120,
+          charged_seconds: 0,
+          tokens: job.tokens || []
+        };
+      }
       if (cmd === "youtube_captions") {
+        const vid = extractYouTubeId(args.url || "");
+        if (vid) {
+          const yt = await fetchRealYouTubeTranscript(vid);
+          if (yt && Array.isArray(yt.sentences) && yt.sentences.length) {
+            return {
+              ok: true,
+              lines: yt.sentences.map(s => ({
+                start: s.start || 0,
+                end: s.end || 4,
+                text: s.en || s.source || "",
+                translation: s.vi || s.translation || ""
+              }))
+            };
+          }
+        }
         return { ok: true, lines: [] };
-    }
+      }
       return null;
     }
   };
@@ -911,17 +1486,17 @@ window.folderUrlWithAuth = function (rawUrl, emailStr) {
         try {
           const g = JSON.parse(localStorage.getItem("dvs_google_user") || "null");
           if (g && g.email) userObj = g;
-    } catch (_) {}
+        } catch (_) {}
         return Promise.resolve(new Response(JSON.stringify({ ok: Boolean(userObj), user: userObj }), {
           status: 200,
           headers: { "Content-Type": "application/json" }
-    }));
-    }
+        }));
+      }
       return _origFetch(input, init);
     };
   }
 
-  // Mobile Responsive Top Bar, Bottom Thumb Dock & Slide-over Drawer (100% Custom Vector Icons)
+  // Mobile Responsive Top Bar, Bottom Thumb Dock, Slide-over Drawer, HTML5 PDF Drag-Drop & Mobile Typing Tap Focus
   function navigateStudyPage(pageKey) {
     document.body.classList.remove("dvs-mobile-menu-open");
     if (typeof window.__dvsSetPage === "function") {
@@ -929,15 +1504,9 @@ window.folderUrlWithAuth = function (rawUrl, emailStr) {
       return;
     }
     const labelMap = {
-      home: "trang chủ",
-      watch: "khóa học",
-      notes: "ghi chú",
-      pdfword: "chuyển pdf",
-      translate: "phiên dịch",
-      file: "dịch file",
-      typing: "luyện gõ",
-      shadowing: "shadowing",
-      settings: "cài đặt"
+      home: "trang chủ", watch: "khóa học", notes: "ghi chú",
+      pdfword: "chuyển pdf", translate: "phiên dịch", file: "dịch file",
+      typing: "luyện gõ", shadowing: "shadowing", settings: "cài đặt"
     };
     const kw = labelMap[pageKey] || pageKey;
     document.querySelectorAll("aside.sidebar button.nav-item").forEach((b) => {
@@ -997,7 +1566,6 @@ window.folderUrlWithAuth = function (rawUrl, emailStr) {
     document.body.appendChild(backdrop);
     document.body.appendChild(bottomNav);
 
-    // Bong bóng chat Zalo & Fanpage trong giao diện App Học (/study/)
     if (!document.getElementById("dvsStudyFloatingChat")) {
       const chatDock = document.createElement("div");
       chatDock.id = "dvsStudyFloatingChat";
@@ -1082,20 +1650,45 @@ window.folderUrlWithAuth = function (rawUrl, emailStr) {
     document.addEventListener("click", (ev) => {
       if (window.innerWidth <= 768 && ev.target && ev.target.closest && ev.target.closest("aside.sidebar button, aside.sidebar a, aside.sidebar [role='button']")) {
         setTimeout(() => document.body.classList.remove("dvs-mobile-menu-open"), 120);
-    }
+      }
+      // Mobile Typing UX: tapping anywhere on the word stage pops up the mobile keyboard immediately!
+      const mobTypingInp = document.getElementById("dvsMobileTypingInput");
+      if (mobTypingInp && ev.target && ev.target.closest) {
+        const clickedInteractive = ev.target.closest("button, select, a, input, textarea");
+        const inTypingStage = ev.target.closest(".main-stage .glass-card");
+        if (inTypingStage && !clickedInteractive) {
+          mobTypingInp.focus();
+          try { inTypingStage.scrollIntoView({ behavior: "smooth", block: "center" }); } catch (_) {}
+        }
+      }
     }, true);
 
-    // Chế Độ App: ẩn bỏ mục Đề cương môn học & Đặt làm BTL, giữ nguyên toàn bộ các tính năng học tập AI & Khóa học
+    // Native HTML5 Drag & Drop for PDF -> Word dropzone on Desktop browsers
+    document.addEventListener("dragover", (ev) => {
+      const dz = ev.target && ev.target.closest && ev.target.closest(".dvs-pdfword-dropzone");
+      if (dz) { ev.preventDefault(); dz.classList.add("dragging"); }
+    });
+    document.addEventListener("dragleave", (ev) => {
+      const dz = ev.target && ev.target.closest && ev.target.closest(".dvs-pdfword-dropzone");
+      if (dz) dz.classList.remove("dragging");
+    });
+    document.addEventListener("drop", (ev) => {
+      const dz = ev.target && ev.target.closest && ev.target.closest(".dvs-pdfword-dropzone");
+      if (!dz) return;
+      ev.preventDefault();
+      dz.classList.remove("dragging");
+      const dropped = Array.from(ev.dataTransfer?.files || []).filter(f => /\.pdf$/i.test(f.name) || f.type === "application/pdf");
+      if (dropped.length) processPdfFilesList(dropped, false);
+    });
+
     function stripDocsAndBtlInAppMode() {
       document.querySelectorAll("aside.sidebar button, aside.sidebar .nav-item, aside.sidebar a").forEach(el => {
         const txt = (el.textContent || "").trim().toLowerCase();
         if (txt.includes("đề cương") || txt.includes("đặt làm btl") || txt === "btl") {
           el.style.display = "none";
           el.setAttribute("data-dvs-hidden-app-mode", "1");
-    }
-    });
-      // Giữ nguyên Sidebar gốc tinh gọn của App (đã có nút Sáng/Tối tròn ở trên đầu & không chèn thêm khối đáy gây cắt nút Tài khoản)
-      // Đồng bộ trạng thái active cho thanh Bottom Navigation & ẩn thanh dưới khi đang mở Phòng Học Video
+        }
+      });
       const inClassroom = Boolean(document.querySelector(".dvs-course-player-wrap"));
       document.body.classList.toggle("dvs-in-classroom", inClassroom);
       const activeSideBtn = document.querySelector("aside.sidebar .nav-item.active");

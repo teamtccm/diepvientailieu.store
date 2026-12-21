@@ -100,6 +100,12 @@ window.folderUrlWithAuth = function (rawUrl, emailStr) {
         unlockedCourses: mergedCoursesRaw
       });
       localStorage.setItem("dvs_pwa_license", JSON.stringify(mergedLic));
+      if (Array.isArray(mergedLic.unlockedCourses) && mergedLic.unlockedCourses.length) {
+        const v21Map = {};
+        mergedLic.unlockedCourses.forEach(k => { v21Map[k] = true; });
+        if (v21Map["ALL-COURSES-399K"] || v21Map["COURSE-FULL-399K"] || mergedLic.isAdmin) v21Map.ALL = true;
+        localStorage.setItem("dvs_unlocked_courses_v21", JSON.stringify(v21Map));
+      }
       if (finalEmail && finalEmail.includes("@")) {
         const prevG = JSON.parse(localStorage.getItem("dvs_google_user") || "null") || {};
         if (!prevG.email || prevG.email !== finalEmail) {
@@ -1718,15 +1724,14 @@ window.folderUrlWithAuth = function (rawUrl, emailStr) {
       const cur = document.documentElement.dataset.theme || "light";
       const next = cur === "light" ? "dark-gradient" : (cur === "dark-gradient" ? "paper" : "light");
       document.documentElement.classList.add("dvs-theme-switching");
+      document.documentElement.dataset.theme = next;
+      try { localStorage.setItem("theme", next); } catch (_) {}
+      syncMobThemeIcon(next);
       requestAnimationFrame(() => {
         if (typeof window.__dvsSetTheme === "function") {
           window.__dvsSetTheme(next);
-        } else {
-          document.documentElement.dataset.theme = next;
-          try { localStorage.setItem("theme", next); } catch (_) {}
         }
-        syncMobThemeIcon(next);
-        setTimeout(() => document.documentElement.classList.remove("dvs-theme-switching"), 220);
+        setTimeout(() => document.documentElement.classList.remove("dvs-theme-switching"), 200);
       });
     };
 

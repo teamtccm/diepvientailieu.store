@@ -2307,22 +2307,49 @@ function goToDocPaymentStep(e) {
 let docPollingInterval = null;
 let isDocVerifyInFlight = false;
 
+function ensureBackgroundPaymentWatcher_() {
+    if (window._dvtlBgPaymentWatcher) return;
+    window._dvtlBgPaymentWatcher = setInterval(() => {
+        const w = window._dvtlActivePaymentWatch;
+        if (!w || !w.orderCode) {
+            clearInterval(window._dvtlBgPaymentWatcher);
+            window._dvtlBgPaymentWatcher = null;
+            return;
+        }
+        if (w.expiresAt && Date.now() > w.expiresAt) {
+            window._dvtlActivePaymentWatch = null;
+            clearInterval(window._dvtlBgPaymentWatcher);
+            window._dvtlBgPaymentWatcher = null;
+            return;
+        }
+        if (w.kind === "doc" && !docPollingInterval) {
+            checkDocPaymentStatus(w.orderCode, w.email || "", false);
+        } else if (w.kind === "course" && !coursePollingInterval) {
+            checkCoursePaymentStatus(w.orderCode, w.courseTitle || "", w.email || "", false);
+        } else if (w.kind === "btl" && !servicePollingInterval) {
+            checkServicePaymentStatus(w.orderCode, w.email || "", false);
+        }
+    }, 5000);
+}
+
 function buildDocVerifyUrl(orderCode, email) {
     const cleanCode = String(orderCode || "").trim().split(" ")[0];
     const cust = typeof getSyncedCustomerLocal === "function" ? (getSyncedCustomerLocal() || {}) : {};
-    const nameVal = (document.getElementById("checkoutNameInput")?.value || cust.name || "Khách Hàng").trim();
-    const phoneVal = (document.getElementById("checkoutPhoneInput")?.value || cust.phone || "").replace(/\[.*\]/g, "").trim();
-    const emailVal = (email || document.getElementById("checkoutEmailInput")?.value || cust.email || "").trim().toLowerCase();
-    const skuVal = state.selectedDoc?.code || "";
-    const itemNameVal = state.selectedDoc?.name || "";
-    const amountVal = String(state.selectedDoc?.price || 50000);
-    const driveIdVal = state.selectedDoc?.driveId || "";
+    const w = (window._dvtlActivePaymentWatch && window._dvtlActivePaymentWatch.orderCode === cleanCode) ? window._dvtlActivePaymentWatch : {};
+    const nameVal = (document.getElementById("checkoutNameInput")?.value || w.name || cust.name || "Khách Hàng").trim();
+    const phoneVal = (document.getElementById("checkoutPhoneInput")?.value || w.phone || cust.phone || "").replace(/\[.*\]/g, "").trim();
+    const rawEmailVal = (email || document.getElementById("checkoutEmailInput")?.value || w.email || cust.email || "").trim().toLowerCase();
+    const safeEmailVal = isValidCheckoutEmail_(rawEmailVal) ? rawEmailVal : "";
+    const skuVal = state.selectedDoc?.code || w.sku || "";
+    const itemNameVal = state.selectedDoc?.name || w.itemName || "";
+    const amountVal = String(state.selectedDoc?.price || w.amount || 50000);
+    const driveIdVal = state.selectedDoc?.driveId || w.driveId || "";
     const devVal = typeof getWebDeviceId === "function" ? getWebDeviceId() : "";
     const params = new URLSearchParams({
         action: "verify",
         orderId: cleanCode,
         orderType: "Mua File",
-        email: emailVal,
+        email: safeEmailVal,
         name: nameVal,
         phone: phoneVal,
         sku: skuVal,
@@ -2334,19 +2361,39 @@ function buildDocVerifyUrl(orderCode, email) {
     return `${state.webhookUrl}?${params.toString()}`;
 }
 
+let _docPollTickCount = 0;
 function startDocPaymentPolling(orderCode, email) {
-    window._dvtlActivePaymentWatch = { kind: "doc", orderCode, email };
+    const cleanValidEmail = isValidCheckoutEmail_(email) ? String(email).trim().toLowerCase() : "";
+    window._dvtlActivePaymentWatch = {
+        kind: "doc",
+        orderCode,
+        email: cleanValidEmail,
+        sku: state.selectedDoc?.code || "",
+        itemName: state.selectedDoc?.name || "",
+        amount: state.selectedDoc?.price || 50000,
+        driveId: state.selectedDoc?.driveId || "",
+        expiresAt: Date.now() + 25 * 60 * 1000
+    };
+    ensureBackgroundPaymentWatcher_();
     if (docPollingInterval) clearInterval(docPollingInterval);
     isDocVerifyInFlight = false;
-    let elapsed = 0;
+    _docPollTickCount = 0;
     const timerEl = document.getElementById("docPaymentTimer");
 
-    setTimeout(() => checkDocPaymentStatus(orderCode, email, false), 1500);
+    setTimeout(() => checkDocPaymentStatus(orderCode, cleanValidEmail, false), 1500);
 
-    const docDeadline = Date.now() + 5 * 60 * 1000;
+    let docDeadline = updateDocQrGuardUi_().valid ? (Date.now() + 5 * 60 * 1000) : 0;
     if (window._docTimerInterval) clearInterval(window._docTimerInterval);
     if (timerEl) timerEl.classList.remove("hidden");
     const updateDocTimer = () => {
+        if (!docDeadline) {
+            if (updateDocQrGuardUi_().valid) {
+                docDeadline = Date.now() + 5 * 60 * 1000;
+            } else {
+                if (timerEl) timerEl.textContent = "Thời gian giữ mã thanh toán: 05:00";
+                return;
+            }
+        }
         const remainSec = Math.max(0, Math.ceil((docDeadline - Date.now()) / 1000));
         const mins = Math.floor(remainSec / 60);
         const secs = remainSec % 60;
@@ -2360,17 +2407,19 @@ function startDocPaymentPolling(orderCode, email) {
     window._docTimerInterval = setInterval(updateDocTimer, 1000);
 
     docPollingInterval = setInterval(() => {
-        checkDocPaymentStatus(orderCode, email, false);
+        _docPollTickCount++;
+        const forceScan = (_docPollTickCount % 2 === 0);
+        checkDocPaymentStatus(orderCode, window._dvtlActivePaymentWatch?.email || "", forceScan);
     }, 4000);
 }
 
 async function checkDocPaymentStatus(orderCode, email, isManual = false) {
-    if (!state.webhookUrl || !orderCode) return;
-    if (!isManual && isDocVerifyInFlight) return;
+    if (!state.webhookUrl || !orderCode) return false;
+    if (!isManual && isDocVerifyInFlight) return false;
     isDocVerifyInFlight = true;
     try {
         const cleanCode = String(orderCode).trim().split(" ")[0];
-        const verifyUrl = buildDocVerifyUrl(cleanCode, email);
+        const verifyUrl = buildDocVerifyUrl(cleanCode, email) + (isManual ? "&manual=1" : "");
         const res = await fetch(verifyUrl, { method: "GET", mode: "cors", cache: "no-store" });
         const data = await res.json();
         if (data && (data.verified === true || data.paid === true)) {
@@ -4853,7 +4902,7 @@ function buildCourseVerifyUrl(orderCode, email) {
 }
 
 function startCoursePaymentPolling(orderCode, courseTitle, email) {
-    window._dvtlActivePaymentWatch = { kind: "course", orderCode, courseTitle, email };
+    window._dvtlActivePaymentWatch = { kind: "course", orderCode, courseTitle, email, expiresAt: Date.now() + 25 * 60 * 1000 }; ensureBackgroundPaymentWatcher_();
     if (coursePollingInterval) clearInterval(coursePollingInterval);
     isCourseVerifyInFlight = false;
     let elapsed = 0;
@@ -5629,26 +5678,7 @@ function onDocPaymentConfirmed(orderCode, email, driveUrl = "") {
     const doc = state.selectedDoc || {};
     const cust = getSyncedCustomerLocal() || {};
     const custName = document.getElementById("checkoutNameInput")?.value.trim() || cust.name || "Sinh Viên";
-    const resolvedDriveId = doc.driveId || "1zPRnfdMbaaYWSKK8PZdZIuooOanjWynp";
-    const fallbackUrl = driveUrl || (doc.driveId ? (doc.driveType === "folder" ? `https://drive.google.com/drive/folders/${doc.driveId}` : `https://drive.google.com/file/d/${doc.driveId}/view`) : "https://drive.google.com/drive/folders/1zPRnfdMbaaYWSKK8PZdZIuooOanjWynp");
-
-    const warehouseWebhook = "https://script.google.com/macros/s/AKfycbxMOdsNkhY8-5xQtZ_86STf781VdFJbRsLkK6n8qRF4ENqreMsl4CdELYn-85wHcqvx/exec";
-    if (email) {
-        fetch(warehouseWebhook, {
-            method: "POST",
-            mode: "no-cors",
-            headers: { "Content-Type": "text/plain;charset=utf-8" },
-            body: JSON.stringify({
-                email: email,
-                name: custName,
-                orderCode: orderCode,
-                itemName: doc.name || doc.baseName || "Đề Cương Ôn Thi 50K",
-                orderType: "Mua Đề Cương 50K",
-                fileId: resolvedDriveId,
-                fileLink: fallbackUrl
-            })
-        }).catch(() => {});
-    }
+    const fallbackUrl = driveUrl || (doc.driveId ? (doc.driveType === "folder" ? `https://drive.google.com/drive/folders/${doc.driveId}` : `https://drive.google.com/file/d/${doc.driveId}/view`) : "https://drive.google.com/file/d/1GAAXSew7oaAoZZbHsYO5syMQwTA2XTtg/view");
 
     // Kho Phát File đã tự động gửi Email bàn giao + Email mời dùng App trong 1 luồng duy nhất (chống trùng mail)
 
@@ -5713,6 +5743,8 @@ function closeGlobalPaymentSuccessModal() {
 
 function showGlobalPaymentSuccessModal({ orderCode = "", email = "", itemTitle = "", serviceType = "DỊCH VỤ", driveUrl = "", extraNote = "", allowReopenKey = "" } = {}) {
     try {
+        window._dvtlActivePaymentWatch = null;
+        if (window._dvtlBgPaymentWatcher) { clearInterval(window._dvtlBgPaymentWatcher); window._dvtlBgPaymentWatcher = null; }
         if (typeof docPollingInterval !== "undefined" && docPollingInterval) { clearInterval(docPollingInterval); docPollingInterval = null; }
         if (typeof coursePollingInterval !== "undefined" && coursePollingInterval) { clearInterval(coursePollingInterval); coursePollingInterval = null; }
         if (typeof servicePollingInterval !== "undefined" && servicePollingInterval) { clearInterval(servicePollingInterval); servicePollingInterval = null; }
@@ -5892,7 +5924,7 @@ function openSuccessModal(type, orderData) {
 }
 
 function startServicePaymentPolling(orderCode, email) {
-    window._dvtlActivePaymentWatch = { kind: "btl", orderCode, email };
+    window._dvtlActivePaymentWatch = { kind: "btl", orderCode, email, expiresAt: Date.now() + 25 * 60 * 1000 }; ensureBackgroundPaymentWatcher_();
     if (servicePollingInterval) clearInterval(servicePollingInterval);
     if (window._serviceTimerInterval) clearInterval(window._serviceTimerInterval);
     const srvDeadline = Date.now() + 5 * 60 * 1000;
@@ -7115,11 +7147,11 @@ function toggleStudyEmbedFullscreen() {
     _lastResumeCheckTs = now;
     const w = window._dvtlActivePaymentWatch;
     if (!w || !w.orderCode) return;
-    if (w.kind === "doc" && docPollingInterval) {
+    if (w.kind === "doc") {
       checkDocPaymentStatus(w.orderCode, w.email || "", true);
-    } else if (w.kind === "course" && coursePollingInterval) {
+    } else if (w.kind === "course") {
       checkCoursePaymentStatus(w.orderCode, w.courseTitle || "", w.email || "", true);
-    } else if (w.kind === "btl" && servicePollingInterval) {
+    } else if (w.kind === "btl") {
       checkServicePaymentStatus(w.orderCode, w.email || "", true);
     }
   };

@@ -5045,15 +5045,16 @@ function mergeLiveProductsArrayIntoCatalog(liveProducts) {
 
     liveProducts.forEach((item) => {
         const sku = String(item.sku || "").trim();
-        const rawName = String(item.name || "").trim();
+        const rawName = String(item.name || "").normalize("NFC").replace(/^(?:(?:Bộ\s+)?Đề\s+Cương\s+){2,}/i, "Đề Cương ").trim();
         if (!sku || !rawName) return;
         const skuUpper = sku.toUpperCase();
         if (skuUpper.startsWith("COURSE-") || skuUpper.startsWith("SUBJ-") || skuUpper === "ALL-COURSES-399K" || /^DC_\d{4}$/.test(skuUpper)) return;
-        if (/\.(txt|json)$/i.test(rawName) || rawName.includes("Danh Sách Đề Cương Kiểm Tra")) return;
+        if (/\.(txt|json)$/i.test(rawName) || rawName.includes("Danh Sách Đề Cương Kiểm Tra") || /^đề\s+cương\s+ôn\s+tập(\.docx?)?$/i.test(rawName)) return;
         const normRawCheck = removeVietnameseTones(`${rawName} ${sku}`);
         const cleanLiveCheck = removeVietnameseTones(rawName).replace(/\.(docx?|pdf|xlsx?|pptx?|txt)$/i, "").replace(/^(?:bo\s+)?de\s+cuong\s+/i, "").trim();
-        if (normRawCheck.includes("quan ly hanh chinh nha nuoc") || normRawCheck.includes("htddhdvtl") || normRawCheck.includes("httdhdvtl") || normRawCheck.includes("he thong tu dong hoa")) return;
-        if (/^de\s*(?:so|thi(?:\s*so)?)?\s*(?:\d+|n)\b/i.test(cleanLiveCheck)) return;
+        if (normRawCheck.includes("htddhdvtl") || normRawCheck.includes("httdhdvtl") || normRawCheck.includes("he thong tu dong hoa")) return;
+        if (/(?:^|[\s\-_(])de\s*(?:so|thi(?:\s*so)?)?\s*(?:\d+|n)(?:$|[\s\-_.)])/i.test(cleanLiveCheck)) return;
+        if (/(?:chu\s+de\s+so\s*\d+|-\s*\d+$)/i.test(cleanLiveCheck)) return;
 
         const driveId = String(item.driveId || "").trim();
         const driveType = item.driveType === "folder" ? "folder" : "file";

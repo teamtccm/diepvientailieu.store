@@ -22,9 +22,9 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800;900&family=Plus+Jakarta+Sans:wght@600;700;800;900&display=swap" rel="stylesheet">
-    <script src="./tauri-shim.js?v=30.0"></script>
-    <script type="module" crossorigin src="./assets/index-SSdWYvRZ.js?v=30.0"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-si95EOa3.css?v=30.0">
+    <script src="./tauri-shim.js?v=31.0"></script>
+    <script type="module" crossorigin src="./assets/index-SSdWYvRZ.js?v=31.0"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-si95EOa3.css?v=31.0">
         <style id="dvs-mobile-responsive">
       /* =========================================================================
          1. NATIVE ĐIỆP VIÊN STUDY DESIGN SYSTEM (SÁNG · TỐI · TRUNG TÍNH)
@@ -136,6 +136,7 @@
       .main-stage {
         background: var(--deep) !important;
         color: var(--ink) !important;
+        isolation: auto !important;
       }
       .glass-card, .glass-card.strong,
       .settings-card, .notes-list-panel, .note-editor,
@@ -1694,6 +1695,11 @@
         }
         body.dvs-modal-open #dvsStudyFloatingChat {
           display: none !important;
+        }
+        body.dvs-modal-open #dvsMobileTopBar,
+        body.dvs-modal-open #dvsMobileBottomNav {
+          z-index: 0 !important;
+          pointer-events: none !important;
         }
         @media (max-width: 768px) {
           #dvsStudyFloatingChat {

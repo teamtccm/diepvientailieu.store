@@ -5202,16 +5202,14 @@ function fue({model:t, setPage:e}) {
     if (iframeLoadTimerRef.current) clearTimeout(iframeLoadTimerRef.current);
     iframeLoadTimerRef.current = setTimeout(() => {
       setIframeLoading(false);
-    }, 2400);
+    }, 1600);
     return () => {
       if (iframeLoadTimerRef.current) clearTimeout(iframeLoadTimerRef.current);
     };
   }, [activeDriveFile?.id]);
   const handleDriveIframeLoaded = E.useCallback(() => {
     if (iframeLoadTimerRef.current) clearTimeout(iframeLoadTimerRef.current);
-    iframeLoadTimerRef.current = setTimeout(() => {
-      setIframeLoading(false);
-    }, 220);
+    setIframeLoading(false);
   }, []);
   const [mobileClassroomTab, setMobileClassroomTab] = E.useState("lessons");
   const [chaptersExpanded, setChaptersExpanded] = E.useState(false);
@@ -5723,7 +5721,7 @@ function fue({model:t, setPage:e}) {
     } catch {}
   }, []);
 
-  const getDriveEmbedPreviewUrl = E.useCallback((item) => {
+  const getDriveEmbedPreviewUrl = E.useCallback((item, emailStr) => {
     if (!item || !item.id) return "";
     const mLow = String(item.mimeType || "").toLowerCase();
     let raw = `https://drive.google.com/file/d/${item.id}/preview`;
@@ -5737,6 +5735,9 @@ function fue({model:t, setPage:e}) {
     }
     if (rk) {
       raw += (raw.includes("?") ? "&" : "?") + "resourcekey=" + encodeURIComponent(rk);
+    }
+    if (item.isPublicLink === false && emailStr) {
+      return folderUrlWithAuth(raw, emailStr);
     }
     return raw;
   }, []);
@@ -5787,7 +5788,7 @@ function fue({model:t, setPage:e}) {
   const loadDriveFolderLevel = E.useCallback((courseId, folderId, emailStr, stackNext) => {
     const browseToken = (activeFolderTargetRef.current.token || 0) + 1;
     activeFolderTargetRef.current = { courseId: courseId || "", folderId: folderId || "", mode: "browse", token: browseToken };
-    const cacheKey = `dvs_drv_folder_v3_${courseId || ""}_${folderId || "root"}`;
+    const cacheKey = `dvs_drv_folder_v6_${courseId || ""}_${folderId || "root"}`;
     if (stackNext) setDriveFolderStack(stackNext);
     let usedCache = false;
     try {
@@ -5856,7 +5857,7 @@ function fue({model:t, setPage:e}) {
     try {
       const fetchLevel = async (fid, prefetchedFiles) => {
         if (Array.isArray(prefetchedFiles) && prefetchedFiles.length > 0) return prefetchedFiles;
-        const ck = `dvs_drv_folder_v3_${cid}_${fid || "root"}`;
+        const ck = `dvs_drv_folder_v6_${cid}_${fid || "root"}`;
         try {
           const parsed = JSON.parse(sessionStorage.getItem(ck) || "null");
           if (Array.isArray(parsed) && parsed.length > 0) return parsed;
@@ -5929,7 +5930,7 @@ function fue({model:t, setPage:e}) {
     const rootFid = activeSubUnit.driveFolderId || activeCourse?.driveFolderId || "";
     const rootLabel = (activeSubUnit.title || activeCourse?.title || "Kho bài giảng").split("—")[0].trim();
     const rootStack = [{ id: rootFid, name: rootLabel }];
-    const firstCacheKey = `dvs_first_vid_paused_v2_${cid}`;
+    const firstCacheKey = `dvs_first_vid_paused_v3_${cid}`;
 
     // 1. Hydrate cached first video lesson in 0ms (paused mode) if available
     let hydratedFromCache = false;
@@ -5958,7 +5959,7 @@ function fue({model:t, setPage:e}) {
 
     (async () => {
       const fetchLevel = async (fid, wantFirst = false) => {
-        const ck = `dvs_drv_folder_v5_${cid}_${fid || "root"}`;
+        const ck = `dvs_drv_folder_v6_${cid}_${fid || "root"}`;
         if (!wantFirst) {
           try {
             const parsed = JSON.parse(localStorage.getItem(ck) || sessionStorage.getItem(ck) || "null");
@@ -6472,6 +6473,33 @@ function fue({model:t, setPage:e}) {
                                 g.jsx("div", { className: "dvs-video-loading-spinner" }),
                                 g.jsx("span", { className: "dvs-video-loading-title", children: "Đang tải..." })
                               ]
+                            })
+                          ]
+                        }),
+
+                        activeDriveFile && activeDriveFile.isPublicLink === false && g.jsxs("div", {
+                          className: "dvs-restricted-drive-hint",
+                          style: {
+                            display: "flex",
+                            alignItems: "center",
+                            justifyContent: "space-between",
+                            gap: "8px",
+                            padding: "7px 10px",
+                            borderRadius: "9px",
+                            background: "var(--dvs-surface-2)",
+                            border: "1px solid var(--border)",
+                            fontSize: "11.5px",
+                            color: "var(--muted)",
+                            lineHeight: 1.35
+                          },
+                          children: [
+                            g.jsx("span", { children: "Khóa bảo mật theo Gmail · Nếu trình duyệt chặn cookie, hãy mở trực tiếp trên Drive." }),
+                            g.jsx("a", {
+                              href: activeFileAuthUrl,
+                              target: "_blank",
+                              rel: "noopener noreferrer",
+                              style: { fontWeight: 800, color: "var(--accent)", whiteSpace: "nowrap", textDecoration: "none" },
+                              children: "Mở ngay ↗"
                             })
                           ]
                         }),

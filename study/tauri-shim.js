@@ -1352,6 +1352,23 @@ window.folderUrlWithAuth = function (rawUrl, emailStr) {
         const spoken = args.browserTranscript || shadowState.liveTranscript || "";
         return scoreShadowingWords(args.targetText || "", spoken);
       }
+      if (cmd === "stop_audio") {
+        try { if ("speechSynthesis" in window) window.speechSynthesis.cancel(); } catch (_) {}
+        return { ok: true };
+      }
+      if (cmd === "play_audio") {
+        const chunks = Array.isArray(args.chunks) ? args.chunks : [];
+        const txt = chunks.map(c => (typeof c === "string" ? c : (c?.text || ""))).join(" ").trim();
+        if (txt && "speechSynthesis" in window) {
+          try {
+            const u = new SpeechSynthesisUtterance(txt);
+            u.lang = "vi-VN";
+            u.rate = Number(args.rate) || 1.0;
+            window.speechSynthesis.speak(u);
+          } catch (_) {}
+        }
+        return { ok: true };
+      }
       if (cmd === "shadowing_speak_tts") {
         const text = String(args.text || "").trim();
         if (!text) return { ok: true };

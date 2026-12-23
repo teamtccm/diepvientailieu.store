@@ -1271,20 +1271,11 @@ window.folderUrlWithAuth = function (rawUrl, emailStr) {
 
       // Shadowing (Real YouTube Captions + Zero Double-Mic Conflict + Mobile TTS Fallback)
       if (cmd === "shadowing_get_presets") {
-        if (!cachedPresets) {
-          const r = await fetch("./shadowing_presets.json");
-          cachedPresets = await r.json();
-        }
-        return cachedPresets;
+        return { ok: true, presets: [] };
       }
       if (cmd === "shadowing_load_youtube") {
         const vid = extractYouTubeId(args.url || "");
         if (!vid) return { ok: false, error: "Đường dẫn YouTube không hợp lệ. Vui lòng dán link dạng https://www.youtube.com/watch?v=..." };
-        if (!cachedPresets) {
-          try { const r = await fetch("./shadowing_presets.json"); cachedPresets = await r.json(); } catch (_) {}
-        }
-        const matched = (cachedPresets?.presets || []).find(p => p.videoId === vid);
-        if (matched) return { ok: true, video: matched };
 
         // Fetch REAL YouTube transcript & Vietnamese translations via GAS proxy
         const realYt = await fetchRealYouTubeTranscript(vid);
@@ -1319,7 +1310,7 @@ window.folderUrlWithAuth = function (rawUrl, emailStr) {
         } catch (_) {}
         return {
           ok: false,
-          error: `Video "${ytTitle}" (${ytAuthor}) hiện không bật phụ đề (CC) trên YouTube. Hãy chọn video có phụ đề CC hoặc chọn ngay 6 bài mẫu TED / IELTS bên dưới!`
+          error: `Video "${ytTitle}" (${ytAuthor}) hiện không bật phụ đề (CC) trên YouTube. Vui lòng dán link video YouTube có bật phụ đề (CC) hoặc mở file video trên máy.`
         };
       }
       if (cmd === "open_video_file") {
@@ -1800,7 +1791,12 @@ window.folderUrlWithAuth = function (rawUrl, emailStr) {
         }
       });
       const inClassroom = Boolean(document.querySelector(".dvs-course-player-wrap"));
+      const wasInClassroom = document.body.classList.contains("dvs-in-classroom");
       document.body.classList.toggle("dvs-in-classroom", inClassroom);
+      if (inClassroom && !wasInClassroom) {
+        document.querySelectorAll(".page-scroll").forEach((sc) => { sc.scrollTop = 0; });
+        try { window.scrollTo(0, 0); } catch (_) {}
+      }
       const hasModalOpen = Boolean(document.querySelector(".dvs-qr-modal-backdrop, .dvs-unlock-modal-backdrop, .modal-backdrop, #dvsStudyZaloModal.open"));
       document.body.classList.toggle("dvs-modal-open", hasModalOpen);
       const activeSideBtn = document.querySelector("aside.sidebar .nav-item.active");
@@ -1868,6 +1864,21 @@ window.folderUrlWithAuth = function (rawUrl, emailStr) {
     stripDocsAndBtlInAppMode();
     const obs = new MutationObserver(stripDocsAndBtlInAppMode);
     obs.observe(document.body, { childList: true, subtree: true });
+
+    // Auto-route ?course=... or ?page=watch deep links directly into Khóa học classroom
+    if (params.get("course") || params.get("page") === "watch") {
+      let routed = false;
+      const tryRouteWatch = () => {
+        if (routed) return;
+        const navBtns = document.querySelectorAll("aside.sidebar button.nav-item");
+        if (navBtns.length > 0) {
+          routed = true;
+          navigateStudyPage("watch");
+        }
+      };
+      setTimeout(tryRouteWatch, 180);
+      setTimeout(tryRouteWatch, 650);
+    }
     const themeObs = new MutationObserver(() => {
       const curTh = document.documentElement.dataset.theme || "light";
       document.querySelectorAll("#dvsSidebarThemeBar button[data-dvs-theme]").forEach(b => {

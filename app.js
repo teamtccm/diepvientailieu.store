@@ -2092,7 +2092,8 @@ function findBestRealDriveDocMatch_(doc) {
     const stripCore = (s) => removeVietnameseTones(String(s || "").normalize("NFC"))
         .replace(/\.(docx?|pdf|xlsx?|pptx?)$/i, "")
         .replace(/\s*\([^()]{1,80}\)/g, " ")
-        .replace(/\b(bo|de|cuong|mon|hoc\s+phan|on|tap|chi|tiet)\b/g, " ")
+        .replace(/\b(?:bo\s+)?de\s+cuong(?:\s+on\s+tap|\s+chi\s+tiet)?\b/g, " ")
+        .replace(/\b(?:mon|hoc\s+phan|on\s+tap)\b/g, " ")
         .replace(/[^a-z0-9\s]/g, " ")
         .replace(/\s+/g, " ")
         .trim();

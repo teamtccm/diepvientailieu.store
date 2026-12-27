@@ -3377,12 +3377,8 @@
                                     <div class="flex justify-between"><span class="text-slate-300">Số TK:</span><strong id="courseSTK" class="text-amber-300 tracking-wider">27820961</strong></div>
                                     <div class="flex justify-between"><span class="text-slate-300">Chủ TK:</span><strong id="courseCTK">TRINH DUC THINH</strong></div>
                                     <div class="flex justify-between"><span class="text-slate-300">Số tiền:</span><strong id="coursePayAmount" class="text-emerald-300">199.000 VNĐ</strong></div>
-                                    <div class="pt-1.5 border-t border-white/20 flex justify-between items-center">
-                                        <span class="text-slate-300">Nội dung CK:</span>
-                                        <div class="flex items-center gap-1.5">
-                                            <strong class="text-amber-300 font-mono text-xs" id="courseTransferNote">DVHSA01</strong>
-                                            <button type="button" onclick="copyToClipboard(document.getElementById('courseTransferNote').textContent)" class="text-[10px] bg-white/20 hover:bg-white/30 px-2 py-0.5 rounded text-white font-bold">Copy</button>
-                                        </div>
+                                    <div class="hidden" aria-hidden="true">
+                                        <strong id="courseTransferNote">DVHSA01</strong>
                                     </div>
                                 </div>
                             </div>
@@ -6221,12 +6217,8 @@
                             <div class="flex justify-between"><span class="text-slate-400">Số TK:</span><span id="checkoutSTK" class="font-bold text-white">27820961</span></div>
                             <div class="flex justify-between"><span class="text-slate-400">Chủ TK:</span><span id="checkoutCTK" class="font-bold text-white">TRINH DUC THINH</span></div>
                             <div class="flex justify-between"><span class="text-slate-400">Số tiền:</span><span id="checkoutPayAmount" class="font-bold text-emerald-400">50.000 VNĐ</span></div>
-                            <div class="flex justify-between items-center pt-1 border-t border-white/15">
-                                <span class="text-slate-400">Nội dung CK:</span>
-                                <div class="flex items-center gap-1.5">
-                                    <span id="checkoutMemoCode" class="font-bold text-[#FFA000]">DCKTL101</span>
-                                    <button type="button" onclick="copyToClipboard(document.getElementById('checkoutMemoCode').textContent)" class="text-[10px] bg-white/20 hover:bg-white/30 px-2 py-0.5 rounded text-white font-sans font-bold">Copy</button>
-                                </div>
+                            <div class="hidden" aria-hidden="true">
+                                <span id="checkoutMemoCode">DCKTL101</span>
                             </div>
                         </div>
                     </div>
@@ -7102,7 +7094,7 @@ function doPost(e) {
 
 
 
-    <script src="js/app.js?v=33.1"></script>
+    <script src="js/app.js?v=33.3"></script>
 
 
 
@@ -7180,7 +7172,6 @@ function doPost(e) {
                                                 <span class="font-semibold text-slate-600 dark:text-slate-300">Đã cọc: <strong>${Number(item.depositAmt || 0).toLocaleString('vi-VN')}đ</strong></span>
                                                 <span class="font-extrabold text-amber-900 dark:text-amber-300">Còn thu: ${rem.toLocaleString('vi-VN')}đ</span>
                                             </div>
-                                            <div>Nội dung CK: <strong class="font-mono bg-amber-200/70 dark:bg-black/40 px-1.5 py-0.5 rounded">${esc(item.remainCode || '')}</strong> · ACB <code>27820961</code></div>
                                             <img src="https://img.vietqr.io/image/ACB-27820961-compact2.png?amount=${rem}&addInfo=${encodeURIComponent(item.remainCode || '')}&accountName=TRINH%20DUC%20THINH" onerror="if(this.dataset.fb){this.src=this.dataset.fb;this.dataset.fb='';}" data-fb="${esc(item.remainQrUrl || '')}" alt="VietQR Thu Nốt" class="w-40 h-40 mx-auto rounded-lg bg-white p-1 border border-slate-200 object-contain">
                                         </div>
                                     ` : ''}

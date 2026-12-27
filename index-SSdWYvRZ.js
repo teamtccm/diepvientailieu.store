@@ -6128,24 +6128,6 @@ function DvsDiepVienCheckoutModal({
                           ]
                         })
                       ]
-                    }),
-                    g.jsxs("div", {
-                      className: "dvs-qr-info-row is-memo",
-                      children: [
-                        g.jsx("span", { children: "Nội dung CK:" }),
-                        g.jsxs("div", {
-                          className: "dvs-qr-copy-inline",
-                          children: [
-                            g.jsx("strong", { className: "dvs-qr-memo-text", children: transferMemo }),
-                            g.jsx("button", {
-                              type: "button",
-                              className: "copy-btn",
-                              onClick: () => handleCopy(transferMemo, "memo"),
-                              children: copiedField === "memo" ? "Đã copy" : "Copy"
-                            })
-                          ]
-                        })
-                      ]
                     })
                   ]
                 }),

@@ -1456,6 +1456,15 @@ function materializeVerifiedOutlineCard(verified, explicitUniId, seedIdx = 0) {
     docObj.reviewsCount = nat.reviewsCount;
     docObj.originalPrice = nat.originalPrice;
     docObj.tags = nat.tags;
+    if (typeof findBestRealDriveDocMatch_ === "function") {
+        const realHit = findBestRealDriveDocMatch_(docObj);
+        if (realHit && realHit.driveId) {
+            docObj.code = realHit.code || docObj.code;
+            docObj.driveId = realHit.driveId;
+            docObj.driveType = realHit.driveType || "file";
+            docObj.isOnDemand = false;
+        }
+    }
     window._onDemandOutlineCache[docObj.id] = docObj;
     return docObj;
 }
@@ -2074,22 +2083,62 @@ function onDocCheckoutContactInput(immediate = false) {
     }
 }
 
+function findBestRealDriveDocMatch_(doc) {
+    if (!doc || typeof REAL_DOCUMENTS_DATABASE === "undefined" || !Array.isArray(REAL_DOCUMENTS_DATABASE)) return null;
+    if (doc.driveId && String(doc.driveId).trim().length >= 15 && String(doc.driveId).trim() !== "1GAAXSew7oaAoZZbHsYO5syMQwTA2XTtg") return null;
+    const rawBase = String(doc.baseName || doc.name || doc.rawName || "").normalize("NFC").trim();
+    const lowBase = rawBase.toLowerCase();
+    const codeU = String(doc.code || "").trim().toUpperCase();
+    const stripCore = (s) => removeVietnameseTones(String(s || "").normalize("NFC"))
+        .replace(/\.(docx?|pdf|xlsx?|pptx?)$/i, "")
+        .replace(/\s*\([^()]{1,80}\)/g, " ")
+        .replace(/\b(bo|de|cuong|mon|hoc\s+phan|on|tap|chi|tiet)\b/g, " ")
+        .replace(/[^a-z0-9\s]/g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+    const stripStem = (c) => String(c || "")
+        .replace(/\b(dai\s+cuong|can\s+ban|co\s+ban|nhap\s+mon|tong\s+quan|ung\s+dung)\b/g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+    const getPart = (c) => {
+        const m = String(c || "").match(/(?:^|\s)([1-4]|i{1,3})$/i);
+        return m ? m[1].toLowerCase() : "";
+    };
+    const coreQ = stripCore(rawBase);
+    const stemQ = stripStem(coreQ);
+    const partQ = getPart(coreQ);
+
+    let stemMatch = null;
+    for (const r of REAL_DOCUMENTS_DATABASE) {
+        const rFid = String(r.driveId || "").trim();
+        if (!rFid || rFid.length < 15 || rFid === "1GAAXSew7oaAoZZbHsYO5syMQwTA2XTtg") continue;
+        const rRaw = String(r.baseName || r.rawName || "").normalize("NFC").trim();
+        const rLow = rRaw.toLowerCase();
+        if ((lowBase.includes("vi mô") && rLow.includes("vĩ mô")) || (lowBase.includes("vĩ mô") && rLow.includes("vi mô"))) continue;
+        const coreR = stripCore(rRaw);
+        const partR = getPart(coreR);
+        if (partQ && partR && partQ !== partR) continue;
+        const rCode = String(r.code || "").trim().toUpperCase();
+        if (coreQ && coreR && coreQ === coreR) return r;
+        if (codeU.length >= 3 && rCode === codeU) return r;
+        if (!stemMatch && stemQ && stemQ.length >= 6 && stemQ.split(" ").length >= 2) {
+            const stemR = stripStem(coreR);
+            if (stemR && stemR === stemQ) stemMatch = r;
+        }
+    }
+    return stemMatch;
+}
+
 function openDocCheckoutModal(docId, customTitle = null) {
     let doc = (typeof REAL_DOCUMENTS_DATABASE !== 'undefined' ? REAL_DOCUMENTS_DATABASE.find(d => d.id === docId) : null)
            || DOCUMENTS_DATABASE.find(d => d.id === docId)
            || (window._onDemandOutlineCache ? window._onDemandOutlineCache[docId] : null);
     if (!doc) return;
 
-    if (!doc.driveId && !doc.isOnDemand && typeof REAL_DOCUMENTS_DATABASE !== 'undefined') {
-        const codeU = String(doc.code || "").trim().toUpperCase();
-        const normBase = removeVietnameseTones(doc.baseName || "").replace(/\b(de|cuong|mon|hoc|phan|on|tap)\b/g, "").replace(/\s+/g, " ").trim();
-        const matchedReal = REAL_DOCUMENTS_DATABASE.find(r => {
-            const rCode = String(r.code || "").trim().toUpperCase();
-            const rNorm = removeVietnameseTones(r.baseName || "").replace(/\b(de|cuong|mon|hoc|phan|on|tap)\b/g, "").replace(/\s+/g, " ").trim();
-            return (codeU.length >= 3 && rCode === codeU) || (normBase.length >= 5 && rNorm === normBase);
-        });
+    if (!doc.driveId && typeof findBestRealDriveDocMatch_ === "function") {
+        const matchedReal = findBestRealDriveDocMatch_(doc);
         if (matchedReal) {
-            doc = { ...doc, code: matchedReal.code, driveId: matchedReal.driveId, driveType: matchedReal.driveType || "file", isReal: true };
+            doc = { ...doc, code: matchedReal.code, driveId: matchedReal.driveId, driveType: matchedReal.driveType || "file", isReal: true, isOnDemand: false };
         }
     }
 

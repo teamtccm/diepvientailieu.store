@@ -1016,7 +1016,9 @@ const DOC_SEARCH_ABBREV_MAP = {
     "xhh": ["xa hoi hoc"],
     "qhcc": ["quan he cong chung"],
     "tmdt": ["thuong mai dien tu"],
-    "log": ["logistics"],
+    "log": ["logistics", "logistic"],
+    "logistics": ["logistics", "logistic"],
+    "logistic": ["logistic", "logistics"],
     "gdqp": ["giao duc quoc phong"],
     "ttnt": ["tri tue nhan tao"],
     "anm": ["an ninh mang"],
@@ -1026,16 +1028,19 @@ const DOC_SEARCH_ABBREV_MAP = {
     "thud": ["tin hoc ung dung"],
     "thdc": ["tin hoc dai cuong"],
     "csvhvn": ["co so van hoa viet nam"],
-    "ppnckh": ["phuong phap nghien cuu khoa hoc"]
+    "ppnckh": ["phuong phap nghien cuu khoa hoc"],
+    "nckh": ["nghien cuu khoa hoc", "phuong phap nghien cuu khoa hoc"],
+    "qlhcnn": ["quan ly hanh chinh nha nuoc"],
+    "rlnvspmn": ["ren luyen nghiep vu su pham mam non"]
 };
 
 function isExcludedOutlineDoc(d) {
     if (!d) return true;
     const norm = removeVietnameseTones(`${d.baseName || ""} ${d.rawName || ""} ${d.code || ""}`);
-    if (norm.includes("quan ly hanh chinh nha nuoc")) return true;
     if (norm.includes("htddhdvtl") || norm.includes("httdhdvtl") || norm.includes("he thong tu dong hoa")) return true;
     const baseClean = removeVietnameseTones(d.baseName || d.rawName || "").replace(/\.(docx?|pdf|xlsx?|pptx?|txt)$/i, "").replace(/^(?:bo\s+)?de\s+cuong\s+/i, "").trim();
     if (/(?:^|[\s\-_(])de\s*(?:so|thi(?:\s*so)?)?\s*(?:\d+|n)(?:$|[\s\-_.)])/i.test(baseClean)) return true;
+    if (/(?:chu\s+de\s+so\s*\d+|-\s*\d+$)/i.test(baseClean)) return true;
     return false;
 }
 
@@ -1313,18 +1318,43 @@ function scoreDocMatch(d, qLower, qNorm, qClean, rawSubjectForCheck = "") {
 window._onDemandOutlineCache = window._onDemandOutlineCache || {};
 window._onDemandRejectedInfo = null;
 
+function getRealCatalogTokenSet_() {
+    if (window._realCatalogTokenSet && window._realCatalogTokenSetSize === (typeof REAL_DOCUMENTS_DATABASE !== "undefined" ? REAL_DOCUMENTS_DATABASE.length : 0)) {
+        return window._realCatalogTokenSet;
+    }
+    const set = new Set();
+    const addFrom = (arr) => {
+        if (!Array.isArray(arr)) return;
+        for (const item of arr) {
+            const raw = `${item.baseName || ""} ${item.rawName || ""} ${item.code || ""} ${(item.aliases || []).join(" ")}`;
+            raw.replace(/[()\-–—,&/.:+]/g, " ").split(/\s+/).filter(Boolean).forEach(t => {
+                set.add(t.toLowerCase());
+                const asc = removeVietnameseTones(t);
+                if (asc) set.add(asc);
+            });
+        }
+    };
+    if (typeof REAL_DOCUMENTS_DATABASE !== "undefined") addFrom(REAL_DOCUMENTS_DATABASE);
+    if (typeof DOCUMENTS_DATABASE !== "undefined") addFrom(DOCUMENTS_DATABASE);
+    window._realCatalogTokenSet = set;
+    window._realCatalogTokenSetSize = typeof REAL_DOCUMENTS_DATABASE !== "undefined" ? REAL_DOCUMENTS_DATABASE.length : 0;
+    return set;
+}
+
 function isValidVietnameseWordOrLoanword(wordRaw) {
     const w = String(wordRaw || "").trim();
     if (!w) return false;
-    if (/^([1-9]\d?|i{1,3}|iv|v|vi{0,3}|ix|x|a|b|c|r|a[1-4]|b[1-4]|c[1-4]|n[1-5]|c\+\+|c#|f&b|b2b|b2c|c2c|o2o|4\.0|2d|3d)$/i.test(w)) return true;
+    if (/^([1-9]\d{0,3}|i{1,3}|iv|v|vi{0,3}|ix|x|a|b|c|r|a[1-4]|b[1-4]|c[1-4]|n[1-5]|c\+\+|c#|f&b|b2b|b2c|c2c|o2o|4\.0|2d|3d|[a-z]{2,6}\d{1,4})$/i.test(w)) return true;
     if (/(.)\1\1/i.test(w)) return false;
 
     const wLow = w.toLowerCase();
     const wAscii = removeVietnameseTones(wLow);
+    const catTokens = getRealCatalogTokenSet_();
+    if (catTokens.has(wLow) || (wAscii && catTokens.has(wAscii))) return true;
     const asciiLoanwords = new Set([
         "lenin", "mac", "marx", "engels", "angghen", "keynes", "kotler", "porter", "maslow", "freud", "piaget",
         "euler", "fourier", "laplace", "gauss", "markov", "newton", "maxwell", "smith", "ricardo", "kant", "hegel",
-        "marketing", "logistics", "accounting", "finance", "economics", "microeconomics", "macroeconomics",
+        "marketing", "logistics", "logistic", "logic", "website", "online", "offline", "accounting", "finance", "economics", "microeconomics", "macroeconomics",
         "econometrics", "management", "audit", "auditing", "tax", "banking", "business", "commerce", "analytics",
         "tourism", "hotel", "hospitality", "law", "civil", "criminal", "python", "java", "javascript", "typescript",
         "sql", "nosql", "mysql", "postgresql", "mongodb", "html", "css", "react", "nodejs", "php", "cpp", "cplusplus", "csharp",
@@ -1627,15 +1657,19 @@ function filterDocuments() {
         const topDisplayScore = displayScored.length ? displayScored[0].score : 0;
 
         // Smart ranking:
-        // - If REAL Drive doc is a strong exact/prefix match (>= 78), put real Drive docs FIRST!
-        //   (And if user typed unaccented "kinh te vi mo", also append the macro on-demand card cleanly.)
-        // - Otherwise, if we have a verified exact/catalog on-demand subject, put it FIRST so loose substring/showcase items NEVER shadow the exact subject!
-        if (topRealScore >= 78) {
+        // - If REAL Drive doc is a strong match (>= 60, including exact/prefix/substring match on real warehouse items), put real Drive docs FIRST so on-demand blank cards NEVER shadow real files in Drive!
+        // - Otherwise, if we have a verified exact/catalog on-demand subject, put it FIRST and keep relevant real Drive docs right below.
+        if (topRealScore >= 60) {
             list = realScored.map(item => item.doc);
-            if (onDemandDocs.length > 1) {
-                const existNorms = new Set(list.map(x => String(x.baseName || "").toLowerCase()));
+            if (onDemandDocs.length > 0) {
+                const stripPfx = s => removeVietnameseTones(String(s || "")).replace(/\b(bo|de|cuong|mon|hoc|phan|on|tap)\b/g, "").replace(/\s+/g, " ").trim();
+                const existNorms = new Set(list.map(x => stripPfx(x.baseName)));
                 onDemandDocs.forEach(od => {
-                    if (!existNorms.has(String(od.baseName || "").toLowerCase())) list.push(od);
+                    const odK = stripPfx(od.baseName);
+                    if (odK && !existNorms.has(odK)) {
+                        existNorms.add(odK);
+                        list.push(od);
+                    }
                 });
             }
         } else if (onDemandDocs.length > 0) {
@@ -1645,8 +1679,8 @@ function filterDocuments() {
                 const k = String(od.baseName || "").toLowerCase();
                 if (!seenNames.has(k)) { seenNames.add(k); merged.push(od); }
             });
-            // Keep genuinely relevant real Drive docs right below as bonus options (if score >= 55)
-            realScored.filter(x => x.score >= 55).slice(0, 4).forEach(x => {
+            // Keep genuinely relevant real Drive docs right below as bonus options (if score >= 42)
+            realScored.filter(x => x.score >= 42).slice(0, 6).forEach(x => {
                 const k = String(x.doc.baseName || "").toLowerCase();
                 if (!seenNames.has(k)) { seenNames.add(k); merged.push(x.doc); }
             });
@@ -2012,7 +2046,14 @@ function syncDocCheckoutGoogleUi() {
 }
 
 function isValidCheckoutEmail_(em) {
-    return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(em || "").trim());
+    const s = String(em || "").trim().toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[a-z]{2,10}$/.test(s)) return false;
+    if (s.endsWith(".")) return false;
+    // Prevent premature firing while typing ".com" -> ".co" or ".edu.vn" -> ".ed" / ".edu"
+    if (/@gmail\.co$/.test(s) || /@yahoo\.co$/.test(s) || /@icloud\.co$/.test(s) || /@outlook\.co$/.test(s) || /@hotmail\.co$/.test(s)) return false;
+    if (/\.ed$/.test(s) || (/\.edu$/.test(s) && /@[0-9a-z._-]+dlu|hust|neu|ftu|vnu|ueh|ulsa|tmu|tdmu|hmu|hnue/i.test(s))) return false;
+    if (/\.edu\.v$/.test(s) || /\.com\.v$/.test(s) || /\.ac\.v$/.test(s)) return false;
+    return true;
 }
 
 let _docContactSyncTimer = null;
@@ -2068,18 +2109,23 @@ function onDocCheckoutContactInput(immediate = false) {
         if (phoneVal) localStorage.setItem("dvs_cust_phone", phoneVal);
         if (isValidCheckoutEmail_(emailVal)) localStorage.setItem("dvtl_guest_checkout_email", emailVal);
     } catch (_) {}
-    const cust = (typeof getSyncedCustomerLocal === "function" ? getSyncedCustomerLocal() : null) || {};
-    if (isCustomerGoogleLoggedIn(cust) && phoneVal.length >= 9) {
-        saveCustomerProfileEverywhere({ name: cust.name, phone: phoneVal, email: cust.email, verifiedByGoogle: true, source: "WEB_DOC_QR_INPUT" });
-    } else if (isValidCheckoutEmail_(emailVal)) {
-        saveCustomerProfileEverywhere({ name: cust.name || emailVal.split("@")[0], phone: phoneVal, email: emailVal, source: "WEB_DOC_QR_INPUT" });
-    }
     updateDocQrGuardUi_();
     if (_docContactSyncTimer) clearTimeout(_docContactSyncTimer);
-    if (immediate) {
+    const syncAll = () => {
+        const cust = (typeof getSyncedCustomerLocal === "function" ? getSyncedCustomerLocal() : null) || {};
+        const curEm = (document.getElementById("checkoutEmailInput")?.value || "").trim().toLowerCase();
+        const curPh = (document.getElementById("checkoutPhoneInput")?.value || "").replace(/\[.*\]/g, "").trim();
+        if (isCustomerGoogleLoggedIn(cust) && curPh.length >= 9) {
+            saveCustomerProfileEverywhere({ name: cust.name, phone: curPh, email: cust.email, verifiedByGoogle: true, source: "WEB_DOC_QR_INPUT" });
+        } else if (isValidCheckoutEmail_(curEm)) {
+            saveCustomerProfileEverywhere({ name: cust.name || curEm.split("@")[0], phone: curPh, email: curEm, source: "WEB_DOC_QR_INPUT" });
+        }
         flushDocOrderToBackendNow_();
+    };
+    if (immediate) {
+        syncAll();
     } else {
-        _docContactSyncTimer = setTimeout(flushDocOrderToBackendNow_, 450);
+        _docContactSyncTimer = setTimeout(syncAll, 900);
     }
 }
 
@@ -4797,18 +4843,23 @@ function onCourseCheckoutContactInput(immediate = false) {
         if (phoneVal) localStorage.setItem("dvs_cust_phone", phoneVal);
         if (isValidCheckoutEmail_(emailVal)) localStorage.setItem("dvtl_guest_checkout_email", emailVal);
     } catch (_) {}
-    const cust = (typeof getSyncedCustomerLocal === "function" ? getSyncedCustomerLocal() : null) || {};
-    if (isCustomerGoogleLoggedIn(cust) && phoneVal.length >= 9) {
-        saveCustomerProfileEverywhere({ name: cust.name, phone: phoneVal, email: cust.email, verifiedByGoogle: true, source: "WEB_COURSE_QR_INPUT" });
-    } else if (isValidCheckoutEmail_(emailVal)) {
-        saveCustomerProfileEverywhere({ name: cust.name || emailVal.split("@")[0], phone: phoneVal, email: emailVal, source: "WEB_COURSE_QR_INPUT" });
-    }
     updateCourseQrGuardUi_();
     if (_courseContactSyncTimer) clearTimeout(_courseContactSyncTimer);
-    if (immediate) {
+    const syncCourseAll = () => {
+        const cust = (typeof getSyncedCustomerLocal === "function" ? getSyncedCustomerLocal() : null) || {};
+        const curEm = (document.getElementById("courseStudentEmail")?.value || "").trim().toLowerCase();
+        const curPh = (document.getElementById("courseStudentPhone")?.value || "").replace(/\[.*\]/g, "").trim();
+        if (isCustomerGoogleLoggedIn(cust) && curPh.length >= 9) {
+            saveCustomerProfileEverywhere({ name: cust.name, phone: curPh, email: cust.email, verifiedByGoogle: true, source: "WEB_COURSE_QR_INPUT" });
+        } else if (isValidCheckoutEmail_(curEm)) {
+            saveCustomerProfileEverywhere({ name: cust.name || curEm.split("@")[0], phone: curPh, email: curEm, source: "WEB_COURSE_QR_INPUT" });
+        }
         flushCourseOrderToBackendNow_();
+    };
+    if (immediate) {
+        syncCourseAll();
     } else {
-        _courseContactSyncTimer = setTimeout(flushCourseOrderToBackendNow_, 450);
+        _courseContactSyncTimer = setTimeout(syncCourseAll, 900);
     }
 }
 
